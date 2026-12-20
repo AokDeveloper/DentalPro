@@ -8,9 +8,6 @@ export interface MyProfile {
   fullName: string;
   email: string;
   doctorFullName: string | null;
-  patientCount: number;
-  upcomingAppointmentCount: number;
-  completedAppointmentCount: number;
 }
 
 @Injectable({
@@ -81,7 +78,7 @@ export class AuthService {
     }
   }
 
-  // Giriş yapan kullanıcının profil bilgileri (ad, e-posta, hasta ve randevu sayıları)
+  // Giriş yapan kullanıcının profil bilgileri (ad, e-posta, doktor kaydı)
   getMyProfile(): Observable<MyProfile> {
     return this.http.get<MyProfile>(environment.apiUrl + 'auth/me');
   }

@@ -1,5 +1,6 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { MenuItem } from 'primeng/api';
+import { OverlayPanel } from 'primeng/overlaypanel';
 import { LayoutService } from "./service/app.layout.service";
 import { AuthService, MyProfile } from '../core/auth/auth.service';
 
@@ -17,8 +18,9 @@ export class AppTopBarComponent {
 
     @ViewChild('topbarmenu') menu!: ElementRef;
 
-    // Profil penceresi
-    profileVisible = false;
+    // Profil paneli (ikonun altında açılır)
+    @ViewChild('profilePanel') profilePanel!: OverlayPanel;
+    @ViewChild('profileButton') profileButton!: ElementRef;
     profileLoading = false;
     profileError = '';
     profile: MyProfile | null = null;
@@ -36,8 +38,10 @@ export class AppTopBarComponent {
         return name.split(' ').filter(p => p).slice(0, 2).map(p => p[0].toLocaleUpperCase('tr-TR')).join('');
     }
 
-    openProfile() {
-        this.profileVisible = true;
+    openProfile(event: Event) {
+        // Ada da basılsa panel her zaman profil ikonunun altında açılır
+        this.profilePanel.toggle(event, this.profileButton.nativeElement);
+        if (this.profile) return; // bilgiler oturum boyunca değişmez, tekrar istemeye gerek yok
         this.profileLoading = true;
         this.profileError = '';
         this.authService.getMyProfile().subscribe({
@@ -54,7 +58,7 @@ export class AppTopBarComponent {
 
     // 🌟 HTML'den çağıracağımız çıkış fonksiyonu
     onLogout() {
-        this.profileVisible = false;
+        this.profilePanel?.hide();
         this.profile = null;
         this.authService.logout();
     }

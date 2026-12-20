@@ -19,7 +19,7 @@ namespace DentalApp.WebApi.Endpoints.Auth
             Summary(s =>
             {
                 s.Summary = "Giriş yapan kullanıcının profil bilgileri";
-                s.Description = "Ad soyad, e-posta, bağlı doktor kaydı ve hasta / randevu sayıları.";
+                s.Description = "Ad soyad, e-posta ve bağlı doktor kaydı.";
             });
         }
 
