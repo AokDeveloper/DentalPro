@@ -15,6 +15,11 @@
 
     <div #topbarmenu class="layout-topbar-menu" [ngClass]="{'layout-topbar-menu-mobile-active': layoutService.state.profileSidebarVisible}">
         
+        <button class="p-link layout-topbar-button" (click)="layoutService.toggleDarkMode()" [title]="layoutService.isDarkMode() ? 'Açık tema' : 'Koyu tema'">
+            <i class="pi" [ngClass]="layoutService.isDarkMode() ? 'pi-sun' : 'pi-moon'"></i>
+            <span>{{ layoutService.isDarkMode() ? 'Açık Tema' : 'Koyu Tema' }}</span>
+        </button>
+
         <span *ngIf="fullName" class="layout-topbar-user-name" (click)="openProfile($event)">{{ fullName }}</span>
 
         <button #profileButton class="p-link layout-topbar-button" (click)="openProfile($event)" title="Profilim">
