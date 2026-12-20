@@ -14,21 +14,35 @@ interface LayoutState {
     staticMenuDesktopInactive: boolean;
     overlayMenuActive: boolean;
     profileSidebarVisible: boolean;
-    configSidebarVisible: boolean;
     staticMenuMobileActive: boolean;
     menuHoverActive: boolean;
+}
+
+// Uygulamada sadece iki tema var: açık ve koyu (dark mode). Seçim tarayıcıda hatırlanır.
+export type ColorScheme = 'light' | 'dark';
+const COLOR_SCHEME_KEY = 'colorScheme';
+const themeFor = (scheme: ColorScheme) => `lara-${scheme}-indigo`;
+
+/** Kayıtlı tercihi okur; tercih yoksa cihazın (iPad/Windows) açık-koyu ayarına uyar. */
+export function getSavedColorScheme(): ColorScheme {
+    const saved = localStorage.getItem(COLOR_SCHEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 @Injectable({
     providedIn: 'root',
 })
 export class LayoutService {
+    // index.html açılışta doğru tema dosyasını zaten yükler; burada aynı başlangıç değeri kullanılır
+    private initialScheme = getSavedColorScheme();
+
     _config: AppConfig = {
         ripple: false,
         inputStyle: 'outlined',
         menuMode: 'static',
-        colorScheme: 'light',
-        theme: 'lara-light-indigo',
+        colorScheme: this.initialScheme,
+        theme: themeFor(this.initialScheme),
         scale: 14,
     };
 
@@ -38,7 +52,6 @@ export class LayoutService {
         staticMenuDesktopInactive: false,
         overlayMenuActive: false,
         profileSidebarVisible: false,
-        configSidebarVisible: false,
         staticMenuMobileActive: false,
         menuHoverActive: false,
     };
@@ -97,8 +110,18 @@ export class LayoutService {
         }
     }
 
-    showConfigSidebar() {
-        this.state.configSidebarVisible = true;
+    isDarkMode(): boolean {
+        return this.config().colorScheme === 'dark';
+    }
+
+    /** Üst bardaki ay/güneş düğmesi: açık ve koyu tema arasında geçiş yapar. */
+    toggleDarkMode() {
+        const scheme: ColorScheme = this.isDarkMode() ? 'light' : 'dark';
+        localStorage.setItem(COLOR_SCHEME_KEY, scheme);
+        this.config.update((config) => ({ ...config, colorScheme: scheme, theme: themeFor(scheme) }));
+        // Tablette ana ekrandan açıldığında durum çubuğu rengi de temaya uysun
+        document.querySelector('meta[name=theme-color]')?.setAttribute('content', scheme === 'dark' ? '#1f2937' : '#ffffff');
+        document.documentElement.style.colorScheme = scheme;
     }
 
     isOverlay() {

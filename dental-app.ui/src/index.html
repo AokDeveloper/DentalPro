@@ -19,14 +19,30 @@
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     
     <link id="theme-css" rel="stylesheet" type="text/css" href="assets/layout/styles/theme/lara-light-indigo/theme.css">
+    <script>
+        // Dark mode seçiliyse koyu temayı daha sayfa çizilmeden yükle (beyaz ekran yanıp sönmesin)
+        (function () {
+            try {
+                var s = localStorage.getItem('colorScheme');
+                if (!s) s = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                if (s === 'dark') {
+                    document.getElementById('theme-css').href = 'assets/layout/styles/theme/lara-dark-indigo/theme.css';
+                    document.documentElement.style.colorScheme = 'dark';
+                    document.documentElement.style.setProperty('--splash-bg', '#1f2937');
+                    document.documentElement.style.setProperty('--splash-text', '#e5e7eb');
+                    document.querySelector('meta[name=theme-color]').setAttribute('content', '#1f2937');
+                }
+            } catch (e) { }
+        })();
+    </script>
 </head>
 
 <body>
     <app-root>
         <!-- Uygulama yüklenene kadar görünen açılış ekranı (Angular açılınca otomatik kaybolur) -->
-        <div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+        <div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--splash-bg,#fff);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
             <img src="assets/layout/images/logo-ortho.png" alt="" style="height:96px;">
-            <div style="margin-top:16px;font-size:24px;font-weight:700;color:#4b5563;">OrthoLife</div>
+            <div style="margin-top:16px;font-size:24px;font-weight:700;color:var(--splash-text,#4b5563);">OrthoLife</div>
         </div>
     </app-root>
 </body>
