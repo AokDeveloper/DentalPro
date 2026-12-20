@@ -40,6 +40,12 @@ namespace DentalApp.WebApi.Endpoints.Patients
                 return;
             }
 
+            if (req.File.Length > DentalApp.Application.Common.Files.ImageFileValidator.MaxFileSizeBytes)
+            {
+                ThrowError("Dosya en fazla 20 MB olabilir.");
+                return;
+            }
+
             using var stream = req.File.OpenReadStream();
 
             var command = new UploadTreatmentImageCommand

@@ -1,3 +1,6 @@
+<p-toast></p-toast>
+<p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
+
 <p-card [header]="patientFullName">
     
     <div class="flex flex-wrap align-items-end justify-content-between mb-4 pb-3 border-bottom-1 surface-border">
@@ -38,6 +41,7 @@
                 </div>
                 <div class="p-2 text-sm text-center text-700 font-italic surface-overlay" style="min-height: 40px;">
                     <ng-container *ngIf="leftSelectedImage?.notes"><i class="pi pi-info-circle mr-1"></i> {{ leftSelectedImage.notes }}</ng-container>
+                    <p-button *ngIf="leftSelectedImage" icon="pi pi-trash" label="Sil" styleClass="p-button-danger p-button-text p-button-sm ml-2" (onClick)="deleteImage(leftSelectedImage)"></p-button>
                 </div>
             </div>
         </div>
@@ -50,6 +54,7 @@
                 </div>
                 <div class="p-2 text-sm text-center text-primary font-italic surface-overlay" style="min-height: 40px;">
                     <ng-container *ngIf="rightSelectedImage?.notes"><i class="pi pi-check-circle mr-1"></i> {{ rightSelectedImage.notes }}</ng-container>
+                    <p-button *ngIf="rightSelectedImage && rightSelectedImage !== leftSelectedImage" icon="pi pi-trash" label="Sil" styleClass="p-button-danger p-button-text p-button-sm ml-2" (onClick)="deleteImage(rightSelectedImage)"></p-button>
                 </div>
             </div>
         </div>

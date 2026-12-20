@@ -8,13 +8,17 @@ import { ImageModule } from 'primeng/image';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
+import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { TreatmentImageService } from '../services/treatment-image.service';
 
 @Component({
   selector: 'app-patient-presentation',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, ImageModule, CardModule, ButtonModule, DialogModule],
+  imports: [CommonModule, FormsModule, DropdownModule, ImageModule, CardModule, ButtonModule, DialogModule, ConfirmDialogModule, ToastModule],
+  providers: [ConfirmationService, MessageService],
   templateUrl: './patient-presentation.component.html',
   styleUrls: ['./patient-presentation.component.scss']
 })
@@ -42,7 +46,9 @@ export class PatientPresentationComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private imageService: TreatmentImageService
+    private imageService: TreatmentImageService,
+    private confirmationService: ConfirmationService,
+    private messageService: MessageService
   ) {}
 
   ngOnInit(): void {
@@ -99,6 +105,31 @@ export class PatientPresentationComponent implements OnInit {
   getFullImageUrl(imageUrl: string): string {
     if (!imageUrl) return '';
     return imageUrl.replace(/(:\/\/[^\/]+)\/\//g, '$1/');
+  }
+
+  deleteImage(image: any) {
+    if (!image) return;
+    const date = new Date(image.recordDate).toLocaleDateString('tr-TR');
+    this.confirmationService.confirm({
+      header: 'Fotoğrafı Sil',
+      icon: 'pi pi-exclamation-triangle',
+      message: `${date} tarihli fotoğraf kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?`,
+      acceptLabel: 'Sil',
+      rejectLabel: 'Vazgeç',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => {
+        this.imageService.deletePatientImage(image.id).subscribe({
+          next: () => {
+            this.messageService.add({ severity: 'success', summary: 'Silindi', detail: 'Fotoğraf silindi.' });
+            this.fetchImages();
+          },
+          error: (err) => {
+            this.messageService.add({ severity: 'error', summary: 'Hata', detail: TreatmentImageService.errorMessage(err, 'Fotoğraf silinemedi.') });
+          }
+        });
+      }
+    });
   }
 
   openSliderDialog() {

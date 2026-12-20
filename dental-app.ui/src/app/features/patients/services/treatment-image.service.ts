@@ -34,4 +34,19 @@ export class TreatmentImageService extends BaseService<any> {
     
     return this.httpClient.post<any>(url, formData);
   }
+
+  // Fotoğrafı (kaydı ve dosyasını) kalıcı olarak siler
+  deletePatientImage(imageId: string): Observable<void> {
+    const baseUrl = environment.apiUrl.endsWith('/') ? environment.apiUrl.slice(0, -1) : environment.apiUrl;
+    return this.httpClient.delete<void>(`${baseUrl}/patients/images/${imageId}`);
+  }
+
+  // Sunucunun döndüğü hata mesajını okunabilir hale getirir
+  static errorMessage(err: any, fallback: string): string {
+    const body = err?.error;
+    const fieldErrors = body?.errors ? Object.values(body.errors).flat() : [];
+    if (fieldErrors.length > 0) return String(fieldErrors[0]);
+    if (body?.detail && err.status !== 500) return body.detail;
+    return fallback;
+  }
 }

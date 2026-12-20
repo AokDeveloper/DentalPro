@@ -16,6 +16,7 @@ namespace DentalApp.Application.Common.Interfaces
         // boylece hasta fotograflari herkese acik olmaz.
         string GetDisplayUrl(string? storedUrl);
 
-        // (İsterseniz ileride DeleteAsync vb. ekleyebilirsiniz)
+        // Veritabaninda saklanan adrese ait dosyayi siler. Dosya zaten yoksa hata vermez.
+        Task DeleteAsync(string storedUrl);
     }
 }

@@ -1,4 +1,5 @@
-﻿using DentalApp.Application.Common.Interfaces;
+﻿using DentalApp.Application.Common.Exceptions;
+using DentalApp.Application.Common.Interfaces;
 using DentalApp.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -14,16 +15,21 @@ namespace DentalApp.Application.Features.Patients.Queries.PatientDetails
     {
         private readonly IApplicationDbContext _context;
         private readonly IFileStorageService _storageService;
-        public PatientDetailsHandler(IApplicationDbContext context, IFileStorageService storageService)
+        private readonly ICurrentUserService _currentUserService;
+        public PatientDetailsHandler(IApplicationDbContext context, IFileStorageService storageService, ICurrentUserService currentUserService)
         {
             _context = context;
             _storageService = storageService;
+            _currentUserService = currentUserService;
         }
         public async Task<PatientDetailsResponse> Handle(PatientDetailsQuery request, CancellationToken cancellationToken)
         {
+           var currentDoctorId = _currentUserService.GetRequiredDoctorId();
+
+           // Veri izolasyonu: sadece giris yapan asistana ait hasta getirilir
            var patientDetail = await _context.Patients
                 .AsNoTracking()
-                .Where(p=> p.Id== request.PatientId)
+                .Where(p=> p.Id== request.PatientId && p.DoctorId == currentDoctorId)
                 .Select(p=> new PatientDetailDto(
                     p.Id,
                     p.FirstName,
@@ -35,8 +41,15 @@ namespace DentalApp.Application.Features.Patients.Queries.PatientDetails
                     p.Supervisor != null ? $"{p.Supervisor.FullName} " : "Atanmadı",
 
                     p.TreatmentImages
-                        .Where(img => img.Type == TreatmentImageType.Profile) // Enum adını kendi koduna göre uyarla
+                        .Where(img => img.Type == TreatmentImageType.Profile)
+                        .OrderByDescending(img => img.CreatedOn)
                         .Select(img => img.ImageUrl)
+                        .FirstOrDefault(),
+
+                    p.TreatmentImages
+                        .Where(img => img.Type == TreatmentImageType.Profile)
+                        .OrderByDescending(img => img.CreatedOn)
+                        .Select(img => (Guid?)img.Id)
                         .FirstOrDefault(),
 
                     p.PatientCategories
@@ -46,7 +59,7 @@ namespace DentalApp.Application.Features.Patients.Queries.PatientDetails
             if (patientDetail == null)
             {
                 // Projendeki hata yönetimine göre burayı değiştirebilirsin (örn: throw new NotFoundException(...))
-                throw new Exception("Hasta bulunamadı.");
+                throw new NotFoundException("Hasta", request.PatientId);
             }
 
             if (patientDetail.ProfilePhotoUrl is not null)

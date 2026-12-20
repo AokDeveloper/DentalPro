@@ -1,4 +1,5 @@
-﻿using DentalApp.Application.Common.Interfaces;
+﻿using DentalApp.Application.Common.Exceptions;
+using DentalApp.Application.Common.Interfaces;
 using DentalApp.Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -26,13 +27,13 @@ namespace DentalApp.Application.Features.Appointments.Commands.CreateAppointment
                 throw new UnauthorizedAccessException("Geçerli bir doktor oturumu bulunamadı. Lütfen tekrar giriş yapın.");
             }
 
+            // Veri izolasyonu: sadece kendi hastasina randevu verebilir
             var patientExists = await _context.Patients
-                .AnyAsync(p => p.Id == request.PatientId, cancellationToken);
+                .AnyAsync(p => p.Id == request.PatientId && p.DoctorId == currentDoctorId.Value, cancellationToken);
 
             if (!patientExists)
             {
-                // Buraya kendi NotFoundException sınıfını ekleyebilirsin
-                throw new Exception($"ID'si {request.PatientId} olan hasta bulunamadı.");
+                throw new NotFoundException("Hasta", request.PatientId);
             }
 
             var entity = new Appointment(

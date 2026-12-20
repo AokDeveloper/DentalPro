@@ -19,6 +19,7 @@ import { AgeFormatPipe } from '../../../pipes/age-format.pipe';
 import { PatientService } from '../services/patient.service';
 import { PatientList } from '../../../core/models/patients/patientList';
 import { ImageUploadComponent } from '../image-upload/image-upload.component';
+import { TreatmentImageService } from '../services/treatment-image.service';
 
 @Component({
   selector: 'app-patient-list',
@@ -60,7 +61,8 @@ export class PatientListComponent implements OnInit {
   constructor(
     private patientService: PatientService,
     private confirmationService: ConfirmationService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private treatmentImageService: TreatmentImageService
   ) {}
 
   ngOnInit() {
@@ -159,6 +161,27 @@ export class PatientListComponent implements OnInit {
     });
   }
   
+  deleteProfilePhoto() {
+    const detail = this.selectedPatientDetail;
+    if (!detail?.profilePhotoId) return;
+    this.confirmationService.confirm({
+      icon: 'none',
+      message: `<span class="font-semibold text-900 text-lg">${detail.firstName} ${detail.lastName}</span> isimli hastanın profil fotoğrafı silinecek. Silindikten sonra yeni bir profil fotoğrafı yükleyebilirsiniz.`,
+      accept: () => {
+        this.treatmentImageService.deletePatientImage(detail.profilePhotoId).subscribe({
+          next: () => {
+            detail.profilePhotoUrl = null;
+            detail.profilePhotoId = null;
+            this.messageService.add({ severity: 'success', summary: 'Silindi', detail: 'Profil fotoğrafı silindi.' });
+          },
+          error: (err) => {
+            this.messageService.add({ severity: 'error', summary: 'Hata', detail: TreatmentImageService.errorMessage(err, 'Profil fotoğrafı silinemedi.') });
+          }
+        });
+      }
+    });
+  }
+
   getCategoryNames(categories: any[]): string {
     if (!categories || categories.length === 0) return '';
     return categories.map(c => c.name || c.categoryName || c.label || c).join(', ');

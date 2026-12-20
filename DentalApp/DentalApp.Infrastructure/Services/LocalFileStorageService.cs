@@ -1,4 +1,4 @@
-using DentalApp.Application.Common.Interfaces;
+﻿using DentalApp.Application.Common.Interfaces;
 using Microsoft.Extensions.Configuration;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -48,6 +48,17 @@ namespace DentalApp.Infrastructure.Services
                 await fileStream.CopyToAsync(target);
             }
             return Scheme + fileName;
+        }
+
+        public Task DeleteAsync(string storedUrl)
+        {
+            if (string.IsNullOrEmpty(storedUrl) || !storedUrl.StartsWith(Scheme, StringComparison.Ordinal))
+                return Task.CompletedTask;
+
+            var fullPath = ResolvePath(storedUrl[Scheme.Length..]);
+            if (fullPath != null && File.Exists(fullPath))
+                File.Delete(fullPath);
+            return Task.CompletedTask;
         }
 
         public string GetDisplayUrl(string? storedUrl)

@@ -18,7 +18,8 @@ namespace DentalApp.Application.Features.Patients.Queries.PatientDetails
         DateOnly BirthDate,
         string? PatientNotes,
         string SupervisorFullName,
-        string? ProfilePhotoUrl, // Sadece Profil Fotoğrafının MinIO URL'i
+        string? ProfilePhotoUrl, // Sadece Profil Fotoğrafının adresi
+        Guid? ProfilePhotoId,    // Profil fotoğrafını silmek için
         List<PatientDetailCategoryDto> Categories
         
     );

@@ -1,4 +1,5 @@
-﻿using DentalApp.Application.Common.Interfaces;
+﻿using DentalApp.Application.Common.Exceptions;
+using DentalApp.Application.Common.Interfaces;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -15,18 +16,22 @@ namespace DentalApp.Application.Features.Appointments.Commands.DidntComeAppointm
     public class DidntComeAppointmentCommandHandler : IRequestHandler<DidntComeAppointmentCommand>
     {
         private readonly IApplicationDbContext _context;
-        public DidntComeAppointmentCommandHandler(IApplicationDbContext context)
+        private readonly ICurrentUserService _currentUserService;
+        public DidntComeAppointmentCommandHandler(IApplicationDbContext context, ICurrentUserService currentUserService)
         {
             _context = context;
+            _currentUserService = currentUserService;
         }
         public async Task Handle(DidntComeAppointmentCommand request, CancellationToken cancellationToken)
         {
+            // Veri izolasyonu: sadece kendi randevusu uzerinde islem yapabilir
+            var currentDoctorId = _currentUserService.GetRequiredDoctorId();
             var appointment = await _context.Appointments
-                 .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
+                 .FirstOrDefaultAsync(x => x.Id == request.Id && x.DoctorId == currentDoctorId, cancellationToken);
 
             if (appointment == null)
             {
-                throw new Exception("Randevu bulunamadı");
+                throw new NotFoundException("Randevu", request.Id);
             }
 
             appointment.DidntCome(request.CompletionNotes);
