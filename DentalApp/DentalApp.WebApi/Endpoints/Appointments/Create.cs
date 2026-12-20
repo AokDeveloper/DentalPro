@@ -17,7 +17,6 @@ namespace DentalApp.WebApi.Endpoints.Appointments
         public override void Configure()
         {
             Post("/api/appointments");
-            AllowAnonymous(); // Test için açık, sonra Roles("Admin") yapabilirsin
             Summary(s =>
             {
                 s.Summary = "Yeni randevu oluşturur";

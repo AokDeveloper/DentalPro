@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.angular
+**/bin
+**/obj
+**/.vs
+**/.vscode
+.git
+deploy/.env
+deploy/backups
+DentalApp/docker-data

@@ -17,7 +17,6 @@ namespace DentalApp.WebApi.Endpoints.Doctors
         public override void Configure()
         {
             Post("/api/doctors");
-            AllowAnonymous(); // Şimdilik şifresiz
             Summary(s =>
             {
                 s.Summary = "Yeni doktor kaydı oluşturur";

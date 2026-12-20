@@ -1,0 +1,36 @@
+# HTTPS'i Cloudflare saglar; Caddy sadece ic agda HTTP (80) dinler.
+{
+	auto_https off
+	admin off
+}
+
+:80 {
+	encode zstd gzip
+	request_body {
+		max_size 25MB
+	}
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	# API istekleri (hasta fotograflari da /api/files altindan imzali adreslerle gelir)
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	# Angular arayuzu (sayfa yenilemelerinde index.html'e dus)
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	@static path *.js *.css *.woff *.woff2 *.png *.svg *.ico
+	header @static Cache-Control "public, max-age=604800"
+	header /index.html Cache-Control "no-cache"
+}

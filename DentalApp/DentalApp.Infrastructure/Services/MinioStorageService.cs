@@ -15,6 +15,8 @@ namespace DentalApp.Infrastructure.Services
     {
         private readonly AmazonS3Client _s3Client;
         private readonly string _bucketName;
+        private readonly AmazonS3Client? _publicSigner;
+        private static readonly TimeSpan SignedUrlLifetime = TimeSpan.FromHours(1);
 
         public MinioStorageService(IConfiguration configuration)
         {
@@ -30,6 +32,39 @@ namespace DentalApp.Infrastructure.Services
             };
 
             _s3Client = new AmazonS3Client(accessKey, secretKey, config);
+
+            // Tarayicinin ulastigi genel adres (orn. https://klinik.ornek.com).
+            // Imza bu adrese gore hesaplanir; Caddy /<bucket>/* isteklerini MinIO'ya iletir.
+            var publicUrl = configuration["Minio:PublicUrl"];
+            if (!string.IsNullOrWhiteSpace(publicUrl))
+            {
+                _publicSigner = new AmazonS3Client(accessKey, secretKey, new AmazonS3Config
+                {
+                    ServiceURL = publicUrl.TrimEnd('/'),
+                    ForcePathStyle = true
+                });
+            }
+        }
+
+        public string GetDisplayUrl(string? storedUrl)
+        {
+            if (string.IsNullOrEmpty(storedUrl) || _publicSigner is null)
+                return storedUrl ?? string.Empty;
+
+            // Saklanan adres: {ServiceUrl}/{bucket}/{dosyaAdi}
+            var marker = $"/{_bucketName}/";
+            var index = storedUrl.IndexOf(marker, StringComparison.Ordinal);
+            var key = index >= 0 ? storedUrl[(index + marker.Length)..] : storedUrl;
+
+            return _publicSigner.GetPreSignedURL(new GetPreSignedUrlRequest
+            {
+                BucketName = _bucketName,
+                Key = Uri.UnescapeDataString(key),
+                Verb = HttpVerb.GET,
+                Expires = DateTime.UtcNow.Add(SignedUrlLifetime),
+                Protocol = _publicSigner.Config.ServiceURL.StartsWith("https", StringComparison.OrdinalIgnoreCase)
+                    ? Protocol.HTTPS : Protocol.HTTP
+            });
         }
 
         public async Task<string> UploadAsync(Stream fileStream, string fileName, string contentType)

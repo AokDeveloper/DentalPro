@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Router } from '@angular/router';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  // Sizin Backend'in çalıştığı doğru port numarası
-  private apiUrl = 'https://localhost:7025/api/auth/login'; 
+  // Adres ortam dosyasından gelir (geliştirme: https://localhost:7025/api/, yayın: /api/)
+  private apiUrl = environment.apiUrl + 'auth/login';
 
   constructor(private http: HttpClient, private router: Router) { }
 

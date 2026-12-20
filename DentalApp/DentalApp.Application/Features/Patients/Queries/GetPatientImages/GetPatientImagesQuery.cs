@@ -17,10 +17,12 @@ namespace DentalApp.Application.Features.Patients.Queries.GetPatientImages
     public class GetPatientImagesQueryHandler : IRequestHandler<GetPatientImagesQuery, GetPatientImagesResponse>
     {
         private readonly IApplicationDbContext _context;
+        private readonly IFileStorageService _storageService;
 
-        public GetPatientImagesQueryHandler(IApplicationDbContext context)
+        public GetPatientImagesQueryHandler(IApplicationDbContext context, IFileStorageService storageService)
         {
             _context = context;
+            _storageService = storageService;
         }
 
         public async Task<GetPatientImagesResponse> Handle(GetPatientImagesQuery request, CancellationToken cancellationToken)
@@ -32,6 +34,10 @@ namespace DentalApp.Application.Features.Patients.Queries.GetPatientImages
             .OrderByDescending(x => x.CreatedOn)
             .ProjectToType<TreatmentImageDto>() // Otomatik mapler
             .ToListAsync(cancellationToken);
+
+            images = images
+                .Select(img => img with { ImageUrl = _storageService.GetDisplayUrl(img.ImageUrl) })
+                .ToList();
 
             return new GetPatientImagesResponse { Images = images };
         }

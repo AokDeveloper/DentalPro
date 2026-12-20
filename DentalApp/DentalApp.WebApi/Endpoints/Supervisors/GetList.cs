@@ -17,7 +17,6 @@ namespace DentalApp.WebApi.Endpoints.Supervisors
         public override void Configure()
         {
             Get("/api/supervisors");
-            AllowAnonymous();
         }
 
         public override async Task HandleAsync(CancellationToken ct)

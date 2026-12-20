@@ -1,0 +1,74 @@
+# DentalPro yayin ortami. Calistirma: deploy klasorunde  docker compose up -d --build
+# Tum ayarlar ve sifreler .env dosyasindan gelir (.env.example'i kopyalayin).
+name: dentalpro
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: dental-db
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express            # Ucretsiz surum (10 GB veritabani siniri)
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD .env icinde tanimli olmali}
+      MSSQL_MEMORY_LIMIT_MB: ${DB_MEMORY_LIMIT_MB:-1024}
+      TZ: Europe/Istanbul
+    volumes:
+      - db-data:/var/opt/mssql
+    logging: *logging
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+    image: dentalpro-api
+    container_name: dental-api
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      TZ: Europe/Istanbul
+      ConnectionStrings__DefaultConnection: "Server=db;Database=DentalAppDb;User Id=sa;Password=${DB_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      Database__AutoMigrate: "true"
+      # Hasta fotograflari sunucu diskinde saklanir, imzali adreslerle sunulur
+      Storage__Provider: Local
+      Storage__LocalPath: /data/uploads
+      JwtSettings__Secret: ${JWT_SECRET:?JWT_SECRET .env icinde tanimli olmali}
+      # Seq log sunucusu yayinda calismiyor; loglar 'docker compose logs api' ile okunur.
+      Serilog__WriteTo__1__Args__restrictedToMinimumLevel: Fatal
+    volumes:
+      - uploads:/data/uploads
+    logging: *logging
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    image: dentalpro-web
+    container_name: dental-web
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      # Sadece bu bilgisayardan erisim (test icin). Disariya Cloudflare Tunnel ile acilir.
+      - "127.0.0.1:8080:80"
+    logging: *logging
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: dental-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on: [web]
+    profiles: [tunnel]              # Token hazir olunca:  docker compose --profile tunnel up -d
+    logging: *logging
+
+volumes:
+  db-data:
+  uploads:

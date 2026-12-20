@@ -11,6 +11,11 @@ namespace DentalApp.Application.Common.Interfaces
         // Dosyayı yükler ve erişim yolunu (URL) döner
         Task<string> UploadAsync(Stream fileStream, string fileName, string contentType);
 
+        // Veritabaninda saklanan adresi tarayicinin acabilecegi adrese cevirir.
+        // Yayin ortaminda (Minio:PublicUrl dolu ise) kisa sureli imzali bir adres doner,
+        // boylece hasta fotograflari herkese acik olmaz.
+        string GetDisplayUrl(string? storedUrl);
+
         // (İsterseniz ileride DeleteAsync vb. ekleyebilirsiniz)
     }
 }

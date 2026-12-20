@@ -10,7 +10,9 @@ using DentalApp.WebApi.Services;
 using FastEndpoints;
 using FastEndpoints.Swagger;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using System.Text;
@@ -109,12 +111,40 @@ try
     builder.Services.AddExceptionHandler<DentalApp.WebApi.Infrastructure.GlobalExceptionHandler>();
     builder.Services.AddProblemDetails();
 
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        // Uygulama, Docker icinde Caddy (reverse proxy) arkasinda calisir.
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.KnownNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
+
     var app = builder.Build();
+
+    // Yayin ortaminda: bekleyen EF Core migration'larini acilista uygula (Database__AutoMigrate=true).
+    if (app.Configuration.GetValue<bool>("Database:AutoMigrate"))
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        for (var attempt = 1; ; attempt++)
+        {
+            try { db.Database.Migrate(); break; }
+            catch (Exception ex) when (attempt < 10)
+            {
+                // SQL Server konteyneri ilk acilista birkac saniye gec hazir olabilir.
+                Log.Warning(ex, "Veritabani hazir degil, tekrar denenecek ({Attempt}/10)", attempt);
+                Thread.Sleep(TimeSpan.FromSeconds(6));
+            }
+        }
+    }
 
     // --- MIDDLEWARE ---
 
+    app.UseForwardedHeaders();
     app.UseExceptionHandler();
-    app.UseCors("AllowAll");
+    // Yayinda arayuz ve API ayni alan adindan sunuldugu icin CORS sadece gelistirmede acik.
+    if (app.Environment.IsDevelopment())
+        app.UseCors("AllowAll");
     app.UseSerilogRequestLogging();
 
     // KÝMLÝK VE YETKÝ KONTROLÜ ---
@@ -124,8 +154,10 @@ try
 
     
     app.UseFastEndpoints();
+    app.MapLocalFiles();
 
-    app.UseSwaggerGen();
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
+        app.UseSwaggerGen();
 
     app.Run();
 }

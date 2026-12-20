@@ -16,7 +16,6 @@ namespace DentalApp.WebApi.Endpoints.Appointments
         public override void Configure()
         {
             Put("/api/appointments/{id}/complete");
-            AllowAnonymous();
             Summary(s =>
             {
                 s.Summary = "Randevuyu Tamamla";
