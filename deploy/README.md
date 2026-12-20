@@ -21,7 +21,7 @@ Toplam ~1–1,3 GB RAM. **En az 4 GB RAM'li, 64 bit (x86-64) işlemcili** bir ma
 > MinIO resmi Docker imajlarını yayımlamayı bıraktı; tek makinelik kurulumda ayrı bir depolama
 > servisine gerek de yok. Fotoğraflar yalnızca API'nin ürettiği, 1 saat geçerli imzalı adreslerle açılır.
 
-## 1. Sunucuyu hazırla (Ubuntu Server 24.04 LTS)
+## 1. Sunucuyu hazırla (Ubuntu Server 26.04 LTS)
 
 Kurulumdan sonra notebook'ta:
 
@@ -58,13 +58,15 @@ curl -I http://127.0.0.1:8080           # 200 dönmeli
 
 API ilk açılışta veritabanını ve tabloları kendisi oluşturur (EF Core migration).
 
-**İlk kullanıcı:** Veritabanında hiç kullanıcı yokken `POST /api/auth/register` bir kez herkese açıktır.
-İlk (yönetici) hesabı açıldıktan sonra yeni kullanıcıyı sadece giriş yapmış bir kullanıcı ekleyebilir.
+**İlk kullanıcı ve doktor kaydı:** Hasta listesi için kullanıcının bir doktor kaydına bağlı olması gerekir.
+Bu betik ilk kullanıcıyı oluşturur ve doktor kaydına bağlar (sistemde hiç kullanıcı yokken çalışır):
 
 ```bash
-curl -X POST http://127.0.0.1:8080/api/auth/register -H 'Content-Type: application/json' \
-  -d '{"fullName":"Ad Soyad","email":"ornek@mail.com","password":"GucluBirSifre"}'
+./create-admin.sh
+./add-supervisor.sh "Ad Soyad"     # hasta kaydında seçilecek sorumlu kişiler
 ```
+
+İlk hesap açıldıktan sonra `register` dışarıya kapanır; yeni kullanıcıyı sadece giriş yapmış bir kullanıcı ekleyebilir.
 
 ## 3. İnternete aç (Cloudflare Tunnel)
 
