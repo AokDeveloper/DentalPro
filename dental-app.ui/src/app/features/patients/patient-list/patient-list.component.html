@@ -158,6 +158,8 @@
                      alt="Hasta Fotoğrafı" 
                      class="border-circle mb-3 shadow-2" 
                      style="width: 130px; height: 130px; object-fit: cover;" />
+                <button *ngIf="selectedPatientDetail.profilePhotoId" pButton pRipple type="button" icon="pi pi-trash" label="Fotoğrafı Sil"
+                        class="p-button-danger p-button-text p-button-sm mb-2" style="width: auto;" (click)="deleteProfilePhoto()"></button>
                 
                 <span class="font-bold text-2xl text-900 text-center">{{selectedPatientDetail.firstName}} {{selectedPatientDetail.lastName}}</span>
                 <span class="text-500 font-medium mt-1">{{selectedPatientDetail.tckn}}</span>

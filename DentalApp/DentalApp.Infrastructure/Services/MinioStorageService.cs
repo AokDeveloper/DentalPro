@@ -46,6 +46,22 @@ namespace DentalApp.Infrastructure.Services
             }
         }
 
+        public async Task DeleteAsync(string storedUrl)
+        {
+            if (string.IsNullOrEmpty(storedUrl))
+                return;
+
+            await _s3Client.DeleteObjectAsync(_bucketName, GetKey(storedUrl));
+        }
+
+        // Saklanan adres: {ServiceUrl}/{bucket}/{dosyaAdi}
+        private string GetKey(string storedUrl)
+        {
+            var marker = $"/{_bucketName}/";
+            var index = storedUrl.IndexOf(marker, StringComparison.Ordinal);
+            return Uri.UnescapeDataString(index >= 0 ? storedUrl[(index + marker.Length)..] : storedUrl);
+        }
+
         public string GetDisplayUrl(string? storedUrl)
         {
             if (string.IsNullOrEmpty(storedUrl) || _publicSigner is null)

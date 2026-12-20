@@ -1,6 +1,7 @@
 ﻿using DentalApp.Application.Common.Exceptions;
 using DentalApp.Application.Common.Files;
 using DentalApp.Application.Common.Interfaces;
+using DentalApp.Domain.DomainExceptionHandler;
 using DentalApp.Domain.Entities;
 using DentalApp.Domain.Enums;
 using MediatR;
@@ -50,6 +51,15 @@ namespace DentalApp.Application.Features.Patients.Commands.UploadImage
 
             if (!patientExists)
                 throw new NotFoundException("Hasta", request.PatientId);
+
+            // Her hastanin en fazla bir profil fotografi olabilir; yanlissa once silinip yenisi yuklenir.
+            if (request.ImageType == TreatmentImageType.Profile)
+            {
+                var hasProfilePhoto = await _context.TreatmentImages
+                    .AnyAsync(i => i.PatientId == request.PatientId && i.Type == TreatmentImageType.Profile, cancellationToken);
+                if (hasProfilePhoto)
+                    throw new InvalidActionException("Bu hastanın zaten bir profil fotoğrafı var. Yenisini yüklemek için önce mevcut fotoğrafı silin.");
+            }
 
             // 2. Dosyanin gercekten resim oldugunu icerigine bakarak dogrula (XSS'e karsi).
             // Uzanti ve Content-Type istemcinin soylediginden degil, tespit edilen turden alinir.

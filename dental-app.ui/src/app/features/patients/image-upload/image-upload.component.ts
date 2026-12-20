@@ -73,7 +73,7 @@ export class ImageUploadComponent {
         this.resetForm();
       },
       error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Yükleme başarısız oldu.' });
+        this.messageService.add({ severity: 'error', summary: 'Hata', detail: TreatmentImageService.errorMessage(err, 'Yükleme başarısız oldu.'), life: 6000 });
         console.error("Yükleme Hatası:", err);
       }
     });

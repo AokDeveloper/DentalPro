@@ -41,8 +41,15 @@ namespace DentalApp.Application.Features.Patients.Queries.PatientDetails
                     p.Supervisor != null ? $"{p.Supervisor.FullName} " : "Atanmadı",
 
                     p.TreatmentImages
-                        .Where(img => img.Type == TreatmentImageType.Profile) // Enum adını kendi koduna göre uyarla
+                        .Where(img => img.Type == TreatmentImageType.Profile)
+                        .OrderByDescending(img => img.CreatedOn)
                         .Select(img => img.ImageUrl)
+                        .FirstOrDefault(),
+
+                    p.TreatmentImages
+                        .Where(img => img.Type == TreatmentImageType.Profile)
+                        .OrderByDescending(img => img.CreatedOn)
+                        .Select(img => (Guid?)img.Id)
                         .FirstOrDefault(),
 
                     p.PatientCategories
