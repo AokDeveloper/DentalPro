@@ -2,7 +2,7 @@ import { Supervisor } from './../../../core/models/supervisor';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
 // PrimeNG Modülleri
 import { InputTextModule } from 'primeng/inputtext';
@@ -54,6 +54,11 @@ export class PatientCreateComponent implements OnInit {
   };
 
   loading: boolean = false;
+
+  // Düzenleme modu: /patients/edit/:id adresinden açılınca dolu gelir
+  editPatientId: string | null = null;
+  patientLoading: boolean = false;
+  get isEditMode(): boolean { return !!this.editPatientId; }
   today: Date = new Date();
   supervisors: any[] = [];
   
@@ -64,12 +69,57 @@ export class PatientCreateComponent implements OnInit {
     private patientService: PatientService,
     private supervisorService: SupervisorService,
     private messageService: MessageService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit() {
     this.loadSupervisors();
     this.loadCategories(); 
+
+    this.editPatientId = this.route.snapshot.paramMap.get('id');
+    if (this.editPatientId) {
+      this.loadPatientForEdit(this.editPatientId);
+    }
+  }
+
+  // Mevcut bilgileri forma doldurur
+  loadPatientForEdit(patientId: string) {
+    this.patientLoading = true;
+    this.patientService.getPatientDetail(patientId).subscribe({
+      next: (res: any) => {
+        const p = res.patient;
+        let birthDate: Date | null = null;
+        if (p.birthDate) {
+          // "YYYY-MM-DD" yerel tarih olarak okunur (saat dilimi kayması olmasın)
+          const [y, m, d] = String(p.birthDate).split('-').map(Number);
+          birthDate = new Date(y, m - 1, d);
+        }
+        this.patientModel = {
+          firstName: p.firstName,
+          lastName: p.lastName,
+          tckn: p.tckn,
+          phoneNumber: p.phoneNumber,
+          birthDate: birthDate,
+          supervisorId: p.supervisorId,
+          selectedCategoryIds: (p.categories || []).map((c: any) => c.id),
+          patientNotes: p.patientNotes || ''
+        };
+        this.patientLoading = false;
+      },
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Hasta bilgileri yüklenemedi.' });
+        this.patientLoading = false;
+      }
+    });
+  }
+
+  private serverError(err: any, fallback: string): string {
+    const body = err?.error;
+    const fieldErrors = body?.errors ? Object.values(body.errors).flat() : [];
+    if (fieldErrors.length > 0) return String(fieldErrors[0]);
+    if (body?.detail && err.status !== 500) return body.detail;
+    return fallback;
   }
 
   loadCategories() {
@@ -155,6 +205,20 @@ export class PatientCreateComponent implements OnInit {
       selectedCategoryIds: this.patientModel.selectedCategoryIds,
       patientNotes: this.patientModel.patientNotes // 🌟 YENİ EKLENDİ (Veritabanına gidecek payload)
     } as any;
+
+    if (this.isEditMode) {
+      this.patientService.updatePatient(this.editPatientId!, payload).subscribe({
+        next: () => {
+          this.messageService.add({ severity: 'success', summary: 'Başarılı', detail: 'Hasta bilgileri güncellendi.' });
+          setTimeout(() => { this.router.navigate(['/patients']); }, 1000);
+        },
+        error: (err) => {
+          this.messageService.add({ severity: 'error', summary: 'Hata', detail: this.serverError(err, 'Hasta bilgileri güncellenirken bir sorun oluştu.'), life: 6000 });
+          this.loading = false;
+        }
+      });
+      return;
+    }
 
     this.patientService.createPatient(payload).subscribe({
       next: (res) => {

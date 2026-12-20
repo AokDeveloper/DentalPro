@@ -39,6 +39,7 @@ namespace DentalApp.Application.Features.Patients.Queries.PatientDetails
                     p.BirthDate,
                     p.PatientNotes,
                     p.Supervisor != null ? $"{p.Supervisor.FullName} " : "Atanmadı",
+                    p.SupervisorId,
 
                     p.TreatmentImages
                         .Where(img => img.Type == TreatmentImageType.Profile)
