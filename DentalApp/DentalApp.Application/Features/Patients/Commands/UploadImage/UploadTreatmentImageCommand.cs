@@ -1,4 +1,6 @@
-﻿using DentalApp.Application.Common.Interfaces;
+﻿using DentalApp.Application.Common.Exceptions;
+using DentalApp.Application.Common.Files;
+using DentalApp.Application.Common.Interfaces;
 using DentalApp.Domain.Entities;
 using DentalApp.Domain.Enums;
 using MediatR;
@@ -28,29 +30,36 @@ namespace DentalApp.Application.Features.Patients.Commands.UploadImage
     {
         private readonly IApplicationDbContext _context;
         private readonly IFileStorageService _storageService; // MinIO Servisi
+        private readonly ICurrentUserService _currentUserService;
 
-        public UploadTreatmentImageCommandHandler(IApplicationDbContext context, IFileStorageService storageService)
+        public UploadTreatmentImageCommandHandler(IApplicationDbContext context, IFileStorageService storageService, ICurrentUserService currentUserService)
         {
             _context = context;
             _storageService = storageService;
+            _currentUserService = currentUserService;
         }
         public async Task<Guid> Handle(UploadTreatmentImageCommand request, CancellationToken cancellationToken)
         {
             // 1. Önce böyle bir hasta var mı diye kontrol edelim (Veriyi çekmeye gerek yok, var mı yok mu baksak yeter)
             // AsNoTracking performansı artırır.
+            // Veri izolasyonu: sadece giris yapan asistanin kendi hastasina fotograf yuklenebilir
+            var currentDoctorId = _currentUserService.GetRequiredDoctorId();
             var patientExists = await _context.Patients
                 .AsNoTracking()
-                .AnyAsync(p => p.Id == request.PatientId, cancellationToken);
+                .AnyAsync(p => p.Id == request.PatientId && p.DoctorId == currentDoctorId, cancellationToken);
 
             if (!patientExists)
-                throw new Exception("Hasta bulunamadı.");
+                throw new NotFoundException("Hasta", request.PatientId);
 
-            // 2. Dosya ismini güvenli hale getir
-            var fileExtension = Path.GetExtension(request.FileName);
-            var safeFileName = $"patients/{request.PatientId}/{Guid.NewGuid()}{fileExtension}";
+            // 2. Dosyanin gercekten resim oldugunu icerigine bakarak dogrula (XSS'e karsi).
+            // Uzanti ve Content-Type istemcinin soylediginden degil, tespit edilen turden alinir.
+            var image = await ImageFileValidator.DetectAsync(request.FileStream, cancellationToken)
+                ?? throw new ValidationException(new[] { new FluentValidation.Results.ValidationFailure("File", "Sadece JPEG, PNG veya WebP resim yüklenebilir (en fazla 20 MB).") });
 
-            // 3. MinIO'ya Yükle
-            var imageUrl = await _storageService.UploadAsync(request.FileStream, safeFileName, request.ContentType);
+            var safeFileName = $"patients/{request.PatientId}/{Guid.NewGuid()}{image.Extension}";
+
+            // 3. Depolamaya yukle
+            var imageUrl = await _storageService.UploadAsync(image.Stream, safeFileName, image.ContentType);
 
             // 4. --- DEĞİŞEN KISIM BURASI ---
             // Resmi doğrudan Entity olarak oluşturuyoruz.

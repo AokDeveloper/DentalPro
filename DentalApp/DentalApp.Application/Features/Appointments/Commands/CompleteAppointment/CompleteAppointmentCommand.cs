@@ -1,4 +1,5 @@
-﻿using DentalApp.Application.Common.Interfaces;
+﻿using DentalApp.Application.Common.Exceptions;
+using DentalApp.Application.Common.Interfaces;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -15,18 +16,22 @@ namespace DentalApp.Application.Features.Appointments.Commands.CompleteAppointme
     public class CompleteAppointmentCommandHandler : IRequestHandler<CompleteAppointmentCommand>
     {
         private readonly IApplicationDbContext _context;
-        public CompleteAppointmentCommandHandler(IApplicationDbContext context)
+        private readonly ICurrentUserService _currentUserService;
+        public CompleteAppointmentCommandHandler(IApplicationDbContext context, ICurrentUserService currentUserService)
         {
-            _context = context; 
+            _context = context;
+            _currentUserService = currentUserService;
         }
 
         public async Task Handle(CompleteAppointmentCommand request, CancellationToken cancellationToken)
         {
+            // Veri izolasyonu: sadece kendi randevusu uzerinde islem yapabilir
+            var currentDoctorId = _currentUserService.GetRequiredDoctorId();
             var appointment = await _context.Appointments
-                .FirstOrDefaultAsync(x=> x.Id == request.Id, cancellationToken);
+                .FirstOrDefaultAsync(x => x.Id == request.Id && x.DoctorId == currentDoctorId, cancellationToken);
             if (appointment == null)
             {
-                throw new Exception("Randevu Bulunamadı");
+                throw new NotFoundException("Randevu", request.Id);
             }
             
             appointment.Complete(request.CompletionNotes);
