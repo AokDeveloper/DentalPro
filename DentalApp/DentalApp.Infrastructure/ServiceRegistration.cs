@@ -1,5 +1,6 @@
 ﻿using DentalApp.Application.Common.Interfaces;
 using DentalApp.Infrastructure.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
@@ -15,7 +16,12 @@ namespace DentalApp.Infrastructure
         public static void AddInfrastructureServices(this IServiceCollection services)
         {
            
-            services.AddScoped<IFileStorageService, MinioStorageService>();
+            // Storage:Provider = "Local" ise dosyalar sunucu diskinde, aksi halde MinIO'da saklanir.
+            services.AddSingleton<LocalFileStorageService>();
+            services.AddScoped<IFileStorageService>(sp =>
+                string.Equals(sp.GetRequiredService<IConfiguration>()["Storage:Provider"], "Local", StringComparison.OrdinalIgnoreCase)
+                    ? sp.GetRequiredService<LocalFileStorageService>()
+                    : ActivatorUtilities.CreateInstance<MinioStorageService>(sp));
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
         }
     }

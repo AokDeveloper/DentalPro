@@ -14,7 +14,6 @@ namespace DentalApp.WebApi.Endpoints.Appointments
         public override void Configure()
         {
             Put("/api/appointments/{id}/cancel");
-            AllowAnonymous();
             Summary(s =>
             {
                 s.Summary = "Randevuyu İptal Et";

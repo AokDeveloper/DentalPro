@@ -14,7 +14,6 @@ namespace DentalApp.WebApi.Endpoints.Appointments
         public override void Configure()
         {
             Put("/api/appointments/{id}/didntcome");
-            AllowAnonymous();
             Summary(s =>
             {
                 s.Summary = "Randevuyu Gelmedi Olarak Güncelle";

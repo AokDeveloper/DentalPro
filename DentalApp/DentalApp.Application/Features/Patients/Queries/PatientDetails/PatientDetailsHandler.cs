@@ -13,9 +13,11 @@ namespace DentalApp.Application.Features.Patients.Queries.PatientDetails
     public class PatientDetailsHandler : IRequestHandler<PatientDetailsQuery, PatientDetailsResponse>
     {
         private readonly IApplicationDbContext _context;
-        public PatientDetailsHandler(IApplicationDbContext context)
+        private readonly IFileStorageService _storageService;
+        public PatientDetailsHandler(IApplicationDbContext context, IFileStorageService storageService)
         {
             _context = context;
+            _storageService = storageService;
         }
         public async Task<PatientDetailsResponse> Handle(PatientDetailsQuery request, CancellationToken cancellationToken)
         {
@@ -46,6 +48,9 @@ namespace DentalApp.Application.Features.Patients.Queries.PatientDetails
                 // Projendeki hata yönetimine göre burayı değiştirebilirsin (örn: throw new NotFoundException(...))
                 throw new Exception("Hasta bulunamadı.");
             }
+
+            if (patientDetail.ProfilePhotoUrl is not null)
+                patientDetail = patientDetail with { ProfilePhotoUrl = _storageService.GetDisplayUrl(patientDetail.ProfilePhotoUrl) };
 
             return new PatientDetailsResponse
             {
