@@ -68,7 +68,32 @@ Bu betik ilk kullanıcıyı oluşturur ve doktor kaydına bağlar (sistemde hiç
 
 İlk hesap açıldıktan sonra `register` dışarıya kapanır; yeni kullanıcıyı sadece giriş yapmış bir kullanıcı ekleyebilir.
 
-## 3. İnternete aç (Cloudflare Tunnel)
+## 3. Sunucuyu ev ağından ayır
+
+Sunucu ele geçirilse bile evdeki diğer cihazlara ulaşılamaması için iki katman:
+
+1. **Modem:** Notebook'u modemin misafir ağına bağlayın (misafir ağı cihazları ana ağı göremez).
+   Modemde **UPnP'yi kapatın** ve **port yönlendirme yapmayın**.
+2. **Sunucu:** Sunucunun ve konteynerlerin ev ağındaki adreslere (10.x, 192.168.x, 169.254.x,
+   multicast, IPv6 fc00::/7) bağlanmasını engelleyen kurallar. İnternet, modeme DNS/DHCP, Docker'ın
+   kendi ağı, Tailscale ve gelen bağlantılara verilen cevaplar (SSH) çalışmaya devam eder.
+
+```bash
+sudo ./harden-network.sh install    # uygular ve her açılışta otomatik uygular
+sudo ./harden-network.sh status     # kurallar ve engellenen bağlantı sayıları
+sudo ./harden-network.sh remove     # kaldırır
+```
+Engellenen denemeler `sudo journalctl -k | grep DENTALPRO-LAN-BLOCK` ile görülebilir.
+
+**Uzaktan yönetim (Tailscale):** Notebook misafir ağındayken bilgisayarınızdan doğrudan SSH yapamazsınız.
+Notebook'a ve bilgisayarınıza Tailscale kurup SSH'ı onun verdiği `100.x.x.x` adresiyle yapın:
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+```
+
+## 4. İnternete aç (Cloudflare Tunnel)
 
 1. Alan adını Cloudflare'e ekleyin (ücretsiz plan yeterli).
 2. Cloudflare panelinde **Zero Trust → Networks → Tunnels → Create a tunnel → Cloudflared** seçin.
@@ -76,7 +101,7 @@ Bu betik ilk kullanıcıyı oluşturur ve doktor kaydına bağlar (sistemde hiç
 4. Tünelin **Public Hostname** ayarı: alan adınız → Service `HTTP` → `web:80`.
 5. Tüneli başlatın: `docker compose --profile tunnel up -d`
 
-## 4. Yedekleme
+## 5. Yedekleme
 
 `./backup.sh` veritabanını ve fotoğrafları `deploy/backups/<tarih>` altına alır, 14 günden eskileri siler.
 Her gece 03:00'te çalışması için `crontab -e` ile şu satırı ekleyin:
