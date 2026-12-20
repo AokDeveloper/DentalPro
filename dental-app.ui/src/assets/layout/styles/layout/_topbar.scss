@@ -83,6 +83,16 @@
         .layout-topbar-button {
             margin-left: 1rem;
         }
+
+        .layout-topbar-user-name {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 1rem;
+            font-weight: 600;
+            color: var(--text-color);
+            cursor: pointer;
+            white-space: nowrap;
+        }
     }
 }
 
@@ -123,6 +133,12 @@
 
             &.layout-topbar-menu-mobile-active {
                 display: block
+            }
+
+            .layout-topbar-user-name {
+                display: flex;
+                margin-left: 0;
+                padding: 1rem;
             }
 
             .layout-topbar-button {

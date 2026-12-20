@@ -4,6 +4,15 @@ import { Observable, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 
+export interface MyProfile {
+  fullName: string;
+  email: string;
+  doctorFullName: string | null;
+  patientCount: number;
+  upcomingAppointmentCount: number;
+  completedAppointmentCount: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -56,6 +65,26 @@ export class AuthService {
   // 2. Kullanıcıyı giriş sayfasına yönlendir
   this.router.navigate(['/login']);
 }
+
+  // Token içindeki "FullName" bilgisini döner (üst barda gösterilir)
+  getFullName(): string {
+    const token = localStorage.getItem('token');
+    if (!token) return '';
+    try {
+      // JWT base64url kodludur ve Türkçe karakterler için UTF-8 olarak çözülmelidir
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+      const payload = JSON.parse(new TextDecoder().decode(bytes));
+      return payload.FullName || '';
+    } catch {
+      return '';
+    }
+  }
+
+  // Giriş yapan kullanıcının profil bilgileri (ad, e-posta, hasta ve randevu sayıları)
+  getMyProfile(): Observable<MyProfile> {
+    return this.http.get<MyProfile>(environment.apiUrl + 'auth/me');
+  }
 
   getCurrentDoctorId(): string | null {
     // Randevu kaydederken veya sorgularken bu metodu çağıracağız
