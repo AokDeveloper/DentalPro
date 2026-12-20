@@ -17,3 +17,19 @@ body {
     background-color: var(--surface-ground);
     font-family: var(--font-family);
 }
+/* 6. Tablet / dokunmatik iyileştirmeler (iPad'de ana ekrandan açılınca daha akıcı kullanım) */
+html {
+    -webkit-text-size-adjust: 100%;   /* iPad yatay/dikey dönerken yazıların kendiliğinden büyümesini engeller */
+}
+
+a, button, input, select, textarea, [role="button"], .p-component {
+    -webkit-tap-highlight-color: transparent;   /* dokununca çıkan gri kutuyu kaldırır */
+    touch-action: manipulation;                 /* çift dokunarak yakınlaştırma gecikmesini kaldırır (iki parmakla yakınlaştırma çalışmaya devam eder) */
+}
+
+/* Ana ekrandan tam ekran açıldığında sayfanın lastik gibi esneyip kaymasını azaltır */
+@media (display-mode: standalone) {
+    body {
+        overscroll-behavior-y: none;
+    }
+}

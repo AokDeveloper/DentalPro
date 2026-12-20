@@ -30,7 +30,14 @@
 		file_server
 	}
 
-	@static path *.js *.css *.woff *.woff2 *.png *.svg *.ico
+	@static {
+		path *.js *.css *.woff *.woff2 *.png *.svg *.ico
+		not path /ngsw-worker.js /safety-worker.js /worker-basic.min.js
+	}
 	header @static Cache-Control "public, max-age=604800"
-	header /index.html Cache-Control "no-cache"
+
+	# Service worker ve uygulama kabugu her acilista kontrol edilmeli, yoksa yeni surum gec gelir
+	@nocache path / /index.html /ngsw.json /ngsw-worker.js /safety-worker.js /worker-basic.min.js /manifest.webmanifest
+	header @nocache Cache-Control "no-cache"
+	header /manifest.webmanifest Content-Type "application/manifest+json"
 }
