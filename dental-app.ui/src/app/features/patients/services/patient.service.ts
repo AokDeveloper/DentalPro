@@ -30,6 +30,11 @@ export class PatientService extends BaseService<PatientList> {
     // this.apiUrl zaten '/api/patients' demek. Sonuna sadece alt rotayı ekliyoruz.
     return this.httpClient.get<any[]>(`${this.apiUrl}/categories/grouped`);
   }
+  // Yanlış girilen hasta bilgilerini düzeltir (PUT /api/patients/{id})
+  updatePatient(patientId: string, payload: any): Observable<void> {
+    return this.httpClient.put<void>(`${this.apiUrl}/${patientId}`, payload);
+  }
+
   getPatientDetail(patientId: string) {
         return this.httpClient.get(`${this.apiUrl}/${patientId}/detail`);
   }

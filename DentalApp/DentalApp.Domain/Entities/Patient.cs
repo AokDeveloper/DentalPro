@@ -55,6 +55,22 @@ namespace DentalApp.Domain.Entities
             IsDeleted = true;
             UpdatedOn = DateTime.UtcNow;
         }
+        // Yanlis girilen bilgilerin duzeltilmesi
+        public void UpdateDetails(string firstName, string lastName, string tckn, string phoneNumber, DateOnly birthDate, Guid? supervisorId, string? patientNotes)
+        {
+            if (string.IsNullOrWhiteSpace(firstName)) throw new InvalidActionException("İsim boş olamaz.");
+            if (string.IsNullOrWhiteSpace(phoneNumber)) throw new InvalidActionException("Telefon boş olamaz.");
+
+            FirstName = firstName.Trim();
+            LastName = lastName?.Trim() ?? string.Empty;
+            TCKN = tckn;
+            PhoneNumber = phoneNumber;
+            BirthDate = birthDate;
+            SupervisorId = supervisorId;
+            PatientNotes = patientNotes;
+            UpdatedOn = DateTime.UtcNow;
+        }
+
         public void UpdateContactInfo(string newPhone)
         {
             if (string.IsNullOrWhiteSpace(newPhone)) throw new InvalidActionException("Telefon boş olamaz.");

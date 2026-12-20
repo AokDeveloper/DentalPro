@@ -6,7 +6,8 @@
             
             <div class="flex align-items-center mb-4 border-bottom-1 surface-border pb-3">
                 <button pButton pRipple icon="pi pi-arrow-left" class="p-button-text p-button-secondary mr-3" routerLink="/patients" pTooltip="Listeye Dön"></button>
-                <h4 class="m-0 font-bold text-700">Yeni Hasta Kaydı</h4>
+                <h4 class="m-0 font-bold text-700">{{ isEditMode ? 'Hasta Bilgilerini Düzenle' : 'Yeni Hasta Kaydı' }}</h4>
+                <i *ngIf="patientLoading" class="pi pi-spin pi-spinner text-primary ml-3"></i>
             </div>
 
             <div class="formgrid grid">
@@ -119,7 +120,7 @@
 
             <div class="flex justify-content-end border-top-1 surface-border pt-4 mt-2">
                 <button pButton pRipple label="İptal Et" icon="pi pi-times" class="p-button-text p-button-secondary w-auto mr-2" routerLink="/patients"></button>
-                <button pButton pRipple label="Hastayı Kaydet" icon="pi pi-save" class="p-button-primary w-auto" [loading]="loading" (click)="save()"></button>
+                <button pButton pRipple [label]="isEditMode ? 'Değişiklikleri Kaydet' : 'Hastayı Kaydet'" icon="pi pi-save" class="p-button-primary w-auto" [loading]="loading" [disabled]="patientLoading" (click)="save()"></button>
             </div>
             
         </div>

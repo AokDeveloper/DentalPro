@@ -39,6 +39,11 @@ const routes: Routes = [
   loadComponent: () => import('./features/patients/patient-presentation/patient-presentation.component').then(m => m.PatientPresentationComponent) 
 },
 { 
+    // Aynı form düzenleme modunda açılır
+    path: 'patients/edit/:id', 
+    loadComponent: () => import('./features/patients/patient-create/patient-create.component').then(m => m.PatientCreateComponent) 
+},
+{ 
     path: 'patients/create', 
     loadComponent: () => import('./features/patients/patient-create/patient-create.component').then(m => m.PatientCreateComponent) 
 },
