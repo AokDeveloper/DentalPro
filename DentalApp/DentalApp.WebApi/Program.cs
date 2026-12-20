@@ -88,7 +88,7 @@ try
     {
         o.DocumentSettings = s =>
         {
-            s.Title = "DentalApp API";
+            s.Title = "OrthoLife API";
             s.Version = "v1";
 
             // --- Swagger'a Kilit Ýkonu Koyma ---

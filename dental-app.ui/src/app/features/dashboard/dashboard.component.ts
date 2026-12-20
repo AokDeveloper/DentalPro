@@ -10,7 +10,7 @@ import { CardModule } from 'primeng/card'; // Card modülünü ekleyelim
     <div class="grid">
         <div class="col-12">
             <div class="card">
-                <h5>DentalApp Dashboard</h5>
+                <h5>OrthoLife Dashboard</h5>
                 <p>Sistem başarıyla çalışıyor.</p>
             </div>
         </div>

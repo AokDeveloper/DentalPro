@@ -1,8 +1,8 @@
 <div class="layout-topbar">
     <a class="p-link layout-topbar-logo" routerLink="/" style="display: flex; align-items: center; gap: 0.5rem;">
-        <!-- 🌟 Kalp ikonu silindi, yerine PNG logonuz eklendi -->
-        <img src="assets/layout/images/logo-ortho.png" alt="DentalApp Logo" style="height: 60px;" />
-        <span class="text-2xl font-bold text-color">DentalApp</span>
+        <!-- Logo dosyasindaki bos kenarlar kirpildi; boylece isimle arasinda fazla bosluk kalmiyor -->
+        <img src="assets/layout/images/logo-ortho.png" alt="OrthoLife Logo" style="height: 44px; margin-right: 0;" />
+        <span class="text-2xl font-bold text-color">OrthoLife</span>
     </a>
 
     <button #menubutton class="p-link layout-menu-button layout-topbar-button" (click)="layoutService.onMenuToggle()">
@@ -15,19 +15,11 @@
 
     <div #topbarmenu class="layout-topbar-menu" [ngClass]="{'layout-topbar-menu-mobile-active': layoutService.state.profileSidebarVisible}">
         
-        <button class="p-link layout-topbar-button">
-            <i class="pi pi-calendar"></i>
-            <span>Calendar</span>
-        </button>
-        
-        <button class="p-link layout-topbar-button">
+        <span *ngIf="fullName" class="layout-topbar-user-name" (click)="openProfile($event)">{{ fullName }}</span>
+
+        <button #profileButton class="p-link layout-topbar-button" (click)="openProfile($event)" title="Profilim">
             <i class="pi pi-user"></i>
-            <span>Profile</span>
-        </button>
-        
-        <button class="p-link layout-topbar-button" [routerLink]="'/documentation'">
-            <i class="pi pi-cog"></i>
-            <span>Settings</span>
+            <span>Profilim</span>
         </button>
 
         <button class="p-link layout-topbar-button" (click)="onLogout()">
@@ -37,3 +29,35 @@
         
     </div>
 </div>
+
+<!-- PROFİL PANELİ: profil ikonunun hemen altında açılır -->
+<p-overlayPanel #profilePanel styleClass="profile-panel" [style]="{width: '300px'}">
+    <ng-template pTemplate="content">
+        <div *ngIf="profileLoading" class="flex justify-content-center p-3">
+            <i class="pi pi-spin pi-spinner text-primary" style="font-size: 1.5rem;"></i>
+        </div>
+
+        <div *ngIf="!profileLoading && profileError" class="text-red-500 text-center p-2">{{ profileError }}</div>
+
+        <div *ngIf="!profileLoading && profile">
+            <div class="flex align-items-center gap-3 mb-3">
+                <div class="flex align-items-center justify-content-center bg-primary border-circle flex-shrink-0" style="width: 48px; height: 48px;">
+                    <span class="text-white text-xl font-bold">{{ initials }}</span>
+                </div>
+                <div class="flex flex-column overflow-hidden">
+                    <span class="font-bold text-900 white-space-nowrap overflow-hidden text-overflow-ellipsis">{{ profile.fullName }}</span>
+                    <span class="text-600 text-sm white-space-nowrap overflow-hidden text-overflow-ellipsis">{{ profile.email }}</span>
+                </div>
+            </div>
+
+            <div class="flex justify-content-between py-2 border-top-1 surface-border text-sm">
+                <span class="text-600"><i class="pi pi-id-card mr-2"></i>Doktor kaydı</span>
+                <span class="font-semibold text-900">{{ profile.doctorFullName || 'Bağlı değil' }}</span>
+            </div>
+
+            <div class="flex justify-content-end border-top-1 surface-border pt-2 mt-1">
+                <button pButton type="button" label="Çıkış Yap" icon="pi pi-sign-out" class="p-button-text p-button-danger p-button-sm" (click)="onLogout()"></button>
+            </div>
+        </div>
+    </ng-template>
+</p-overlayPanel>
