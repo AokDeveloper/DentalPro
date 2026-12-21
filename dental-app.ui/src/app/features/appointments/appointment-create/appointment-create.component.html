@@ -1,81 +1,87 @@
-<div class="grid">
-    <div class="col-12 md:col-8 mx-auto">
-        <div class="card p-fluid">
-            <h5>Yeni Randevu Oluştur</h5>
+<div class="ol-form-page">
+    <a class="ol-back" routerLink="/appointments"><i class="pi pi-arrow-left" aria-hidden="true"></i>Randevular</a>
 
-            <div class="field mt-4">
-                <label>Hasta Seçin</label>
-                <p-dropdown 
-                    [options]="patients" 
-                    [(ngModel)]="appointmentModel.patientId" 
-                    optionLabel="fullName" 
-                    optionValue="id" 
-                    [filter]="true" 
-                    filterBy="fullName" 
-                    [showClear]="true"
-                    placeholder="Hasta seçiniz...">
+    <ol-page-header title="Yeni randevu" [subtitle]="dataLoading ? 'Hastalar ve dolu saatler yükleniyor' : 'Hastayı, günü ve saati seçin.'"></ol-page-header>
+
+    <form class="card" (ngSubmit)="save()" novalidate>
+        <section class="ol-form-section" aria-labelledby="af-patient">
+            <h2 id="af-patient">Hasta</h2>
+            <div class="ol-field">
+                <label for="patient">Hasta<span class="ol-req" aria-hidden="true">*</span></label>
+                <p-dropdown inputId="patient" name="patient" [options]="patients" [(ngModel)]="patientId" optionLabel="fullName" optionValue="id"
+                            [filter]="true" filterBy="fullName,phoneNumber" [resetFilterOnHide]="true" placeholder="Hasta seçin"
+                            emptyFilterMessage="Bu adla kayıtlı hasta yok" emptyMessage="Kayıtlı hasta yok"
+                            appendTo="body" styleClass="w-full" [class.ng-invalid]="missingPatient()" [class.ng-dirty]="missingPatient()">
+                    <ng-template let-patient pTemplate="item">
+                        <span class="ol-patient-option"><strong>{{ patient.fullName }}</strong><span class="ol-tabular">{{ patient.phoneNumber }}</span></span>
+                    </ng-template>
                 </p-dropdown>
+                <small class="ol-field-error" *ngIf="missingPatient()">Hastayı seçin.</small>
+                <small class="ol-hint">Listede yoksa önce <a routerLink="/patients/create">yeni hasta kaydedin</a>.</small>
             </div>
+        </section>
 
-            <div class="field">
-                <label>Randevu Günü</label>
-                <p-calendar 
-                    [(ngModel)]="selectedDate" 
-                    [showIcon]="true" 
-                    (onSelect)="onDateSelect($event)" 
-                    placeholder="Tarih Seçiniz"
-                    dateFormat="dd.mm.yy"
-                    [minDate]="today" 
-                    [disabledDays]="[0, 6]"> 
-                </p-calendar>
-            </div>
-
-            <div class="field mt-4" *ngIf="selectedDate">
-                <label class="font-bold text-primary mb-3 block">Uygun Saatler</label>
-                
-                <div class="grid formgrid gap-2">
-                    <div class="col-fixed" *ngFor="let slot of timeSlots" style="width: 100px;">
-                        <button pButton pRipple 
-                                [label]="slot.time" 
-                                (click)="selectTime(slot)"
-                                [disabled]="slot.isBooked"
-                                [ngClass]="{
-                                    'p-button-danger': slot.isBooked, 
-                                    'p-button-outlined': !slot.isBooked && !selectedTimes.includes(slot.time),
-                                    'p-button-primary': selectedTimes.includes(slot.time)
-                                }">
-                        </button>
-                    </div>
+        <section class="ol-form-section" aria-labelledby="af-when">
+            <h2 id="af-when">Gün ve saat</h2>
+            <div class="ol-when">
+                <div class="ol-field">
+                    <span class="ol-field-label" id="af-day">Gün<span class="ol-req" aria-hidden="true">*</span></span>
+                    <p-calendar name="date" [(ngModel)]="selectedDate" (onSelect)="onDateSelect($event)" [inline]="true" [minDate]="today"
+                                [disabledDays]="[0, 6]" ariaLabelledBy="af-day" styleClass="ol-inline-calendar"></p-calendar>
                 </div>
 
-                <small class="block mt-2 text-500">
-                    <i class="pi pi-info-circle mr-1"></i> 
-                    Kırmızı alanlar doludur. Uzun sürecek işlemler için <strong>birden fazla ardışık saat</strong> seçerek süreyi uzatabilirsiniz.
-                </small>
-            </div>
+                <div class="ol-field">
+                    <span class="ol-field-label" id="af-time">
+                        Saat<span class="ol-req" aria-hidden="true">*</span>
+                        <span class="ol-muted" *ngIf="selectedDate">{{ selectedDate | date:'d MMMM EEEE':undefined:'tr' }}, {{ freeCount ? freeCount + ' boş saat' : 'boş saat yok' }}</span>
+                    </span>
 
-            <div class="field mt-4 flex align-items-center">
-                <p-inputSwitch [(ngModel)]="appointmentModel.isImportant" inputId="importantCheck"></p-inputSwitch>
-                <label for="importantCheck" class="ml-2 font-bold cursor-pointer transition-colors transition-duration-200" [ngClass]="appointmentModel.isImportant ? 'text-red-500' : 'text-600'">
-                    <i class="pi pi-exclamation-triangle mr-1" *ngIf="appointmentModel.isImportant"></i>
-                    Bu Önemli/Öncelikli Bir Randevudur
-                </label>
-            </div>
+                    <ng-container *ngIf="selectedDate; else pickDay">
+                        <div class="ol-slots" role="group" aria-labelledby="af-time">
+                            <button *ngFor="let slot of timeSlots" type="button" class="ol-slot"
+                                    [class.ol-slot-booked]="slot.state === 'booked'" [class.ol-slot-past]="slot.state === 'past'"
+                                    [disabled]="slot.state !== 'free'" [attr.aria-pressed]="isSelected(slot)" [attr.aria-label]="slotLabel(slot)"
+                                    (click)="selectTime(slot)">{{ slot.time }}</button>
+                        </div>
+                        <div class="ol-slot-legend" aria-hidden="true">
+                            <span><i></i>Boş</span>
+                            <span><i class="ol-legend-selected"></i>Seçilen</span>
+                            <span><i class="ol-legend-booked"></i>Dolu</span>
+                        </div>
+                    </ng-container>
+                    <ng-template #pickDay><p class="ol-pick-day">Saatleri görmek için takvimden bir gün seçin.</p></ng-template>
 
-            <div class="field mt-4">
-                <label>Notlar (Opsiyonel)</label>
-                <textarea pInputTextarea [(ngModel)]="appointmentModel.notes" rows="3"></textarea>
+                    <div class="ol-appt-when" *ngIf="selectedTimes.length" aria-live="polite">
+                        <ol-status-badge [markerOnly]="true" [active]="true" aria-hidden="true"></ol-status-badge>
+                        <div>
+                            <strong>{{ selectedRange }}, {{ duration }} dk</strong>
+                            <span>Uzun bir işlem için seçili saatin hemen önündeki ya da arkasındaki saate de dokunun.</span>
+                        </div>
+                    </div>
+                    <small class="ol-field-error" *ngIf="missingTime() as message">{{ message }}</small>
+                </div>
             </div>
+        </section>
 
-            <div class="flex justify-content-end mt-4">
-                <button pButton 
-                        [label]="selectedTimes.length > 1 ? selectedTimes.length * 30 + ' Dakikalık Randevuyu Kaydet' : 'Randevuyu Kaydet'" 
-                        icon="pi pi-check" 
-                        class="p-button-success w-auto" 
-                        [loading]="loading" 
-                        (click)="save()">
-                </button>
+        <section class="ol-form-section" aria-labelledby="af-details">
+            <h2 id="af-details">Ayrıntılar</h2>
+            <div class="ol-field">
+                <label for="notes">Yapılacak işlem</label>
+                <textarea id="notes" name="notes" pInputTextarea rows="3" [autoResize]="true" maxlength="500" [(ngModel)]="notes"
+                          placeholder="Örn: Kontrol, üst tel değişimi"></textarea>
             </div>
+            <div class="ol-important-row">
+                <span class="ol-switch">
+                    <p-inputSwitch inputId="important" name="important" [(ngModel)]="isImportant"></p-inputSwitch>
+                    <label for="important">Önemli randevu</label>
+                </span>
+                <small class="ol-hint">Listelerde pembe <span class="ol-important">Önemli</span> işaretiyle görünür.</small>
+            </div>
+        </section>
+
+        <div class="ol-form-actions">
+            <button pButton type="button" class="p-button-text p-button-secondary" label="Vazgeç" routerLink="/appointments"></button>
+            <button pButton type="submit" icon="pi pi-check" [label]="saveLabel" [loading]="saving" [disabled]="dataLoading"></button>
         </div>
-    </div>
+    </form>
 </div>

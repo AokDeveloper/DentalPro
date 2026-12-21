@@ -1,0 +1,18 @@
+// Gün ve saat: solda takvim, sağda saatler; telefonda alt alta
+.ol-when { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.ol-when > .ol-field { gap: .6rem; }
+.ol-field-label .ol-muted { margin-left: .5rem; font-weight: 500; }
+.ol-pick-day { margin: 0; padding: 1.25rem; border: 1.5px dashed var(--ol-bracket-border); border-radius: var(--ol-radius); color: var(--ol-text-secondary); }
+.ol-slot-legend { margin-top: 0; }
+
+// Hasta listesinde ad ve telefon
+.ol-patient-option { display: flex; justify-content: space-between; gap: 1rem; width: 100%; strong { font-weight: 600; } span { color: var(--ol-text-secondary); } }
+
+.ol-important-row { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-top: 1rem; }
+
+:host ::ng-deep .ol-inline-calendar .p-datepicker { min-width: 19rem; border-color: var(--ol-line); border-radius: var(--ol-radius); }
+
+@media (max-width: 767.98px) {
+  .ol-when { grid-template-columns: minmax(0, 1fr); }
+  :host ::ng-deep .ol-inline-calendar .p-datepicker { min-width: 0; width: 100%; }
+}

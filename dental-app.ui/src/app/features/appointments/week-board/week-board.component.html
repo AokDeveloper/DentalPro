@@ -1,0 +1,30 @@
+<section *ngFor="let day of days" class="ol-week-day" [class.ol-is-today]="day.isToday" [class.ol-is-past]="day.isPast"
+         [attr.aria-label]="(day.date | date:'d MMMM EEEE':undefined:'tr') + ', ' + (day.count ? day.count + ' randevu' : 'randevu yok')">
+    <header>
+        <strong>{{ day.date | date:'EEEE':undefined:'tr' }}</strong>
+        <span class="ol-tabular">{{ day.date | date:'d MMMM':undefined:'tr' }}</span>
+        <span class="ol-week-badge" *ngIf="day.isToday">Bugün</span>
+        <span class="ol-week-count">{{ day.count ? day.count + ' randevu' : 'Randevu yok' }}</span>
+    </header>
+
+    <ul *ngIf="day.entries.length">
+        <li *ngFor="let e of day.entries">
+            <button *ngIf="e.kind === 'appt'" type="button" class="ol-week-appt" [class.ol-is-cancelled]="e.app.status === Status.Cancelled" (click)="open.emit(e.app)">
+                <ol-status-badge [status]="e.app.status" [markerOnly]="true" aria-hidden="true"></ol-status-badge>
+                <span class="ol-week-appt-text">
+                    <span><b class="ol-tabular">{{ e.time }}</b> {{ e.app.patientName }}</span>
+                    <span class="ol-week-appt-meta">
+                        <ol-status-badge [status]="e.app.status" [labelOnly]="true"></ol-status-badge>
+                        <span class="ol-important" *ngIf="e.app.isImportant">Önemli</span>
+                    </span>
+                </span>
+            </button>
+            <a *ngIf="e.kind === 'free'" class="ol-week-free" routerLink="/appointments/create"
+               [queryParams]="{ date: dateParam(day.date), time: e.time }"
+               [attr.aria-label]="(day.date | date:'d MMMM EEEE':undefined:'tr') + ' ' + e.time + ', boş. Randevu ver'">
+                <b class="ol-tabular">{{ e.time }}</b> boş
+            </a>
+        </li>
+    </ul>
+    <p class="ol-week-empty" *ngIf="!day.entries.length">{{ day.isPast ? 'Gün geçti' : 'Randevu yok' }}</p>
+</section>

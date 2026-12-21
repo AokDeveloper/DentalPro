@@ -1,63 +1,95 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { TagModule } from 'primeng/tag';
-import { TabViewModule } from 'primeng/tabview';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
-import { TooltipModule } from 'primeng/tooltip';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { CalendarModule } from 'primeng/calendar';
+import { InputSwitchModule } from 'primeng/inputswitch';
 import { MessageService } from 'primeng/api';
 import { AppointmentService } from '../services/appointment.service';
 import { APPOINTMENT_STATUS_LABELS, Appointment, AppointmentStatus } from '../../../core/models/appointment';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { atTime, endOfWeek, isSameDay, startOfWeek, toLocalIso, toTimeLabel } from '../../../core/utils/date-time';
 import { DAY_END, WORKDAY_SLOTS, appointmentRange, blocksTime, coversMoment } from '../../../core/utils/appointment-slots';
+import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { initialsOf, searchKey } from '../../../core/utils/text';
+import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
+import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-actions.component';
+import { DayWireComponent } from '../day-wire/day-wire.component';
+import { WeekBoardComponent, WeekDay, WeekEntry } from '../week-board/week-board.component';
 
+type View = 'today' | 'week' | 'all';
 type ClosingStatus = AppointmentStatus.Completed | AppointmentStatus.Cancelled | AppointmentStatus.NoShow;
 type RescheduleSlot = { time: string, state: 'free' | 'booked' | 'past' | 'current' };
 
-const TR_DAY_NAMES = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+
+const VIEW_KEY = 'appointmentsView';
 
 @Component({
   selector: 'app-appointment-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, InputTextModule, TagModule, TabViewModule, DialogModule, DropdownModule, TooltipModule, InputTextareaModule, CalendarModule],
-  templateUrl: './appointment-list.component.html'
+  imports: [
+    CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, InputTextModule, DialogModule, InputTextareaModule,
+    CalendarModule, InputSwitchModule, PageHeaderComponent, EmptyStateComponent, StatusBadgeComponent, RowActionsComponent, DayWireComponent,
+    WeekBoardComponent
+  ],
+  templateUrl: './appointment-list.component.html',
+  styleUrl: './appointment-list.component.scss'
 })
-export class AppointmentListComponent implements OnInit {
+export class AppointmentListComponent implements OnInit, OnDestroy {
 
   appointments: Appointment[] = [];
   todayAppointments: Appointment[] = [];
   weeklyAppointments: Appointment[] = [];
   loading = true;
 
-  // Bu hafta sekmesi: sade (günlük liste) ya da detaylı (saat saat) görünüm
-  isDetailedWeeklyView = false;
-  compactWeeklyAgenda: { dayName: string, date: Date, appointments: Appointment[] }[] = [];
-  detailedWeeklyAgenda: { dayName: string, date: Date, slots: { hourLabel: string, appointments: Appointment[] }[] }[] = [];
+  /** Bugün, bu hafta veya tüm randevular; seçim tarayıcıda hatırlanır */
+  view: View = (sessionStorage.getItem(VIEW_KEY) as View) || 'today';
+  readonly isPhone = mediaQuery(PHONE_QUERY);
+  /** Geniş ekranda seçili randevunun kartı listenin yanında durur; daha darda pencere olarak açılır */
+  readonly isWide = mediaQuery('(min-width: 1100px)');
 
-  // Bugün sekmesi: tablo ya da zaman çizelgesi
-  isTodayTimelineView = false;
-  todayTimeline: { timeLabel: string, appointments: Appointment[], isPast: boolean }[] = [];
+  /** Şu an çizgisi dakikada bir ilerler */
+  now = new Date();
+  private clock?: ReturnType<typeof setInterval>;
+
+  // Bugün
+  selected: Appointment | null = null;
+  /** Şu an çizgisinin bugünkü listedeki yeri (bu sıradaki randevudan önce) */
+  nowIndex = 0;
+
+  // Bu hafta
+  weekDays: WeekDay[] = [];
+  weekStart = startOfWeek(new Date());
+  weekEnd = endOfWeek(new Date());
+  showFreeSlots = false;
+
+  // Tümü
+  query = '';
+  allFiltered: Appointment[] = [];
+  private searchIndex = new Map<string, string>();
+  allActions = new Map<string, RowAction[]>();
+  phoneLimit = 30;
+
+  // Randevu kartı penceresi (dar ekranlarda ve hafta/tümü görünümlerinde)
+  cardDialogVisible = false;
+  viewingAppointment: Appointment | null = null;
 
   // Durum güncelleme penceresi
   statusDialogVisible = false;
   selectedAppointment: Appointment | null = null;
   newStatus: ClosingStatus = AppointmentStatus.Completed;
   appointmentNote = '';
-  detailsDialogVisible = false;
-  viewingAppointment: Appointment | null = null;
-
-  statusOptions = Object.entries(APPOINTMENT_STATUS_LABELS).map(([value, label]) => ({ label, value: Number(value) as AppointmentStatus }));
+  statusSaving = false;
 
   // Planlandı durumuna geri dönüş sunucuda desteklenmediği için seçim listesinde yok
-  statusChoices = this.statusOptions.filter(s => s.value !== AppointmentStatus.Planned);
+  readonly statusChoices: ClosingStatus[] = [AppointmentStatus.Completed, AppointmentStatus.NoShow, AppointmentStatus.Cancelled];
 
   // Saat değiştirme penceresi (randevuyu boş bir saate taşıma)
   rescheduleDialogVisible = false;
@@ -73,6 +105,17 @@ export class AppointmentListComponent implements OnInit {
 
   ngOnInit() {
     this.getAppointments();
+    this.clock = setInterval(() => {
+      const previous = this.now;
+      this.now = new Date();
+      // Gece yarısını geçince "bugün" ve "bu hafta" yeniden hesaplanır
+      if (!isSameDay(previous, this.now)) this.processAppointments();
+      else this.nowIndex = this.findNowIndex();
+    }, 60000);
+  }
+
+  ngOnDestroy() {
+    if (this.clock) clearInterval(this.clock);
   }
 
   getAppointments() {
@@ -84,72 +127,184 @@ export class AppointmentListComponent implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Randevular yüklenemedi.' });
+        this.messageService.add({ severity: 'error', summary: 'Randevular yüklenemedi', detail: 'Sayfayı yenileyip tekrar deneyin.' });
         this.loading = false;
       }
     });
   }
 
+  setView(view: View) {
+    this.view = view;
+    sessionStorage.setItem(VIEW_KEY, view);
+  }
+
   processAppointments() {
-    const now = new Date();
-    const weekStart = startOfWeek(now);
-    const weekEnd = endOfWeek(now);
+    const now = this.now = new Date();
+    this.weekStart = startOfWeek(now);
+    this.weekEnd = endOfWeek(now);
+    const byTime = (a: Appointment, b: Appointment) => a.date.localeCompare(b.date);
 
-    this.todayAppointments = this.appointments.filter(app => isSameDay(new Date(app.date), now));
-    this.weeklyAppointments = this.appointments.filter(app => {
-      const appDate = new Date(app.date);
-      return appDate >= weekStart && appDate <= weekEnd;
-    });
+    this.todayAppointments = this.appointments.filter(app => isSameDay(new Date(app.date), now)).sort(byTime);
+    this.weeklyAppointments = this.appointments
+      .filter(app => { const d = new Date(app.date); return d >= this.weekStart && d <= this.weekEnd; })
+      .sort(byTime);
 
-    this.generateTodayTimeline();
-    this.generateWeeklyAgenda(weekStart);
+    // Seçili randevu korunur; yoksa şu an süren ya da sıradaki planlı randevu seçilir
+    const keep = this.selected && this.todayAppointments.find(a => a.id === this.selected!.id);
+    this.selected = keep || this.defaultSelection();
+    this.nowIndex = this.findNowIndex();
+
+    this.buildWeek();
+    this.buildAll();
   }
 
-  /** Mesai saatleri ve bu saatlerin dışında (ör. 08:00, 17:30) başlayan randevuların saatleri, sıralı */
-  private daySlotLabels(dayAppointments: Appointment[]): string[] {
-    const labels = new Set(WORKDAY_SLOTS);
-    dayAppointments.forEach(app => labels.add(toTimeLabel(new Date(app.date))));
-    return [...labels].sort();
+  private defaultSelection(): Appointment | null {
+    const nowMs = this.now.getTime();
+    return this.todayAppointments.find(a => (a.status ?? AppointmentStatus.Planned) === AppointmentStatus.Planned && appointmentRange(a).end > nowMs)
+      ?? this.todayAppointments[0] ?? null;
   }
 
-  /** Hafta içi günleri; hafta sonu gösterilmez */
-  generateWeeklyAgenda(weekStart: Date) {
-    this.compactWeeklyAgenda = [];
-    this.detailedWeeklyAgenda = [];
+  private findNowIndex(): number {
+    const nowMs = this.now.getTime();
+    const index = this.todayAppointments.findIndex(a => appointmentRange(a).start > nowMs);
+    return index === -1 ? this.todayAppointments.length : index;
+  }
 
-    for (let i = 0; i < 7; i++) {
-      const currentDate = new Date(weekStart);
-      currentDate.setDate(weekStart.getDate() + i);
-      if (currentDate.getDay() === 0 || currentDate.getDay() === 6) continue;
+  // ---------- Bugün ----------
 
-      const dailyApps = this.weeklyAppointments
-        .filter(app => isSameDay(new Date(app.date), currentDate))
-        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  get todayTitle(): string {
+    return 'Bugün, ' + this.now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  }
 
-      const dayName = TR_DAY_NAMES[currentDate.getDay()];
-      this.compactWeeklyAgenda.push({ dayName, date: currentDate, appointments: dailyApps });
-      this.detailedWeeklyAgenda.push({
-        dayName,
-        date: currentDate,
-        // Uzun randevular kapladıkları her yarım saatte görünür
-        slots: this.daySlotLabels(dailyApps).map(hourLabel => ({
-          hourLabel,
-          appointments: dailyApps.filter(app => coversMoment(app, atTime(currentDate, hourLabel)))
-        }))
-      });
+  get headerTitle(): string {
+    return this.view === 'today' ? this.todayTitle : this.view === 'week' ? 'Bu hafta' : 'Tüm randevular';
+  }
+
+  get headerSubtitle(): string | null {
+    if (this.loading) return null;
+    if (this.view === 'today') {
+      return `${this.now.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${this.countLabel(this.todayAppointments.length)}`;
+    }
+    if (this.view === 'week') {
+      const friday = new Date(this.weekStart);
+      friday.setDate(friday.getDate() + 4);
+      const range = `${this.weekStart.getDate()}–${friday.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`;
+      return `${range}, ${this.countLabel(this.weeklyAppointments.length)}`;
+    }
+    return this.countLabel(this.appointments.length);
+  }
+
+  private countLabel(n: number): string {
+    return n === 0 ? 'randevu yok' : `${n} randevu`;
+  }
+
+  /** Bugünkü listede satıra basınca: geniş ekranda yandaki kart değişir, darda kart pencere olarak açılır */
+  onRowSelect(app: Appointment) {
+    this.selected = app;
+    if (!this.isWide()) this.openCard(app);
+  }
+
+  isPast(app: Appointment): boolean {
+    return appointmentRange(app).end <= this.now.getTime();
+  }
+
+  // ---------- Bu hafta ----------
+
+  private buildWeek() {
+    const now = this.now;
+    this.weekDays = [];
+    for (let i = 0; i < 5; i++) { // pazartesi – cuma; hafta sonu randevu verilmiyor
+      const date = new Date(this.weekStart);
+      date.setDate(this.weekStart.getDate() + i);
+      const dayApps = this.weeklyAppointments.filter(a => isSameDay(new Date(a.date), date));
+
+      const entries: WeekEntry[] = dayApps.map(app => ({ kind: 'appt', time: toTimeLabel(new Date(app.date)), app }));
+      if (this.showFreeSlots) {
+        // Boş saat: geçmemiş ve iptal edilmemiş hiçbir randevunun kaplamadığı yarım saat
+        WORKDAY_SLOTS.forEach(time => {
+          const moment = atTime(date, time);
+          if (moment > now && !dayApps.some(a => blocksTime(a) && coversMoment(a, moment))) entries.push({ kind: 'free', time });
+        });
+        entries.sort((a, b) => a.time.localeCompare(b.time) || (a.kind === 'appt' ? -1 : 1));
+      }
+
+      const endOfDay = new Date(date);
+      endOfDay.setHours(23, 59, 59, 999);
+      this.weekDays.push({ date, isToday: isSameDay(date, now), isPast: endOfDay < now, count: dayApps.length, entries });
     }
   }
 
-  generateTodayTimeline() {
-    const now = new Date();
-    this.todayTimeline = this.daySlotLabels(this.todayAppointments).map(timeLabel => {
-      const slotStart = atTime(now, timeLabel);
-      return {
-        timeLabel,
-        appointments: this.todayAppointments.filter(app => coversMoment(app, slotStart)),
-        isPast: slotStart <= now
-      };
-    });
+  toggleFreeSlots(show: boolean) {
+    this.showFreeSlots = show;
+    this.buildWeek();
+  }
+
+  // ---------- Tümü ----------
+
+  private buildAll() {
+    this.searchIndex = new Map(this.appointments.map(a => [a.id, searchKey(`${a.patientName} ${a.notes ?? ''} ${a.completionNotes ?? ''}`)]));
+    this.allActions = new Map(this.appointments.map(a => [a.id, this.buildActions(a)]));
+    this.applyFilter();
+  }
+
+  applyFilter() {
+    const words = searchKey(this.query).split(/\s+/).filter(Boolean);
+    const list = words.length
+      ? this.appointments.filter(a => words.every(w => this.searchIndex.get(a.id)!.includes(w)))
+      : this.appointments;
+    // En yeni tarih üstte
+    this.allFiltered = [...list].sort((a, b) => b.date.localeCompare(a.date));
+    this.phoneLimit = 30;
+  }
+
+  private buildActions(app: Appointment): RowAction[] {
+    return [
+      { label: 'Randevu kartı', icon: 'pi pi-id-card', command: () => this.openCard(app) },
+      { label: 'Durumu güncelle', icon: 'pi pi-sync', command: () => this.openStatusDialog(app) },
+      { label: 'Saati değiştir', icon: 'pi pi-clock', command: () => this.openRescheduleDialog(app), disabled: !this.canReschedule(app) }
+    ];
+  }
+
+  // ---------- Randevu kartı ----------
+
+  openCard(app: Appointment) {
+    this.viewingAppointment = app;
+    this.cardDialogVisible = true;
+  }
+
+  initials(name: string): string {
+    return initialsOf(name);
+  }
+
+  timeRange(app: Appointment): string {
+    const { start, end } = appointmentRange(app);
+    return `${toTimeLabel(new Date(start))}–${toTimeLabel(new Date(end))}`;
+  }
+
+  durationOf(app: Appointment): number {
+    return app.duration || 30;
+  }
+
+  statusLabel(status: AppointmentStatus | undefined): string {
+    return APPOINTMENT_STATUS_LABELS[status ?? AppointmentStatus.Planned];
+  }
+
+  /** Durum notunun adı: tamamlanınca yapılan işlem, gelmeyince ve iptalde sebep */
+  noteLabel(status: AppointmentStatus | undefined): string {
+    switch (status) {
+      case AppointmentStatus.Completed: return 'Yapılan işlem';
+      case AppointmentStatus.NoShow: return 'Gelmeme sebebi';
+      case AppointmentStatus.Cancelled: return 'İptal sebebi';
+      default: return 'Not';
+    }
+  }
+
+  notePlaceholder(status: AppointmentStatus): string {
+    switch (status) {
+      case AppointmentStatus.Completed: return 'Örn: Üst tel değiştirildi, lastik verildi';
+      case AppointmentStatus.NoShow: return 'Örn: Telefonla ulaşılamadı';
+      default: return 'Örn: Hasta erteleme istedi';
+    }
   }
 
   /** Sadece planlanan randevuların saati değiştirilebilir (tamamlanan, iptal ve gelmedi geçmiş kayıttır) */
@@ -157,8 +312,45 @@ export class AppointmentListComponent implements OnInit {
     return (app.status ?? AppointmentStatus.Planned) === AppointmentStatus.Planned;
   }
 
+  // ---------- Durum güncelleme ----------
+
+  openStatusDialog(appointment: Appointment) {
+    this.cardDialogVisible = false;
+    this.selectedAppointment = appointment;
+    const current = appointment.status ?? AppointmentStatus.Planned;
+    this.newStatus = current === AppointmentStatus.Planned ? AppointmentStatus.Completed : current as ClosingStatus;
+    this.appointmentNote = '';
+    this.statusDialogVisible = true;
+  }
+
+  saveStatus() {
+    const appointment = this.selectedAppointment;
+    if (!appointment || !this.newStatus || this.statusSaving) return;
+
+    const status = this.newStatus;
+    this.statusSaving = true;
+    this.appointmentService.changeStatus(status, { id: appointment.id, completionNotes: this.appointmentNote }).subscribe({
+      next: () => {
+        appointment.status = status;
+        // Not sayfa yenilenmeden görünsün
+        if (this.appointmentNote) appointment.completionNotes = this.appointmentNote;
+        this.processAppointments();
+        this.statusSaving = false;
+        this.statusDialogVisible = false;
+        this.messageService.add({ severity: 'success', summary: 'Durum güncellendi', detail: `${appointment.patientName}: ${this.statusLabel(status)}` });
+      },
+      error: err => {
+        this.statusSaving = false;
+        this.messageService.add({ severity: 'error', summary: 'Durum güncellenemedi', detail: getErrorMessage(err, 'Bir sorun oluştu, biraz sonra tekrar deneyin.') });
+      }
+    });
+  }
+
+  // ---------- Saat değiştirme ----------
+
   openRescheduleDialog(app: Appointment) {
     if (!this.canReschedule(app)) return;
+    this.cardDialogVisible = false;
     this.reschedulingAppointment = app;
     this.rescheduleTime = null;
     this.rescheduleError = '';
@@ -213,6 +405,11 @@ export class AppointmentListComponent implements OnInit {
     });
   }
 
+  slotLabel(slot: RescheduleSlot): string {
+    const state = { free: 'boş', booked: 'dolu', past: 'geçmiş saat', current: 'randevunun şu anki saati' }[slot.state];
+    return `${slot.time}, ${state}`;
+  }
+
   selectRescheduleTime(slot: RescheduleSlot) {
     if (slot.state !== 'free') return;
     this.rescheduleTime = slot.time;
@@ -221,9 +418,10 @@ export class AppointmentListComponent implements OnInit {
 
   saveReschedule() {
     const app = this.reschedulingAppointment;
-    if (!app || !this.rescheduleDate || !this.rescheduleTime) return;
+    if (!app || !this.rescheduleDate || !this.rescheduleTime || this.rescheduleSaving) return;
 
     const newDate = toLocalIso(atTime(this.rescheduleDate, this.rescheduleTime));
+    const newTime = this.rescheduleTime;
 
     this.rescheduleSaving = true;
     this.appointmentService.reschedule(app.id, newDate).subscribe({
@@ -233,8 +431,8 @@ export class AppointmentListComponent implements OnInit {
         this.processAppointments();
         this.rescheduleSaving = false;
         this.rescheduleDialogVisible = false;
-        const label = new Date(newDate).toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', weekday: 'long' });
-        this.messageService.add({ severity: 'success', summary: 'Randevu Taşındı', detail: `${app.patientName}: ${label} ${this.rescheduleTime}` });
+        const label = new Date(newDate).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+        this.messageService.add({ severity: 'success', summary: 'Randevu taşındı', detail: `${app.patientName}: ${label}, ${newTime}` });
       },
       error: err => {
         this.rescheduleError = getErrorMessage(err, 'Randevu saati değiştirilemedi.');
@@ -252,58 +450,5 @@ export class AppointmentListComponent implements OnInit {
         });
       }
     });
-  }
-
-  getCardColor(status: AppointmentStatus | undefined): string {
-    switch (status ?? AppointmentStatus.Planned) {
-      case AppointmentStatus.Completed: return 'border-green-500 bg-green-50 text-green-900';
-      case AppointmentStatus.Cancelled: return 'border-red-500 bg-red-50 text-red-900';
-      case AppointmentStatus.NoShow: return 'border-orange-500 bg-orange-50 text-orange-900';
-      default: return 'border-blue-500 bg-blue-50 text-blue-900';
-    }
-  }
-
-  openDetailsDialog(appointment: Appointment) {
-    this.viewingAppointment = appointment;
-    this.detailsDialogVisible = true;
-  }
-
-  openStatusDialog(appointment: Appointment) {
-    this.selectedAppointment = appointment;
-    const current = appointment.status ?? AppointmentStatus.Planned;
-    this.newStatus = current === AppointmentStatus.Planned ? AppointmentStatus.Completed : current;
-    this.appointmentNote = '';
-    this.statusDialogVisible = true;
-  }
-
-  saveStatus() {
-    const appointment = this.selectedAppointment;
-    if (!appointment || !this.newStatus) return;
-
-    this.appointmentService.changeStatus(this.newStatus, { id: appointment.id, completionNotes: this.appointmentNote }).subscribe({
-      next: () => {
-        appointment.status = this.newStatus;
-        // Not sayfa yenilenmeden görünsün
-        if (this.appointmentNote) appointment.completionNotes = this.appointmentNote;
-        this.processAppointments();
-        this.statusDialogVisible = false;
-      },
-      error: err => {
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail: getErrorMessage(err, 'Durum güncellenirken hata oluştu.') });
-      }
-    });
-  }
-
-  getSeverity(status: AppointmentStatus | undefined): 'success' | 'info' | 'warning' | 'danger' {
-    switch (status ?? AppointmentStatus.Planned) {
-      case AppointmentStatus.Completed: return 'success';
-      case AppointmentStatus.Cancelled: return 'danger';
-      case AppointmentStatus.NoShow: return 'warning';
-      default: return 'info';
-    }
-  }
-
-  getStatusLabel(status: AppointmentStatus | undefined): string {
-    return APPOINTMENT_STATUS_LABELS[status ?? AppointmentStatus.Planned] ?? APPOINTMENT_STATUS_LABELS[AppointmentStatus.Planned];
   }
 }

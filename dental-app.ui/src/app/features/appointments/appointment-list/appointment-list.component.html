@@ -1,423 +1,307 @@
-<style>
-    @keyframes blink {
-        0% { opacity: 1; }
-        50% { opacity: 0.2; }
-        100% { opacity: 1; }
-    }
-    .blinking-icon {
-        animation: blink 1.2s ease-in-out infinite;
-    }
-</style>
+<ol-page-header [title]="headerTitle" [subtitle]="headerSubtitle">
+    <div actions class="ol-segmented" role="group" aria-label="Görünüm">
+        <button type="button" [attr.aria-pressed]="view === 'today'" (click)="setView('today')">
+            Bugün <span class="ol-count" *ngIf="!loading">{{ todayAppointments.length }}</span>
+        </button>
+        <button type="button" [attr.aria-pressed]="view === 'week'" (click)="setView('week')">Bu hafta</button>
+        <button type="button" [attr.aria-pressed]="view === 'all'" (click)="setView('all')">Tümü</button>
+    </div>
+    <button actions pButton type="button" icon="pi pi-plus" label="Yeni randevu" class="ol-new-appt" routerLink="/appointments/create"></button>
+</ol-page-header>
 
-<div class="grid">
-    <div class="col-12">
-        <div class="card p-0 border-none"> 
-            
-            <p-tabView styleClass="tabview-custom">
-                
-              <p-tabPanel>
-                    <ng-template pTemplate="header">
-                        <i class="pi pi-calendar mr-2"></i><span class="font-bold">Bugün</span>
-                        <p-tag [value]="todayAppointments.length.toString()" severity="info" class="ml-2" [rounded]="true"></p-tag>
-                    </ng-template>
+<div *ngIf="loading && view !== 'all'" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Randevular yükleniyor</div>
 
-                    <div class="flex flex-column md:flex-row justify-content-between align-items-center mb-4 mt-2 gap-3">
-                        <div class="flex align-items-center surface-100 border-round-3xl p-1 border-1 surface-border">
-                             <button pButton pRipple 
-                                label="Tablo Görünümü" 
-                                icon="pi pi-table" 
-                                [class]="!isTodayTimelineView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold surface-card shadow-1 text-900 ml-1' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600 ml-1'" 
-                                (click)="isTodayTimelineView = false">
-                            </button>
-                            <button pButton pRipple 
-                                label="Zaman Çizelgesi" 
-                                icon="pi pi-clock" 
-                                [class]="isTodayTimelineView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold surface-card shadow-1 text-900' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600'" 
-                                (click)="isTodayTimelineView = true">
-                            </button>
-                        </div>
+<!-- BUGÜN: günün teli, saat sırasıyla liste ve seçili randevunun kartı -->
+<ng-container *ngIf="view === 'today' && !loading">
+    <ng-container *ngIf="todayAppointments.length; else noToday">
+        <div class="ol-panel ol-today-wire">
+            <app-day-wire [appointments]="todayAppointments" [now]="now" [selectedId]="isWide() ? selected?.id : null"
+                          (pick)="onRowSelect($event)"></app-day-wire>
+        </div>
 
-                        <div class="flex gap-2 w-full md:w-auto">
-                            <span class="p-input-icon-left w-full sm:w-16rem" *ngIf="!isTodayTimelineView">
-                                <i class="pi pi-search"></i>
-                                <input pInputText type="text" (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Bugünün hastalarında ara..." class="w-full" />
-                            </span>
-                            <button pButton pRipple label="Yeni Randevu" icon="pi pi-plus" class="p-button-primary white-space-nowrap" routerLink="/appointments/create"></button>
-                        </div>
-                    </div>
-
-                    <div class="px-2 py-4" *ngIf="isTodayTimelineView">
-                        <div class="flex flex-column gap-0">
-                            <div *ngFor="let slot of todayTimeline; let last = last" class="flex align-items-stretch">
-                                <div class="flex flex-column align-items-center w-5rem mr-3">
-                                    <div class="font-bold text-lg" [ngClass]="slot.isPast && slot.appointments.length === 0 ? 'text-400' : 'text-primary'">
-                                        {{ slot.timeLabel }}
-                                    </div>
-                                    <div class="border-left-2 surface-border h-full mt-2" [ngClass]="{'border-transparent': last}" style="min-height: 2.5rem;"></div>
-                                </div>
-
-                                <div class="flex-grow-1 pb-4">
-                                    <div *ngIf="slot.appointments.length === 0" 
-                                         class="border-round border-2 border-dashed p-3 text-left transition-colors transition-duration-200"
-                                         [ngClass]="slot.isPast ? 'border-200 surface-50 text-400 cursor-default' : 'border-300 text-500 hover:surface-hover cursor-pointer'"
-                                         [routerLink]="slot.isPast ? null : '/appointments/create'"
-                                         [pTooltip]="slot.isPast ? 'Bu saatin süresi geçti' : 'Bu saate yeni randevu ekle'">
-                                        <i class="pi" [ngClass]="slot.isPast ? 'pi-ban mr-2' : 'pi-plus mr-2'"></i> 
-                                        {{ slot.isPast ? 'Geçmiş Saat' : 'Boş Slot - Tıklayarak Randevu Ekle' }}
-                                    </div>
-
-                                    <div class="flex flex-column gap-2" *ngIf="slot.appointments.length > 0">
-                                        <div *ngFor="let app of slot.appointments" 
-                                             class="border-round p-3 border-left-3 flex flex-column lg:flex-row justify-content-between lg:align-items-center gap-3 transition-duration-200"
-                                             [ngClass]="app.isImportant ? 'border-purple-500 bg-purple-50 text-purple-900 shadow-3' : getCardColor(app.status) + ' shadow-1'">
-                                            
-                                            <div class="flex flex-column gap-2 flex-grow-1 overflow-hidden">
-                                                <div class="flex align-items-center gap-3">
-                                                    <i *ngIf="app.isImportant" class="pi pi-exclamation-triangle text-red-500 text-xl blinking-icon" pTooltip="ÖNEMLİ RANDEVU" tooltipPosition="top"></i>
-                                                    <span class="font-bold text-xl" [ngClass]="app.isImportant ? 'text-purple-900' : ''">{{ app.patientName || 'Belirtilmemiş' }}</span>
-                                                    <span *ngIf="app.duration > 30" class="text-sm font-italic" [ngClass]="app.isImportant ? 'text-purple-600' : 'opacity-70'">({{ app.duration }} dk)</span>
-                                                    <p-tag [value]="getStatusLabel(app.status)" [severity]="getSeverity(app.status)" [rounded]="true"></p-tag>
-                                                </div>
-                                                
-                                                <div class="text-sm" [ngClass]="app.isImportant ? 'text-purple-700' : 'opacity-80'" *ngIf="app.notes" style="word-break: break-word;">
-                                                    <i class="pi pi-align-left mr-1 opacity-70"></i> {{ app.notes }}
-                                                </div>
-                                                
-                                                <div class="text-sm font-italic" [ngClass]="app.isImportant ? 'text-purple-600' : 'opacity-70'" *ngIf="app.completionNotes" style="word-break: break-word;">
-                                                    <i class="pi pi-info-circle mr-1"></i> {{ app.completionNotes }}
-                                                </div>
-                                            </div>
-
-                                            <div class="flex gap-2 flex-shrink-0 mt-2 lg:mt-0">
-                                                <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success" [disabled]="!canReschedule(app)" [pTooltip]="canReschedule(app) ? 'Saatini Değiştir' : 'Sadece planlanan randevuların saati değiştirilebilir'" [tooltipOptions]="{showOnDisabled: true}" (click)="openRescheduleDialog(app)"></button>
-                                                <button pButton pRipple icon="pi pi-sync" class="p-button-rounded p-button-info" pTooltip="Durumu Güncelle" (click)="openStatusDialog(app)"></button>
-                                                <button pButton pRipple icon="pi pi-eye" class="p-button-rounded p-button-warning" (click)="openDetailsDialog(app)" pTooltip="Detayları Gör"></button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div *ngIf="!isTodayTimelineView">
-                        <p-table #dt1 [value]="todayAppointments" [rows]="10" [loading]="loading" [paginator]="true" [globalFilterFields]="['patientName','description']" responsiveLayout="scroll" [rowHover]="true" dataKey="id">
-                            <ng-template pTemplate="header">
-                                <tr>
-                                    <th pSortableColumn="date">Saat <p-sortIcon field="date"></p-sortIcon></th>
-                                    <th pSortableColumn="patientName">Hasta Adı <p-sortIcon field="patientName"></p-sortIcon></th>
-                                    <th>Açıklama</th>
-                                    <th>Durum</th>
-                                    <th>Tamamlama Notu</th>
-                                    <th>İşlemler</th>
-                                </tr>
-                            </ng-template>
-                            <ng-template pTemplate="body" let-appointment>
-                                <tr>
-                                    <td class="font-bold text-primary">
-                                        {{ appointment.date | date:'HH:mm' }}
-                                        <span *ngIf="appointment.duration > 30" class="text-xs text-500 font-italic ml-1">(+{{ appointment.duration }}dk)</span>
-                                    </td>
-                                    <td class="font-bold">
-                                        <i *ngIf="appointment.isImportant" class="pi pi-exclamation-triangle text-red-500 mr-2 blinking-icon" pTooltip="Önemli Randevu"></i>
-                                        <span [ngClass]="{'text-red-500': appointment.isImportant}">{{ appointment.patientName || 'Belirtilmemiş' }}</span>
-                                    </td>
-                                    <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" [title]="appointment.notes"> {{ appointment.notes }} </td>
-                                    <td><p-tag [value]="getStatusLabel(appointment.status)" [severity]="getSeverity(appointment.status)"></p-tag></td>
-                                    <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" [title]="appointment.completionNotes"> {{ appointment.completionNotes }} </td>                                    
-                                    <td>
-                                        <div class="flex">
-                                            <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2" [disabled]="!canReschedule(appointment)" [pTooltip]="canReschedule(appointment) ? 'Saatini Değiştir' : 'Sadece planlanan randevuların saati değiştirilebilir'" [tooltipOptions]="{showOnDisabled: true}" (click)="openRescheduleDialog(appointment)"></button>
-                                            <button pButton pRipple icon="pi pi-sync" class="p-button-rounded p-button-info mr-2" pTooltip="Durumu Güncelle" (click)="openStatusDialog(appointment)"></button>
-                                            <button pButton pRipple icon="pi pi-eye" class="p-button-rounded p-button-warning" (click)="openDetailsDialog(appointment)" pTooltip="Detayları Gör"></button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </ng-template>
-                            <ng-template pTemplate="emptymessage">
-                                <tr><td colspan="6" class="text-center p-4">Bugün için planlanmış bir randevu yok.</td></tr>
-                            </ng-template>
-                        </p-table>
-                    </div>
-                </p-tabPanel>
-
-                <p-tabPanel>
-                    <ng-template pTemplate="header">
-                        <i class="pi pi-calendar-plus mr-2"></i><span class="font-bold">Bu Hafta</span>
-                        <p-tag [value]="weeklyAppointments.length.toString()" severity="warning" class="ml-2" [rounded]="true"></p-tag>
-                    </ng-template>
-
-                    <div class="flex flex-column md:flex-row justify-content-between align-items-center mb-4 mt-2 gap-3">
-                        <div class="flex align-items-center surface-100 border-round-3xl p-1 border-1 surface-border">
-                            <button pButton pRipple 
-                                label="Sade" 
-                                icon="pi pi-list" 
-                                [class]="!isDetailedWeeklyView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold surface-card shadow-1 text-900' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600'" 
-                                (click)="isDetailedWeeklyView = false">
-                            </button>
-                            <button pButton pRipple 
-                                label="Detaylı" 
-                                icon="pi pi-clock" 
-                                [class]="isDetailedWeeklyView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold surface-card shadow-1 text-900 ml-1' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600 ml-1'" 
-                                (click)="isDetailedWeeklyView = true">
-                            </button>
-                        </div>
-                        <button pButton pRipple label="Yeni Randevu" icon="pi pi-plus" class="p-button-primary" routerLink="/appointments/create"></button>
-                    </div>
-
-                    <div class="grid m-0" *ngIf="!isDetailedWeeklyView">
-                        <div class="col-12 md:col p-1" *ngFor="let day of compactWeeklyAgenda">
-                            <div class="surface-card shadow-1 border-round h-full p-2">
-                                <div class="text-center font-bold border-bottom-1 surface-border pb-2 mb-2">
-                                    <div class="text-700">{{ day.dayName }}</div>
-                                    <div class="text-500 text-sm font-normal">{{ day.date | date:'dd.MM.yyyy' }}</div>
-                                </div>
-                                <div *ngIf="day.appointments.length === 0" class="text-center text-400 text-sm py-4">Boş</div>
-                                <div class="flex flex-column gap-2">
-                                    <div *ngFor="let app of day.appointments" 
-                                         class="border-left-3 border-round p-2 cursor-pointer transition-duration-200 hover:shadow-4"
-                                         [ngClass]="app.isImportant ? 'border-purple-500 bg-purple-50 text-purple-900 shadow-3' : getCardColor(app.status)"
-                                         (click)="openDetailsDialog(app)"
-                                         pTooltip="Detayları görmek için tıklayın">
-                                        
-                                        <div class="flex justify-content-between align-items-center mb-1">
-                                            <span class="font-bold text-sm">
-                                                <i class="pi pi-clock mr-1" style="font-size: 0.8rem"></i>
-                                                {{ app.date | date:'HH:mm' }}
-                                                <span *ngIf="app.duration > 30" class="text-xs font-italic ml-1" [ngClass]="app.isImportant ? 'text-purple-600' : 'opacity-70'">(+{{ app.duration }}dk)</span>
-                                            </span>
-                                            <span class="flex gap-2">
-                                                <i *ngIf="canReschedule(app)" class="pi pi-pencil cursor-pointer hover:opacity-70"
-                                                   (click)="openRescheduleDialog(app); $event.stopPropagation()"
-                                                   pTooltip="Saatini Değiştir" tooltipPosition="top">
-                                                </i>
-                                                <i class="pi pi-sync cursor-pointer hover:opacity-70" 
-                                                   (click)="openStatusDialog(app); $event.stopPropagation()"
-                                                   pTooltip="Durumu Güncelle" tooltipPosition="top">
-                                                </i>
-                                            </span>
-                                        </div>
-                                        
-                                        <div class="font-semibold text-sm white-space-nowrap overflow-hidden text-overflow-ellipsis flex align-items-center" [title]="app.patientName">
-                                            <i *ngIf="app.isImportant" class="pi pi-exclamation-triangle text-red-500 mr-1 blinking-icon"></i>
-                                            {{ app.patientName }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid m-0" *ngIf="isDetailedWeeklyView">
-                        <div class="col-12 md:col p-1" *ngFor="let day of detailedWeeklyAgenda">
-                            <div class="surface-card shadow-1 border-round h-full p-2">
-                                <div class="text-center font-bold border-bottom-1 surface-border pb-2 mb-3">
-                                    <div class="text-700">{{ day.dayName }}</div>
-                                    <div class="text-500 text-sm font-normal">{{ day.date | date:'dd.MM.yyyy' }}</div>
-                                </div>
-                                <div class="flex flex-column gap-2">
-                                    <div *ngFor="let slot of day.slots" class="border-bottom-1 surface-border pb-2">
-                                        <div class="text-500 text-xs font-bold mb-1 ml-1">
-                                            <i class="pi pi-clock mr-1" style="font-size: 0.7rem"></i>{{ slot.hourLabel }}
-                                        </div>
-                                        <div *ngIf="slot.appointments.length === 0" 
-                                             class="border-round border-1 border-dashed surface-border p-2 text-center text-400 text-xs hover:surface-hover cursor-pointer transition-colors transition-duration-200"
-                                             routerLink="/appointments/create"
-                                             pTooltip="Bu saate yeni randevu ekle">
-                                            <i class="pi pi-plus mr-1" style="font-size: 0.6rem"></i> Boş
-                                        </div>
-                                        <div class="flex flex-column gap-2" *ngIf="slot.appointments.length > 0">
-                                            <div *ngFor="let app of slot.appointments" 
-                                                 class="border-left-3 border-round p-2 cursor-pointer transition-duration-200 hover:shadow-4"
-                                                 [ngClass]="app.isImportant ? 'border-purple-500 bg-purple-50 text-purple-900 shadow-3' : getCardColor(app.status)"
-                                                 (click)="openDetailsDialog(app)"
-                                                 pTooltip="Detayları görmek için tıklayın">
-                                                
-                                                <div class="flex justify-content-between align-items-center mb-1">
-                                                    <span class="font-bold text-sm">
-                                                        {{ app.date | date:'HH:mm' }}
-                                                        <span *ngIf="app.duration > 30" class="text-xs font-italic ml-1" [ngClass]="app.isImportant ? 'text-purple-600' : 'opacity-70'">(+{{ app.duration }}dk)</span>
-                                                    </span>
-                                                    <span class="flex gap-2">
-                                                        <i *ngIf="canReschedule(app)" class="pi pi-pencil cursor-pointer hover:opacity-70"
-                                                           (click)="openRescheduleDialog(app); $event.stopPropagation()"
-                                                           pTooltip="Saatini Değiştir" tooltipPosition="top">
-                                                        </i>
-                                                        <i class="pi pi-sync cursor-pointer hover:opacity-70" 
-                                                           (click)="openStatusDialog(app); $event.stopPropagation()"
-                                                           pTooltip="Durumu Güncelle" tooltipPosition="top">
-                                                        </i>
-                                                    </span>
-                                                </div>
-                                                
-                                                <div class="font-semibold text-sm white-space-nowrap overflow-hidden text-overflow-ellipsis flex align-items-center" [title]="app.patientName">
-                                                    <i *ngIf="app.isImportant" class="pi pi-exclamation-triangle text-red-500 mr-1 blinking-icon"></i>
-                                                    {{ app.patientName }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </p-tabPanel>
-
-              <p-tabPanel>
-                    <ng-template pTemplate="header">
-                        <i class="pi pi-list mr-2"></i><span class="font-bold">Tüm Randevular</span>
-                    </ng-template>
-
-                    <p-table #dt3 [value]="appointments" [rows]="10" [loading]="loading" [paginator]="true" [globalFilterFields]="['patientName','description']" responsiveLayout="scroll" [rowHover]="true" dataKey="id">
-                        <ng-template pTemplate="caption">
-                            <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
-                                <span class="block mt-2 md:mt-0 p-input-icon-left">
-                                    <i class="pi pi-search"></i><input pInputText type="text" (input)="dt3.filterGlobal($any($event.target).value, 'contains')" placeholder="Hasta Ara..." />
+        <div class="ol-today" [class.ol-today-split]="isWide()">
+            <div class="ol-panel">
+                <ol class="ol-appt-rows" aria-label="Bugünkü randevular">
+                    <ng-container *ngFor="let app of todayAppointments; let i = index">
+                        <li class="ol-now-row" *ngIf="i === nowIndex" aria-hidden="true"><span>{{ now | date:'HH:mm' }}</span></li>
+                        <li>
+                            <button type="button" class="ol-appt-row" [class.ol-selected]="isWide() && selected?.id === app.id"
+                                    [attr.aria-current]="isWide() && selected?.id === app.id ? 'true' : null" (click)="onRowSelect(app)">
+                                <span class="ol-appt-time" [class.ol-past]="isPast(app)">
+                                    {{ app.date | date:'HH:mm' }}<small *ngIf="durationOf(app) > 30">{{ durationOf(app) }} dk</small>
                                 </span>
-                                <button pButton pRipple label="Yeni Randevu" icon="pi pi-plus" class="p-button-primary mr-2" routerLink="/appointments/create"></button>
-                            </div>
-                        </ng-template>
-                        <ng-template pTemplate="header">
-                            <tr>
-                                <th pSortableColumn="date">Tarih <p-sortIcon field="date"></p-sortIcon></th>
-                                <th pSortableColumn="date">Saat <p-sortIcon field="date"></p-sortIcon></th>
-                                <th pSortableColumn="patientName">Hasta Adı <p-sortIcon field="patientName"></p-sortIcon></th>
-                                <th>Açıklama</th>
-                                <th>Durum</th>
-                                <th>Tamamlama Notu</th>
-                                <th>İşlemler</th>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="body" let-appointment>
-                            <tr>
-                                <td class="font-semibold text-700">
-                                    {{ appointment.date | date:'dd.MM.yyyy' }}
-                                </td>
-                                <td class="font-bold text-primary">
-                                    {{ appointment.date | date:'HH:mm' }}
-                                    <span *ngIf="appointment.duration > 30" class="text-xs text-500 font-italic ml-1">(+{{ appointment.duration }}dk)</span>
-                                </td>
-                                
-                                <td class="font-bold">
-                                    <i *ngIf="appointment.isImportant" class="pi pi-exclamation-triangle text-red-500 mr-2 blinking-icon" pTooltip="Önemli Randevu"></i>
-                                    <span [ngClass]="{'text-red-500': appointment.isImportant}">{{ appointment.patientName || 'Belirtilmemiş' }}</span>
-                                </td>
-                                <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" [title]="appointment.notes"> {{ appointment.notes }} </td>
-                                <td><p-tag [value]="getStatusLabel(appointment.status)" [severity]="getSeverity(appointment.status)"></p-tag></td>
-                                <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" [title]="appointment.completionNotes"> {{ appointment.completionNotes }} </td>
-                                <td>
-                                    <div class="flex">
-                                        <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2" [disabled]="!canReschedule(appointment)" [pTooltip]="canReschedule(appointment) ? 'Saatini Değiştir' : 'Sadece planlanan randevuların saati değiştirilebilir'" [tooltipOptions]="{showOnDisabled: true}" (click)="openRescheduleDialog(appointment)"></button>
-                                        <button pButton pRipple icon="pi pi-sync" class="p-button-rounded p-button-info mr-2" pTooltip="Durumu Güncelle" (click)="openStatusDialog(appointment)"></button>
-                                        <button pButton pRipple icon="pi pi-eye" class="p-button-rounded p-button-warning" (click)="openDetailsDialog(appointment)" pTooltip="Detayları Gör"></button>
-                                    </div>
-                                </td>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="emptymessage">
-                            <tr><td colspan="7" class="text-center p-4">Henüz planlanmış bir randevu yok.</td></tr>
-                        </ng-template>
-                    </p-table>
-                </p-tabPanel>
+                                <ol-status-badge [status]="app.status" [markerOnly]="true" [active]="isWide() && selected?.id === app.id" aria-hidden="true"></ol-status-badge>
+                                <span class="ol-appt-who">
+                                    <strong>{{ app.patientName }}</strong>
+                                    <span>{{ app.notes || 'Yapılacak işlem yazılmamış' }}</span>
+                                </span>
+                                <span class="ol-appt-side">
+                                    <ol-status-badge [status]="app.status" [labelOnly]="true"></ol-status-badge>
+                                    <span class="ol-important" *ngIf="app.isImportant">Önemli</span>
+                                </span>
+                            </button>
+                        </li>
+                    </ng-container>
+                    <li class="ol-now-row" *ngIf="nowIndex === todayAppointments.length" aria-hidden="true"><span>{{ now | date:'HH:mm' }}</span></li>
+                </ol>
+            </div>
 
-            </p-tabView>
+            <aside class="ol-panel ol-appt-aside" *ngIf="isWide() && selected as a" aria-label="Seçili randevu">
+                <ng-container *ngTemplateOutlet="apptCard; context: { $implicit: a }"></ng-container>
+                <div class="ol-aside-actions">
+                    <button pButton type="button" class="ol-btn-ink" icon="pi pi-sync" label="Durumu güncelle" (click)="openStatusDialog(a)"></button>
+                    <button pButton type="button" class="ol-btn-ink p-button-outlined" icon="pi pi-clock" label="Saati değiştir"
+                            [disabled]="!canReschedule(a)" (click)="openRescheduleDialog(a)"></button>
+                </div>
+            </aside>
         </div>
-    </div>
-</div>
+    </ng-container>
 
-<p-dialog header="Randevu Durumunu Güncelle" [(visible)]="statusDialogVisible" [modal]="true" [style]="{width: '400px'}" [draggable]="false" [resizable]="false">
-    <div class="flex flex-column gap-3 mt-3">
-        <label class="font-bold text-600">Yeni Durumu Seçiniz:</label>
-        <p-dropdown [options]="statusChoices" [(ngModel)]="newStatus" optionLabel="label" optionValue="value" styleClass="w-full" appendTo="body"></p-dropdown>
-
-        <ng-container *ngIf="newStatus === 2 || newStatus === 3 || newStatus === 4">
-            <label class="font-bold text-600 mt-2">{{ newStatus === 2 ? 'Tedavi Notları:' : (newStatus === 3 ? 'İptal Sebebi:' : 'Gelmeme Sebebi:') }}</label>
-            <textarea pInputTextarea [(ngModel)]="appointmentNote" rows="3" class="w-full" placeholder="Lütfen bu işlem için bir not giriniz..."></textarea>
-        </ng-container>
-    </div>
-    <ng-template pTemplate="footer">
-        <button pButton pRipple label="İptal" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="statusDialogVisible = false"></button>
-        <button pButton pRipple label="Kaydet" icon="pi pi-check" class="p-button-success" (click)="saveStatus()"></button>
+    <ng-template #noToday>
+        <div class="ol-panel">
+            <ol-empty-state title="Bugün randevu yok" message="Bugüne randevu verdiğinizde günün akışı burada saat sırasıyla görünür.">
+                <button pButton type="button" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
+            </ol-empty-state>
+        </div>
     </ng-template>
-</p-dialog>
+</ng-container>
 
-<p-dialog header="Randevu Detayları" [(visible)]="detailsDialogVisible" [modal]="true" [style]="{width: '450px'}" [draggable]="false" [resizable]="false">
-    <div class="flex flex-column gap-3 mt-3" *ngIf="viewingAppointment">
-        <div class="p-3 border-round bg-red-50 text-red-900 border-1 border-red-200 mb-2 flex align-items-center" *ngIf="viewingAppointment.isImportant">
-            <i class="pi pi-exclamation-triangle text-2xl mr-3 blinking-icon"></i>
-            <div>
-                <div class="font-bold">Önemli/Öncelikli Randevu</div>
-                <div class="text-sm">Bu randevuya özel özen gösterilmesi gerekmektedir.</div>
-            </div>
-        </div>
-
-        <div class="field">
-            <label class="font-bold text-600">Randevu Açıklaması:</label>
-            <div class="p-3 border-round surface-100 mt-1" style="min-height: 4rem; white-space: pre-wrap; word-break: break-word;">
-                {{ viewingAppointment.notes || 'Bu randevu için bir açıklama girilmemiş.' }}
-            </div>
-        </div>
-
-        <div class="field" *ngIf="viewingAppointment.status === 2 || viewingAppointment.status === 3 || viewingAppointment.status === 4">
-            <label class="font-bold text-600">{{ viewingAppointment.status === 2 ? 'Tedavi Notları:' : (viewingAppointment.status === 3 ? 'İptal Sebebi:' : 'Gelmeme Sebebi:') }}</label>
-            <div class="p-3 border-round surface-100 mt-1" style="min-height: 4rem; white-space: pre-wrap; word-break: break-word;">
-                {{ viewingAppointment.completionNotes || 'Durum için bir not girilmemiş.' }}
-            </div>
-        </div>
+<!-- BU HAFTA: pazartesiden cumaya günler, istenirse boş saatler -->
+<ng-container *ngIf="view === 'week' && !loading">
+    <div class="ol-toolbar ol-week-toolbar">
+        <span class="ol-switch">
+            <p-inputSwitch inputId="freeSlots" [ngModel]="showFreeSlots" (ngModelChange)="toggleFreeSlots($event)"></p-inputSwitch>
+            <label for="freeSlots">Boş saatleri göster</label>
+        </span>
+        <span class="ol-muted" *ngIf="showFreeSlots">Boş saate dokunup o saate randevu verebilirsiniz.</span>
     </div>
-    <ng-template pTemplate="footer">
-        <button pButton pRipple label="Kapat" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="detailsDialogVisible = false"></button>
-    </ng-template>
-</p-dialog>
 
-<p-dialog header="Randevu Saatini Değiştir" [(visible)]="rescheduleDialogVisible" [modal]="true" [style]="{width: '640px'}" [breakpoints]="{'768px': '95vw'}" [draggable]="false" [resizable]="false">
-    <div class="flex flex-column gap-3 mt-2" *ngIf="reschedulingAppointment">
-        <div class="p-3 border-round surface-100">
-            <div class="font-bold text-lg">{{ reschedulingAppointment.patientName }}</div>
-            <div class="text-600 mt-1">
-                <i class="pi pi-clock mr-1"></i>
-                Şu anki saat: <span class="font-semibold">{{ reschedulingAppointment.date | date:'dd.MM.yyyy EEEE HH:mm':'':'tr' }}</span>
-                <span *ngIf="(reschedulingAppointment.duration || 30) > 30"> ({{ reschedulingAppointment.duration }} dk)</span>
-            </div>
-        </div>
+    <app-week-board [days]="weekDays" (open)="openCard($event)"></app-week-board>
+</ng-container>
 
-        <div class="field mb-0">
-            <label class="font-bold text-600 block mb-2">Gün</label>
-            <p-calendar [(ngModel)]="rescheduleDate" (onSelect)="onRescheduleDateSelect($event)" [showIcon]="true" dateFormat="dd.mm.yy"
-                        [minDate]="today" [disabledDays]="[0, 6]" [readonlyInput]="true" appendTo="body" styleClass="w-full"></p-calendar>
-        </div>
+<!-- TÜMÜ: arama, masaüstünde tablo, telefonda kartlar -->
+<ng-container *ngIf="view === 'all'">
+    <div class="ol-toolbar" *ngIf="appointments.length || query">
+        <span class="ol-search">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <input pInputText type="search" [(ngModel)]="query" (ngModelChange)="applyFilter()" placeholder="Hasta adı veya işlem"
+                   aria-label="Randevu ara" autocomplete="off" enterkeyhint="search" />
+        </span>
+        <span class="ol-muted" *ngIf="query" aria-live="polite">{{ allFiltered.length }} randevu bulundu</span>
+    </div>
 
-        <div>
-            <label class="font-bold text-600 block mb-2">Boş Saatler</label>
-            <div class="flex flex-wrap gap-2">
-                <button *ngFor="let slot of rescheduleSlots" pButton type="button"
-                        class="p-button-sm justify-content-center" style="width: 5.5rem"
-                        [label]="slot.time"
-                        [disabled]="slot.state !== 'free'"
-                        [ngClass]="{
-                            'p-button-outlined': slot.state === 'free' && rescheduleTime !== slot.time,
-                            'p-button-danger p-button-outlined': slot.state === 'booked',
-                            'p-button-secondary p-button-text': slot.state === 'past',
-                            'p-button-help': slot.state === 'current'
-                        }"
-                        [pTooltip]="slot.state === 'current' ? 'Randevunun şu anki saati' : (slot.state === 'booked' ? 'Dolu' : (slot.state === 'past' ? 'Geçmiş saat' : ''))"
-                        [tooltipOptions]="{showOnDisabled: true}"
-                        (click)="selectRescheduleTime(slot)">
+    <div class="ol-panel" *ngIf="!isPhone()">
+        <p-table [value]="allFiltered" [loading]="loading" dataKey="id" [rowHover]="true" [rows]="15" [paginator]="allFiltered.length > 15"
+                 [showCurrentPageReport]="true" currentPageReportTemplate="{totalRecords} randevudan {first}–{last}">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th>Tarih</th>
+                    <th>Hasta</th>
+                    <th>İşlem</th>
+                    <th>Durum</th>
+                    <th><span class="p-hidden-accessible">İşlemler</span></th>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="body" let-app>
+                <tr>
+                    <td class="white-space-nowrap">
+                        <button type="button" class="ol-date-cell" (click)="openCard(app)">
+                            <strong class="ol-tabular">{{ app.date | date:'d MMM y':undefined:'tr' }}</strong>
+                            <span class="ol-muted ol-tabular">{{ app.date | date:'EEE':undefined:'tr' }}, {{ timeRange(app) }}</span>
+                        </button>
+                    </td>
+                    <td>
+                        <span class="ol-name-cell">{{ app.patientName }} <span class="ol-important" *ngIf="app.isImportant">Önemli</span></span>
+                    </td>
+                    <td class="ol-note-cell">
+                        <span [class.ol-muted]="!app.notes">{{ app.notes || '—' }}</span>
+                        <span class="ol-muted" *ngIf="app.completionNotes">{{ noteLabel(app.status) }}: {{ app.completionNotes }}</span>
+                    </td>
+                    <td><ol-status-badge [status]="app.status"></ol-status-badge></td>
+                    <td class="text-right">
+                        <ol-row-actions [actions]="allActions.get(app.id) ?? []"></ol-row-actions>
+                    </td>
+                </tr>
+            </ng-template>
+
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="5">
+                        <ng-container *ngTemplateOutlet="allEmpty"></ng-container>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+
+    <ng-container *ngIf="isPhone()">
+        <div *ngIf="loading" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Randevular yükleniyor</div>
+
+        <ul class="ol-card-list" *ngIf="!loading && allFiltered.length">
+            <li class="ol-list-card" *ngFor="let app of allFiltered | slice:0:phoneLimit">
+                <button type="button" class="ol-list-card-main" (click)="openCard(app)">
+                    <ol-status-badge [status]="app.status" [markerOnly]="true" aria-hidden="true"></ol-status-badge>
+                    <span class="ol-list-card-text">
+                        <strong>{{ app.patientName }}</strong>
+                        <span class="ol-tabular">{{ app.date | date:'d MMM y, EEE':undefined:'tr' }}, {{ app.date | date:'HH:mm' }}</span>
+                        <span class="ol-week-appt-meta">
+                            <ol-status-badge [status]="app.status" [labelOnly]="true"></ol-status-badge>
+                            <span class="ol-important" *ngIf="app.isImportant">Önemli</span>
+                        </span>
+                    </span>
                 </button>
+                <ol-row-actions [actions]="allActions.get(app.id) ?? []" [inline]="0"></ol-row-actions>
+            </li>
+        </ul>
+
+        <button *ngIf="allFiltered.length > phoneLimit" pButton type="button" class="p-button-text w-full mt-2"
+                [label]="'Daha fazla göster (' + (allFiltered.length - phoneLimit) + ' randevu daha)'" (click)="phoneLimit = phoneLimit + 30"></button>
+
+        <div class="ol-panel" *ngIf="!loading && !allFiltered.length">
+            <ng-container *ngTemplateOutlet="allEmpty"></ng-container>
+        </div>
+    </ng-container>
+
+    <ng-template #allEmpty>
+        <ol-empty-state *ngIf="query; else noAppointments" [compact]="true" title="Bu aramayla eşleşen randevu yok"
+                        message="Hastanın adını veya yapılacak işlemi farklı yazmayı deneyin."></ol-empty-state>
+        <ng-template #noAppointments>
+            <ol-empty-state title="Henüz randevu yok" message="İlk randevuyu verdiğinizde burada en yenisi üstte listelenir.">
+                <button pButton type="button" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
+            </ol-empty-state>
+        </ng-template>
+    </ng-template>
+</ng-container>
+
+<!-- Randevu kartı: geniş ekranda listenin yanında, daha darda pencerede -->
+<ng-template #apptCard let-a>
+    <div class="ol-appt-card ol-stack">
+        <div class="ol-appt-card-head">
+            <span class="ol-avatar ol-avatar-lg" aria-hidden="true">{{ initials(a.patientName) }}</span>
+            <div>
+                <h2>{{ a.patientName }}</h2>
+                <span class="ol-muted">{{ a.date | date:'d MMMM y, EEEE':undefined:'tr' }}</span>
             </div>
-            <small class="block mt-2 text-500">
-                <i class="pi pi-info-circle mr-1"></i>
-                Sadece randevunun süresinin tamamı boş olan saatler seçilebilir. Kırmızı saatler dolu, mor saat randevunun şu anki saatidir.
-            </small>
         </div>
 
-        <div *ngIf="rescheduleError" class="p-3 border-round bg-red-50 text-red-900 border-1 border-red-200">
-            <i class="pi pi-exclamation-circle mr-2"></i>{{ rescheduleError }}
+        <div class="ol-appt-when">
+            <ol-status-badge [status]="a.status" [markerOnly]="true" aria-hidden="true"></ol-status-badge>
+            <div>
+                <strong>{{ timeRange(a) }}, {{ durationOf(a) }} dk</strong>
+                <span>{{ a.notes || 'Yapılacak işlem yazılmamış' }}</span>
+            </div>
+        </div>
+
+        <dl class="ol-facts">
+            <div><dt>Durum</dt><dd><ol-status-badge [status]="a.status" [labelOnly]="true"></ol-status-badge></dd></div>
+            <div><dt>Öncelik</dt><dd><span class="ol-important" *ngIf="a.isImportant; else normalPriority">Önemli</span><ng-template #normalPriority>Normal</ng-template></dd></div>
+        </dl>
+
+        <div class="ol-appt-card-note" *ngIf="a.completionNotes">
+            <h3>{{ noteLabel(a.status) }}</h3>
+            <p>{{ a.completionNotes }}</p>
+        </div>
+
+        <p class="ol-hint" *ngIf="!canReschedule(a)">Saat yalnızca planlanan randevularda değiştirilebilir.</p>
+    </div>
+</ng-template>
+
+<p-dialog header="Randevu kartı" [(visible)]="cardDialogVisible" [modal]="true" [style]="{ width: '34rem' }" [breakpoints]="{ '960px': '92vw' }"
+          [draggable]="false" [resizable]="false" [dismissableMask]="true">
+    <ng-container *ngIf="viewingAppointment as a">
+        <ng-container *ngTemplateOutlet="apptCard; context: { $implicit: a }"></ng-container>
+    </ng-container>
+    <ng-template pTemplate="footer">
+        <div class="ol-dialog-actions" *ngIf="viewingAppointment as a">
+            <button pButton type="button" class="ol-btn-ink p-button-outlined" icon="pi pi-clock" label="Saati değiştir"
+                    [disabled]="!canReschedule(a)" (click)="openRescheduleDialog(a)"></button>
+            <button pButton type="button" class="ol-btn-ink" icon="pi pi-sync" label="Durumu güncelle" (click)="openStatusDialog(a)"></button>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- DURUM GÜNCELLEME -->
+<p-dialog header="Durumu güncelle" [(visible)]="statusDialogVisible" [modal]="true" [style]="{ width: '32rem' }" [breakpoints]="{ '960px': '92vw' }"
+          [draggable]="false" [resizable]="false">
+    <div class="ol-stack" *ngIf="selectedAppointment as a">
+        <div class="ol-appt-when">
+            <ol-status-badge [status]="a.status" [markerOnly]="true" aria-hidden="true"></ol-status-badge>
+            <div>
+                <strong>{{ a.patientName }}</strong>
+                <span class="ol-tabular">{{ a.date | date:'d MMMM EEEE':undefined:'tr' }}, {{ timeRange(a) }}</span>
+            </div>
+        </div>
+
+        <fieldset class="ol-choices">
+            <legend>Randevu nasıl sonuçlandı?</legend>
+            <label class="ol-choice" *ngFor="let s of statusChoices">
+                <input type="radio" name="newStatus" [value]="s" [(ngModel)]="newStatus" />
+                <ol-status-badge [status]="s"></ol-status-badge>
+            </label>
+        </fieldset>
+
+        <div class="ol-field">
+            <label for="statusNote">{{ noteLabel(newStatus) }} <span class="ol-muted">(isteğe bağlı)</span></label>
+            <textarea id="statusNote" pInputTextarea rows="3" [autoResize]="true" [(ngModel)]="appointmentNote"
+                      [placeholder]="notePlaceholder(newStatus)"></textarea>
         </div>
     </div>
+
     <ng-template pTemplate="footer">
-        <button pButton pRipple label="Vazgeç" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="rescheduleDialogVisible = false"></button>
-        <button pButton pRipple [label]="rescheduleTime ? rescheduleTime + ' Saatine Taşı' : 'Saat Seçin'" icon="pi pi-check" class="p-button-success"
-                [disabled]="!rescheduleTime" [loading]="rescheduleSaving" (click)="saveReschedule()"></button>
+        <div class="ol-dialog-actions">
+            <button pButton type="button" class="p-button-text p-button-secondary" label="Vazgeç" (click)="statusDialogVisible = false"></button>
+            <button pButton type="button" class="ol-btn-ink" icon="pi pi-check" label="Durumu kaydet" [loading]="statusSaving" (click)="saveStatus()"></button>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- SAAT DEĞİŞTİRME -->
+<p-dialog header="Saati değiştir" [(visible)]="rescheduleDialogVisible" [modal]="true" [style]="{ width: '40rem' }" [breakpoints]="{ '960px': '92vw' }"
+          [draggable]="false" [resizable]="false">
+    <div class="ol-stack" *ngIf="reschedulingAppointment as a">
+        <div class="ol-appt-when">
+            <ol-status-badge [status]="a.status" [markerOnly]="true" [active]="true" aria-hidden="true"></ol-status-badge>
+            <div>
+                <strong>{{ a.patientName }}, {{ durationOf(a) }} dk</strong>
+                <span class="ol-tabular">Şu an: {{ a.date | date:'d MMMM EEEE':undefined:'tr' }}, {{ timeRange(a) }}</span>
+            </div>
+        </div>
+
+        <div class="ol-field">
+            <label for="rescheduleDay">Yeni gün</label>
+            <p-calendar inputId="rescheduleDay" [(ngModel)]="rescheduleDate" (onSelect)="onRescheduleDateSelect($event)" [showIcon]="true"
+                        dateFormat="d MM yy, DD" [minDate]="today" [disabledDays]="[0, 6]" [readonlyInput]="true" [touchUI]="isPhone()"
+                        appendTo="body" styleClass="w-full"></p-calendar>
+        </div>
+
+        <div class="ol-field">
+            <span class="ol-field-label" id="rescheduleTimes">Yeni saat</span>
+            <div class="ol-slots" role="group" aria-labelledby="rescheduleTimes">
+                <button *ngFor="let slot of rescheduleSlots" type="button" class="ol-slot"
+                        [class.ol-slot-booked]="slot.state === 'booked'" [class.ol-slot-past]="slot.state === 'past'" [class.ol-slot-current]="slot.state === 'current'"
+                        [disabled]="slot.state !== 'free'" [attr.aria-pressed]="rescheduleTime === slot.time" [attr.aria-label]="slotLabel(slot)"
+                        (click)="selectRescheduleTime(slot)">{{ slot.time }}</button>
+            </div>
+            <div class="ol-slot-legend" aria-hidden="true">
+                <span><i></i>Boş</span>
+                <span><i class="ol-legend-selected"></i>Seçilen</span>
+                <span><i class="ol-legend-current"></i>Şu anki saati</span>
+                <span><i class="ol-legend-booked"></i>Dolu</span>
+            </div>
+            <p class="ol-hint">Randevu {{ durationOf(a) }} dakika sürdüğü için yalnızca bu süre boyunca boş kalan saatler seçilebilir.</p>
+        </div>
+
+        <div class="ol-inline-error" *ngIf="rescheduleError" role="alert">
+            <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ rescheduleError }}</span>
+        </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="ol-dialog-actions">
+            <button pButton type="button" class="p-button-text p-button-secondary" label="Vazgeç" (click)="rescheduleDialogVisible = false"></button>
+            <button pButton type="button" class="ol-btn-ink" icon="pi pi-check" [disabled]="!rescheduleTime"
+                    [label]="rescheduleTime ? rescheduleTime + ' saatine taşı' : 'Saat seçin'" [loading]="rescheduleSaving" (click)="saveReschedule()"></button>
+        </div>
     </ng-template>
 </p-dialog>

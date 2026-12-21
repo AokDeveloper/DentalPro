@@ -1,0 +1,23 @@
+// Bugün: üstte günün teli, altında liste; geniş ekranda seçili randevunun kartı sağda
+.ol-today-wire { margin-bottom: 1rem; padding: 1rem 1rem .5rem; }
+.ol-today-split { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 1rem; align-items: start; }
+.ol-appt-aside { position: sticky; top: calc(var(--ol-topbar-height) + 1rem); padding: 1.25rem; }
+.ol-aside-actions { display: flex; flex-direction: column; gap: .5rem; margin-top: 1.25rem; .p-button { justify-content: center; margin: 0; } }
+
+// Tümü: tablo hücreleri
+.ol-date-cell {
+  display: flex; flex-direction: column; align-items: flex-start; margin: 0; padding: .25rem; border: 0; border-radius: var(--ol-radius);
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  &:hover strong { color: var(--ol-primary); }
+  &:focus-visible { outline: 2px solid var(--ol-primary); outline-offset: 2px; }
+}
+// Tümü, telefon kartı: durum ve önemli işareti
+.ol-week-appt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.ol-name-cell { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; white-space: nowrap; }
+.ol-note-cell { max-width: 24rem; > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+
+@media (max-width: 767.98px) {
+  .ol-new-appt { order: -1; }
+  .ol-today-wire { padding: .75rem .5rem .25rem; }
+  .ol-appt-side { flex-direction: column; align-items: flex-end; gap: .2rem; }
+}

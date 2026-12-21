@@ -1,0 +1,31 @@
+:host { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; align-items: start; }
+.ol-week-day {
+  overflow: hidden; border: 1px solid var(--ol-line); border-radius: var(--ol-radius-lg); background: var(--ol-surface);
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .5rem; padding: .75rem .9rem; border-bottom: 1px solid var(--ol-line-soft); }
+  ul { display: flex; flex-direction: column; gap: .35rem; margin: 0; padding: .5rem; list-style: none; }
+}
+.ol-week-count { flex-basis: 100%; font-size: .86rem; opacity: .8; }
+.ol-week-badge { padding: 0 .4rem; border-radius: var(--ol-radius-sm); background: var(--ol-chrome-accent); color: var(--ol-on-chrome-accent); font-size: .8rem; font-weight: 650; }
+.ol-is-today header { background: var(--ol-ink); color: var(--ol-on-ink); }
+.ol-is-past header { color: var(--ol-text-secondary); }
+.ol-week-appt {
+  display: flex; align-items: flex-start; gap: .6rem; width: 100%; margin: 0; padding: .5rem .55rem; border: 0; border-radius: var(--ol-radius);
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  &:hover { background: var(--ol-primary-soft); }
+  &:focus-visible { outline: 2px solid var(--ol-primary); outline-offset: -2px; }
+}
+.ol-week-appt-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; overflow-wrap: anywhere; }
+.ol-week-appt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.ol-is-cancelled .ol-week-appt-text > span:first-child { color: var(--ol-text-secondary); text-decoration: line-through; }
+.ol-week-free {
+  display: flex; align-items: center; gap: .4rem; min-height: 40px; padding: 0 .6rem; border: 1.5px dashed var(--ol-bracket-border);
+  border-radius: var(--ol-radius); color: var(--ol-text-secondary); text-decoration: none;
+  &:hover { border-color: var(--ol-primary); color: var(--ol-primary); }
+}
+.ol-week-empty { margin: 0; padding: .9rem; color: var(--ol-text-secondary); }
+
+@media (max-width: 1099.98px) {
+  :host { grid-template-columns: minmax(0, 1fr); }
+  .ol-week-count { flex-basis: auto; margin-left: auto; }
+  .ol-week-day ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+}
