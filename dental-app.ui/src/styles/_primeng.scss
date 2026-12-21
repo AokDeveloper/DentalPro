@@ -1,0 +1,139 @@
+// PrimeNG bileşenlerine OrthoLife ayarları.
+// Renkler tools/build-theme.mjs ile üretilen temadan gelir; burada temanın kendisinin veremediği ayarlar var.
+// Tema "@layer primeng" içinde olduğu için buradaki kurallar !important gerekmeden temayı ezer.
+
+// ---------- Düğmeler ----------
+.p-button .p-button-label {
+    font-weight: 600;
+}
+
+// Mürekkep düğme: ekrandaki asıl iş (ör. "Durum Güncelle").
+// Çerçeveli hali yanındaki ikinci iş için (ör. "Saati Değiştir").
+.p-button.ol-btn-ink {
+    background: var(--ol-ink);
+    border-color: var(--ol-ink);
+    color: var(--ol-on-ink);
+
+    &:not(:disabled):hover {
+        background: var(--ol-ink-hover);
+        border-color: var(--ol-ink-hover);
+        color: var(--ol-on-ink);
+    }
+
+    &:focus-visible {
+        box-shadow: var(--ol-focus-ring);
+    }
+
+    &.p-button-outlined {
+        background: transparent;
+        color: var(--ol-ink);
+        border: 1.5px solid var(--ol-ink);
+
+        &:not(:disabled):hover {
+            background: color-mix(in srgb, var(--ol-ink) 8%, transparent);
+            color: var(--ol-ink);
+        }
+    }
+}
+
+// Parmakla dokunulan cihazlarda (telefon, iPad) düğmeler en az 44px olsun
+@media (pointer: coarse) {
+    .p-button {
+        min-height: var(--ol-touch);
+    }
+
+    .p-button.p-button-icon-only {
+        min-width: var(--ol-touch);
+    }
+}
+
+// ---------- Form ----------
+// Onay kutusu braket gibi: köşesi düğmelerden biraz daha keskin
+.p-checkbox .p-checkbox-box {
+    border-radius: var(--ol-radius-sm);
+}
+
+// ---------- Tablo ve etiket ----------
+.p-datatable .p-datatable-thead > tr > th {
+    font-weight: 600;
+    color: var(--text-color-secondary);
+}
+
+.p-tag {
+    font-weight: 600;
+}
+
+// ---------- Pencereler ----------
+.p-dialog .p-dialog-header .p-dialog-title {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+// Telefonda pencereler (onay soruları hariç) tam ekran açılır; klavye açılınca da alanlar sığar.
+// PrimeNG pencere genişliğini satır içi stil ve !important ile verdiği için burada da !important gerekiyor.
+@media (max-width: 767.98px) {
+    body .p-dialog.p-component:not(.p-confirm-dialog) {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100%;
+        max-height: 100% !important;
+        margin: 0;
+        border-radius: 0;
+
+        .p-dialog-header {
+            border-radius: 0;
+            padding: calc(1rem + env(safe-area-inset-top)) 1rem 1rem;
+        }
+
+        .p-dialog-content {
+            flex: 1 1 auto;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .p-dialog-content:last-of-type,
+        .p-dialog-footer {
+            border-radius: 0;
+            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+        }
+
+        .p-dialog-footer {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+    }
+}
+
+// Onay sorusu: kısa metin, kırmızı uyarı simgesi, düğmeler sağda
+.p-confirm-dialog {
+    .p-confirm-dialog-message {
+        line-height: 1.5;
+    }
+
+    .p-confirm-dialog-icon.pi-exclamation-triangle {
+        color: var(--ol-status-cancelled);
+    }
+}
+
+// ---------- Bildirimler ----------
+.p-toast {
+    max-width: calc(100vw - 1.5rem);
+
+    &.p-toast-top-right,
+    &.p-toast-top-center {
+        top: calc(1rem + env(safe-area-inset-top));
+    }
+
+    .p-toast-message .p-toast-message-content .p-toast-summary {
+        font-weight: 650;
+    }
+}
+
+// ---------- Menüler ----------
+// Satır işlemleri menüsünde silme gibi işler kırmızı (ol-row-actions)
+.p-menu .p-menuitem.ol-menu-danger > .p-menuitem-content {
+    .p-menuitem-text,
+    .p-menuitem-icon {
+        color: var(--ol-status-cancelled-text);
+    }
+}

@@ -8,7 +8,6 @@ import { InputMaskModule } from 'primeng/inputmask';
 import { KeyFilterModule } from 'primeng/keyfilter';
 import { CalendarModule } from 'primeng/calendar';
 import { ButtonModule } from 'primeng/button';
-import { ToastModule } from 'primeng/toast';
 import { DropdownModule } from 'primeng/dropdown';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { InputTextareaModule } from 'primeng/inputtextarea';
@@ -34,12 +33,10 @@ import { parseLocalDate, toLocalDate } from '../../../core/utils/date-time';
     KeyFilterModule, 
     CalendarModule, 
     ButtonModule, 
-    ToastModule,
     DropdownModule,
     MultiSelectModule,
     InputTextareaModule
   ],
-  providers: [MessageService],
   templateUrl: './patient-create.component.html'
 })
 export class PatientCreateComponent implements OnInit {
@@ -180,8 +177,9 @@ export class PatientCreateComponent implements OnInit {
     if (this.isEditMode) {
       this.patientService.update(this.editPatientId!, payload).subscribe({
         next: () => {
+          // Bildirim uygulama genelinde gösterildiği için sayfa değişince de görünmeye devam eder
           this.messageService.add({ severity: 'success', summary: 'Başarılı', detail: 'Hasta bilgileri güncellendi.' });
-          setTimeout(() => { this.router.navigate(['/patients']); }, 1000);
+          this.router.navigate(['/patients']);
         },
         error: (err) => {
           this.messageService.add({ severity: 'error', summary: 'Hata', detail: getErrorMessage(err, 'Hasta bilgileri güncellenirken bir sorun oluştu.'), life: 6000 });
@@ -199,9 +197,7 @@ export class PatientCreateComponent implements OnInit {
           detail: 'Hasta kaydı başarıyla oluşturuldu.' 
         });
         
-        setTimeout(() => { 
-          this.router.navigate(['/patients']); 
-        }, 1000);
+        this.router.navigate(['/patients']);
       },
       error: (err) => {
         this.messageService.add({ 

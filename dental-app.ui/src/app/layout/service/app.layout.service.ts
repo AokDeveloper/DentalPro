@@ -21,7 +21,9 @@ interface LayoutState {
 // Uygulamada sadece iki tema var: açık ve koyu (dark mode). Seçim tarayıcıda hatırlanır.
 export type ColorScheme = 'light' | 'dark';
 const COLOR_SCHEME_KEY = 'colorScheme';
-const themeFor = (scheme: ColorScheme) => `lara-${scheme}-indigo`;
+const themeFor = (scheme: ColorScheme) => `ortholife-${scheme}`;
+// Telefon ve tablette durum çubuğu rengi, üst barın rengiyle aynı olsun
+const STATUS_BAR_COLOR: Record<ColorScheme, string> = { light: '#ffffff', dark: '#181C36' };
 
 /** Kayıtlı tercihi okur; tercih yoksa cihazın (iPad/Windows) açık-koyu ayarına uyar. */
 export function getSavedColorScheme(): ColorScheme {
@@ -120,8 +122,10 @@ export class LayoutService {
         localStorage.setItem(COLOR_SCHEME_KEY, scheme);
         this.config.update((config) => ({ ...config, colorScheme: scheme, theme: themeFor(scheme) }));
         // Tablette ana ekrandan açıldığında durum çubuğu rengi de temaya uysun
-        document.querySelector('meta[name=theme-color]')?.setAttribute('content', scheme === 'dark' ? '#1f2937' : '#ffffff');
+        document.querySelector('meta[name=theme-color]')?.setAttribute('content', STATUS_BAR_COLOR[scheme]);
         document.documentElement.style.colorScheme = scheme;
+        // OrthoLife tasarım değerleri (src/styles/_tokens.scss) bu işarete göre açık veya koyu renkleri seçer
+        document.documentElement.setAttribute('data-color-scheme', scheme);
     }
 
     isOverlay() {

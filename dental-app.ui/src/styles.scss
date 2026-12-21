@@ -1,38 +1,20 @@
-/* 1. PrimeNG Core (Temel Yapı) */
+// Yazı tipi: Bricolage Grotesque (değişken, optik boyutlu). Dosyalar uygulamayla birlikte gelir, internetten çekilmez.
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+
+// PrimeNG çekirdek, ikonlar ve PrimeFlex yardımcı sınıfları
 @import "primeng/resources/primeng.min.css";
 @import "primeicons/primeicons.css";
-
-/* 3. PrimeFlex (Grid Sistemi - Kaymaları önleyen kısım) */
 @import "primeflex/primeflex.scss";
 
-/* 4. Sakai Layout Stilleri (Sidebar, Topbar vb.) */
+// OrthoLife tasarım değerleri
+@import "styles/tokens";
+
+// Uygulama iskeleti (üst bar, menü, içerik alanı)
 @import "assets/layout/styles/layout/layout.scss";
 
-/* Planlayıcı (FullCalendar) tema uyumu */
+// Genel ayarlar ve PrimeNG ayarları (iskeletten sonra gelir ki başlık ve yazı ayarları geçerli olsun)
+@import "styles/base";
+@import "styles/primeng";
+
+// Planlayıcı (FullCalendar) tema uyumu
 @import "app/features/planner/planner.styles";
-
-/* 5. Genel Ayarlar */
-body {
-    margin: 0;
-    height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
-    background-color: var(--surface-ground);
-    font-family: var(--font-family);
-}
-/* 6. Tablet / dokunmatik iyileştirmeler (iPad'de ana ekrandan açılınca daha akıcı kullanım) */
-html {
-    -webkit-text-size-adjust: 100%;   /* iPad yatay/dikey dönerken yazıların kendiliğinden büyümesini engeller */
-}
-
-a, button, input, select, textarea, [role="button"], .p-component {
-    -webkit-tap-highlight-color: transparent;   /* dokununca çıkan gri kutuyu kaldırır */
-    touch-action: manipulation;                 /* çift dokunarak yakınlaştırma gecikmesini kaldırır (iki parmakla yakınlaştırma çalışmaya devam eder) */
-}
-
-/* Ana ekrandan tam ekran açıldığında sayfanın lastik gibi esneyip kaymasını azaltır */
-@media (display-mode: standalone) {
-    body {
-        overscroll-behavior-y: none;
-    }
-}

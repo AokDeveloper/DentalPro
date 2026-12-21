@@ -7,7 +7,6 @@ import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { ButtonModule } from 'primeng/button';
-import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { AppointmentService } from '../services/appointment.service';
@@ -21,8 +20,7 @@ import { SLOT_MINUTES, WORKDAY_SLOTS, blocksTime, coversMoment } from '../../../
 @Component({
   selector: 'app-appointment-create',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule, ToastModule, InputSwitchModule],
-  providers: [MessageService],
+  imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule, InputSwitchModule],
   templateUrl: './appointment-create.component.html'
 })
 export class AppointmentCreateComponent implements OnInit {
@@ -140,7 +138,7 @@ export class AppointmentCreateComponent implements OnInit {
           ? `${duration} dakikalık randevu başarıyla kaydedildi.`
           : 'Randevu başarıyla oluşturuldu.';
         this.messageService.add({ severity: 'success', summary: 'Başarılı', detail: message });
-        setTimeout(() => { this.router.navigate(['/appointments']); }, 1000);
+        this.router.navigate(['/appointments']);
       },
       error: err => {
         this.messageService.add({ severity: 'error', summary: 'Hata', detail: getErrorMessage(err, 'Randevu kaydedilemedi.'), life: 6000 });

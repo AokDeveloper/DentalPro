@@ -8,19 +8,17 @@ import { ImageModule } from 'primeng/image';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ToastModule } from 'primeng/toast';
 import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { TreatmentImageService } from '../services/treatment-image.service';
 import { PRESENTATION_IMAGE_TYPES, TreatmentImage, TreatmentImageType } from '../../../core/models/treatment-image';
 import { getErrorMessage } from '../../../core/utils/http-error';
+import { dangerConfirmation } from '../../../shared/confirm';
 
 @Component({
   selector: 'app-patient-presentation',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, ImageModule, CardModule, ButtonModule, DialogModule, ConfirmDialogModule, ToastModule],
-  providers: [ConfirmationService, MessageService],
+  imports: [CommonModule, FormsModule, DropdownModule, ImageModule, CardModule, ButtonModule, DialogModule],
   templateUrl: './patient-presentation.component.html',
   styleUrls: ['./patient-presentation.component.scss']
 })
@@ -101,14 +99,10 @@ export class PatientPresentationComponent implements OnInit {
   deleteImage(image: TreatmentImage | null) {
     if (!image) return;
     const date = new Date(image.recordDate).toLocaleDateString('tr-TR');
-    this.confirmationService.confirm({
-      header: 'Fotoğrafı Sil',
-      icon: 'pi pi-exclamation-triangle',
-      message: `${date} tarihli fotoğraf kalıcı olarak silinecek. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?`,
-      acceptLabel: 'Sil',
-      rejectLabel: 'Vazgeç',
-      acceptButtonStyleClass: 'p-button-danger',
-      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+    this.confirmationService.confirm(dangerConfirmation({
+      header: 'Fotoğrafı sil',
+      message: `${date} tarihli fotoğraf kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
+      acceptLabel: 'Fotoğrafı sil',
       accept: () => {
         this.imageService.deletePatientImage(image.id).subscribe({
           next: () => {
@@ -120,7 +114,7 @@ export class PatientPresentationComponent implements OnInit {
           }
         });
       }
-    });
+    }));
   }
 
   openSliderDialog() {
