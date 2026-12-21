@@ -1,43 +1,45 @@
-<div class="flex align-items-center justify-content-center min-h-screen surface-ground p-4">
-    <div class="surface-card p-5 shadow-6 w-full" style="max-width: 450px; border-radius: 1.5rem;">
-        
-        <div class="text-center mb-5">
-            <div class="flex align-items-center justify-content-center mb-4">
-                <div class="border-circle bg-primary flex align-items-center justify-content-center shadow-3" style="width: 60px; height: 60px;">
-                    <i class="pi pi-heart-fill text-white" style="font-size: 1.8rem;"></i>
-                </div>
-            </div>
-            <div class="text-900 text-3xl font-bold mb-2">OrthoLife</div>
-            <span class="text-500 font-medium line-height-3">Sisteme erişmek için giriş yapın</span>
+<main class="ol-login">
+    <section class="ol-login-brand">
+        <div class="ol-login-logo">
+            <img src="assets/layout/images/logo-ortho.png" alt="" />
+            <span>OrthoLife</span>
         </div>
+        <ol-arch-wire class="ol-login-arch"></ol-arch-wire>
+        <p class="ol-login-lead">Ortodonti kliniğinin randevuları, hastaları ve tedavi fotoğrafları tek yerde.</p>
+        <p class="ol-login-org">Ankara Üniversitesi Diş Hekimliği Fakültesi<br />Ortodonti Anabilim Dalı</p>
+    </section>
 
-        <form (ngSubmit)="onLogin()">
-            <div class="mb-4">
-                <label for="email" class="block text-700 font-semibold mb-2">E-posta Adresi</label>
-                <input id="email" name="email" type="text" pInputText [(ngModel)]="loginModel.email" 
-                       class="w-full p-3 border-round-lg" placeholder="ornek@dentalapp.com" autocomplete="off">
+    <section class="ol-login-side">
+        <form class="ol-login-form" (ngSubmit)="onLogin()" novalidate>
+            <h1>Giriş yapın</h1>
+            <p class="ol-muted">E-posta adresiniz ve şifrenizle girin.</p>
+
+            <div class="ol-login-note" *ngIf="expired" role="status">
+                <i class="pi pi-clock" aria-hidden="true"></i><span>Oturumunuzun süresi doldu. Tekrar giriş yapın.</span>
             </div>
 
-            <div class="mb-4">
-                <label for="password" class="block text-700 font-semibold mb-2">Şifre</label>
-                <p-password id="password" name="password" [(ngModel)]="loginModel.password" [toggleMask]="true" 
-                            styleClass="w-full" inputStyleClass="w-full p-3 border-round-lg" 
-                            [feedback]="false" placeholder="Şifrenizi girin"></p-password>
+            <div class="ol-field">
+                <label for="email">E-posta</label>
+                <input id="email" name="email" type="email" pInputText [(ngModel)]="loginModel.email"
+                       autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
+                       [class.ng-invalid]="missing('email')" [class.ng-dirty]="missing('email')"
+                       [attr.aria-invalid]="missing('email')" [attr.aria-describedby]="missing('email') ? 'email-error' : null" />
+                <small id="email-error" class="ol-field-error" *ngIf="missing('email')">E-posta adresinizi yazın.</small>
             </div>
 
-            <div class="flex align-items-center justify-content-between mb-5">
-                <div class="flex align-items-center">
-                    <p-checkbox id="remember" name="remember" [binary]="true" inputId="remember"></p-checkbox>
-                    <label for="remember" class="text-600 ml-2 font-medium cursor-pointer">Beni Hatırla</label>
-                </div>
-                <a class="font-medium no-underline ml-2 text-primary cursor-pointer text-sm hover:underline">Şifremi Unuttum</a>
+            <div class="ol-field">
+                <label for="password">Şifre</label>
+                <p-password inputId="password" name="password" [(ngModel)]="loginModel.password" [toggleMask]="true" [feedback]="false"
+                            autocomplete="current-password" styleClass="w-full" inputStyleClass="w-full"
+                            [class.ng-invalid]="missing('password')" [class.ng-dirty]="missing('password')"></p-password>
+                <small class="ol-field-error" *ngIf="missing('password')">Şifrenizi yazın.</small>
             </div>
 
-            <button pButton pRipple type="submit" label="Giriş Yap" icon="pi pi-sign-in" 
-                    class="w-full p-3 text-lg font-bold border-round-lg shadow-2" 
-                    [loading]="loading">
-            </button>
+            <div class="ol-inline-error" *ngIf="error" role="alert">
+                <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span>
+            </div>
+
+            <button pButton type="submit" class="ol-login-submit" label="Giriş yap" [loading]="loading"></button>
         </form>
-
-    </div>
-</div>
+    </section>
+</main>

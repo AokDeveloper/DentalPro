@@ -32,7 +32,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       if (error.status === 401) {
         localStorage.removeItem('token');
         localStorage.removeItem('doctorId'); // Varsa diğer verileri de temizle
-        router.navigate(['/login']); // Kullanıcıyı giriş ekranına yönlendir
+        // Giriş ekranı "oturum süresi doldu" der; girişten sonra aynı sayfaya dönülür
+        if (!router.url.startsWith('/login')) {
+          router.navigate(['/login'], { queryParams: { expired: 1, returnUrl: router.url !== '/' ? router.url : null } });
+        }
       }
       
       // Hatayı uygulamanın geri kalanına fırlat ki ekranda (Toast vb.) gösterilebilsin
