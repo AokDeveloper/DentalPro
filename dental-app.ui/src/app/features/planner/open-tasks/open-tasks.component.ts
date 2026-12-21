@@ -1,32 +1,52 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 
 import { parseLocalDate } from '../../../core/utils/date-time';
-import { PlannerEvent, PlannerService } from '../../planner/services/planner.service';
+import { PlannerEvent, PlannerService } from '../services/planner.service';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 
 const DAY_MS = 86400000;
 
-/** Ana sayfadaki "Açık görevler" kartı: planlayıcıdaki tamamlanmamış görevler, buradan tamamlanabilir */
+/**
+ * "Açık görevler" kartı: planlayıcıdaki tamamlanmamış görevler, buradan tamamlanabilir.
+ * Ana sayfada ilk 6 görev ve planlayıcıya bağlantı; planlayıcıda hepsi, göreve basınca düzenleme açılır.
+ */
 @Component({
   selector: 'app-open-tasks',
   standalone: true,
-  imports: [CommonModule, RouterModule, EmptyStateComponent],
+  imports: [CommonModule, RouterModule, ButtonModule, EmptyStateComponent],
   templateUrl: './open-tasks.component.html',
   styleUrl: './open-tasks.component.scss',
-  host: { class: 'ol-panel', role: 'region', 'aria-labelledby': 'dash-tasks' }
+  host: { class: 'ol-panel', role: 'region', '[attr.aria-labelledby]': 'headingId' }
 })
 export class OpenTasksComponent implements OnInit {
 
+  /** Planlayıcı ekranındaysa: tüm görevler, "Görev ekle" düğmesi, göreve basınca düzenleme */
+  @Input() inPlanner = false;
+  @Output() add = new EventEmitter<void>();
+  @Output() edit = new EventEmitter<PlannerEvent>();
+  /** Bir görev buradan tamamlandı (takvim yenilensin) */
+  @Output() completed = new EventEmitter<PlannerEvent>();
+
+  readonly headingId = 'open-tasks-' + Math.random().toString(36).slice(2, 8);
   tasks: PlannerEvent[] = [];
   tasksLoading = true;
   completing = new Set<string>();
 
   constructor(private plannerService: PlannerService, private messageService: MessageService) {}
 
+  get limit(): number {
+    return this.inPlanner ? this.tasks.length : 6;
+  }
+
   ngOnInit() {
+    this.reload();
+  }
+
+  reload() {
     this.plannerService.getOpenTasks().subscribe({
       next: tasks => { this.tasks = [...tasks].sort((a, b) => a.end.localeCompare(b.end)); this.tasksLoading = false; },
       error: () => { this.tasksLoading = false; }
@@ -67,6 +87,7 @@ export class OpenTasksComponent implements OnInit {
         this.tasks = this.tasks.filter(t => t.id !== id);
         this.completing.delete(id);
         this.messageService.add({ severity: 'success', summary: 'Görev tamamlandı', detail: task.title });
+        this.completed.emit(task);
       },
       error: () => {
         this.completing.delete(id);

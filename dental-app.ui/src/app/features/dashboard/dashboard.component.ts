@@ -9,7 +9,7 @@ import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth/auth.service';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 import { TodayCardComponent } from './today-card/today-card.component';
-import { OpenTasksComponent } from './open-tasks/open-tasks.component';
+import { OpenTasksComponent } from '../planner/open-tasks/open-tasks.component';
 
 interface DashboardStats {
     patientCount: number;

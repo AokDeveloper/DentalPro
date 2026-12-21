@@ -1,25 +1,31 @@
 <header class="ol-card-head">
-    <h2 id="dash-tasks">Açık görevler</h2>
+    <h2 [id]="headingId">Açık görevler</h2>
     <span class="ol-muted" *ngIf="tasks.length">{{ tasks.length }}</span>
-    <a routerLink="/planner">Planlayıcı</a>
+    <a *ngIf="!inPlanner" routerLink="/planner">Planlayıcı</a>
+    <button *ngIf="inPlanner" pButton type="button" class="p-button-text p-button-sm ol-add-task" icon="pi pi-plus" label="Görev ekle" (click)="add.emit()"></button>
 </header>
 
 <div *ngIf="tasksLoading" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Görevler yükleniyor</div>
 
 <ul class="ol-tasks" *ngIf="!tasksLoading && tasks.length">
-    <li *ngFor="let task of tasks | slice:0:6">
+    <li *ngFor="let task of tasks | slice:0:limit">
         <button type="button" class="ol-task-check" [disabled]="completing.has(task.id)" (click)="completeTask(task)"
                 [attr.aria-label]="task.title + ' görevini tamamlandı işaretle'" [title]="'Tamamlandı işaretle'">
             <i class="pi pi-check" aria-hidden="true"></i>
         </button>
-        <span class="ol-task-text">
+        <button *ngIf="inPlanner; else plainText" type="button" class="ol-task-text ol-task-open" (click)="edit.emit(task)">
             <strong>{{ task.title }}</strong>
             <span [class.ol-overdue]="isOverdue(task)">{{ dueLabel(task) }}</span>
-        </span>
+        </button>
+        <ng-template #plainText>
+            <span class="ol-task-text">
+                <strong>{{ task.title }}</strong>
+                <span [class.ol-overdue]="isOverdue(task)">{{ dueLabel(task) }}</span>
+            </span>
+        </ng-template>
     </li>
 </ul>
-<a *ngIf="tasks.length > 6" class="ol-more" routerLink="/planner">{{ tasks.length - 6 }} görev daha planlayıcıda</a>
+<a *ngIf="tasks.length > limit" class="ol-more" routerLink="/planner">{{ tasks.length - limit }} görev daha planlayıcıda</a>
 
 <ol-empty-state *ngIf="!tasksLoading && !tasks.length" [compact]="true" title="Açık görev yok"
                 message="Planlayıcıya eklediğiniz görevler tamamlanana kadar burada durur."></ol-empty-state>
-    
