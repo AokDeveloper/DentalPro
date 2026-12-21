@@ -26,21 +26,11 @@
 .ol-brand {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
     flex: none;
-    color: var(--ol-chrome-text);
+    padding: 0.25rem;
+    margin-left: -0.25rem;
+    font-size: 1.45rem; // logo bu boyuta göre çizilir (shared/logo)
     border-radius: var(--ol-radius);
-
-    img {
-        height: 40px;
-        width: auto;
-    }
-
-    span {
-        font-size: 1.35rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-    }
 
     &:focus-visible {
         outline: 2px solid var(--ol-chrome-accent);
@@ -320,13 +310,7 @@
     }
 
     .ol-brand {
-        img {
-            height: 34px;
-        }
-
-        span {
-            font-size: 1.2rem;
-        }
+        font-size: 1.3rem;
     }
 
     .ol-topnav,

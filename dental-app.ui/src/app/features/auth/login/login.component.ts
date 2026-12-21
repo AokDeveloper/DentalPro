@@ -11,11 +11,12 @@ import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ArchWireComponent } from './arch-wire.component';
+import { LogoComponent } from '../../../shared/logo/logo.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, InputTextModule, PasswordModule, ButtonModule, ArchWireComponent],
+  imports: [CommonModule, FormsModule, InputTextModule, PasswordModule, ButtonModule, ArchWireComponent, LogoComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
