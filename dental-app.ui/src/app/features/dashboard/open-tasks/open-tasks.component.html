@@ -1,0 +1,25 @@
+<header class="ol-card-head">
+    <h2 id="dash-tasks">Açık görevler</h2>
+    <span class="ol-muted" *ngIf="tasks.length">{{ tasks.length }}</span>
+    <a routerLink="/planner">Planlayıcı</a>
+</header>
+
+<div *ngIf="tasksLoading" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Görevler yükleniyor</div>
+
+<ul class="ol-tasks" *ngIf="!tasksLoading && tasks.length">
+    <li *ngFor="let task of tasks | slice:0:6">
+        <button type="button" class="ol-task-check" [disabled]="completing.has(task.id)" (click)="completeTask(task)"
+                [attr.aria-label]="task.title + ' görevini tamamlandı işaretle'" [title]="'Tamamlandı işaretle'">
+            <i class="pi pi-check" aria-hidden="true"></i>
+        </button>
+        <span class="ol-task-text">
+            <strong>{{ task.title }}</strong>
+            <span [class.ol-overdue]="isOverdue(task)">{{ dueLabel(task) }}</span>
+        </span>
+    </li>
+</ul>
+<a *ngIf="tasks.length > 6" class="ol-more" routerLink="/planner">{{ tasks.length - 6 }} görev daha planlayıcıda</a>
+
+<ol-empty-state *ngIf="!tasksLoading && !tasks.length" [compact]="true" title="Açık görev yok"
+                message="Planlayıcıya eklediğiniz görevler tamamlanana kadar burada durur."></ol-empty-state>
+    

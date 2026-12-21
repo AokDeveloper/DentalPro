@@ -885,3 +885,24 @@
         }
     }
 }
+
+// Kart başlığı: solda başlık ve kısa bilgi, sağda bağlantı
+.ol-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 0.75rem;
+
+    h2 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 650;
+    }
+
+    a {
+        margin-left: auto;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+}

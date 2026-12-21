@@ -1,0 +1,16 @@
+:host { display: block; padding: 1.1rem 1.25rem 1.25rem; }
+.ol-tasks { margin: 0; padding: 0; list-style: none; li { display: flex; align-items: flex-start; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid var(--ol-line-soft); } li:last-child { border-bottom: 0; } }
+.ol-task-check {
+  flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; padding: 0;
+  border: 1.5px solid var(--ol-bracket-border); border-radius: var(--ol-radius-sm); background: var(--ol-bracket-bg); color: transparent; cursor: pointer;
+  .pi { font-size: .8rem; }
+  &:hover:not(:disabled) { border-color: var(--ol-status-completed); color: var(--ol-status-completed); }
+  &:focus-visible { outline: 2px solid var(--ol-primary); outline-offset: 2px; }
+}
+.ol-task-text { display: flex; flex-direction: column; gap: .1rem; min-width: 0; strong { font-weight: 600; overflow-wrap: anywhere; } span { font-size: .93rem; color: var(--ol-text-secondary); } }
+.ol-overdue { color: var(--ol-status-cancelled-text) !important; font-weight: 600; }
+.ol-more { display: inline-block; margin-top: .5rem; font-weight: 600; }
+
+@media (max-width: 767.98px) {
+  :host { padding: 1rem; }
+}
