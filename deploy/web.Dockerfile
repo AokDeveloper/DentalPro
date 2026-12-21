@@ -8,4 +8,4 @@ RUN npx ng build --configuration production
 
 FROM caddy:2-alpine
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
-COPY --from=build /ui/dist/sakai-ng /srv
+COPY --from=build /ui/dist/ortholife /srv

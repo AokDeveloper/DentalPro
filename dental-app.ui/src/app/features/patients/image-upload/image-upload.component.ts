@@ -11,6 +11,9 @@ import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 
 import { TreatmentImageService } from '../services/treatment-image.service';
+import { TreatmentImageType, UPLOAD_IMAGE_TYPES } from '../../../core/models/treatment-image';
+import { getErrorMessage } from '../../../core/utils/http-error';
+import { toLocalDate } from '../../../core/utils/date-time';
 
 @Component({
   selector: 'app-image-upload',
@@ -22,27 +25,22 @@ import { TreatmentImageService } from '../services/treatment-image.service';
 export class ImageUploadComponent {
   
   @Input() patientId!: string; 
-  @ViewChild('fileUploadControl') fileUploadControl!: FileUpload; // Yüklemeden sonra ekranı temizlemek için
-  
-  selectedAngle: number = 1;
+  /** Yüklemeden sonra seçili dosyayı temizlemek için */
+  @ViewChild('fileUploadControl') fileUploadControl!: FileUpload;
+
+  selectedAngle: TreatmentImageType = TreatmentImageType.Intraoral;
   recordDate: Date = new Date(); 
   notes: string = '';
   selectedFile: File | null = null;
 
-  angleTypes = [
-    { label: 'Ağız İçi (Intraoral)', value: 1 },
-    { label: 'Ağız Dışı / Yüz (Extraoral)', value: 2 },
-    { label: 'Röntgen (X-Ray)', value: 3 },
-    { label: 'Sefalometrik (Cephalometric)', value: 4 },
-    { label: 'Profil Fotoğrafı', value: 5 }
-  ];
+  angleTypes = UPLOAD_IMAGE_TYPES;
 
   constructor(
     private imageService: TreatmentImageService,
     private messageService: MessageService
   ) {}
 
-  onFileSelect(event: any) {
+  onFileSelect(event: { files: File[] }) {
     this.selectedFile = event.files[0];
   }
 
@@ -54,27 +52,23 @@ export class ImageUploadComponent {
 
     const formData = new FormData();
     
-    // 🌟 DİKKAT: İsimler C# Request modelinizle BİREBİR aynı
-    formData.append('PatientId', this.patientId); 
-    formData.append('File', this.selectedFile); 
-    formData.append('Type', this.selectedAngle.toString()); // req.Type'a karşılık gelir
-    
-    // Tarihi C# DateOnly tipine uyumlu yyyy-mm-dd formatına çeviriyoruz
-    const dateString = this.recordDate.toLocaleDateString('en-CA'); 
-    formData.append('RecordDate', dateString);
-    
+    // Alan adları sunucudaki yükleme isteğiyle birebir aynı olmalı
+    formData.append('PatientId', this.patientId);
+    formData.append('File', this.selectedFile);
+    formData.append('Type', this.selectedAngle.toString());
+    formData.append('RecordDate', toLocalDate(this.recordDate));
+
     if (this.notes) {
       formData.append('Notes', this.notes);
     }
 
     this.imageService.uploadPatientImage(formData).subscribe({
-      next: (res) => {
+      next: () => {
         this.messageService.add({ severity: 'success', summary: 'Başarılı', detail: 'Fotoğraf başarıyla eklendi!' });
         this.resetForm();
       },
       error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail: TreatmentImageService.errorMessage(err, 'Yükleme başarısız oldu.'), life: 6000 });
-        console.error("Yükleme Hatası:", err);
+        this.messageService.add({ severity: 'error', summary: 'Hata', detail: getErrorMessage(err, 'Yükleme başarısız oldu.'), life: 6000 });
       }
     });
   }
@@ -83,9 +77,6 @@ export class ImageUploadComponent {
     this.selectedFile = null;
     this.notes = '';
     this.recordDate = new Date();
-    // PrimeNG file upload aracının içindeki seçili dosyayı temizler
-    if(this.fileUploadControl) {
-        this.fileUploadControl.clear();
-    }
+    this.fileUploadControl?.clear();
   }
 }

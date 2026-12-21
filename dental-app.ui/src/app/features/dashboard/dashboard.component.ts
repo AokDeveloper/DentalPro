@@ -1,15 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule, registerLocaleData } from '@angular/common';
-import localeTr from '@angular/common/locales/tr';
+import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { SkeletonModule } from 'primeng/skeleton';
 
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth/auth.service';
-
-// Tarihi Türkçe göstermek için (ör. 20 Aralık 2026, Pazar)
-registerLocaleData(localeTr);
 
 interface DashboardStats {
     patientCount: number;

@@ -51,9 +51,3 @@ export class PlannerService {
     return this.http.delete<void>(`${this.apiUrl}/events/${id}`);
   }
 }
-
-// Date nesnesini sunucunun beklediği yerel saat metnine çevirir (saat dilimi eki olmadan)
-export function toLocalIso(d: Date): string {
-  const p = (n: number) => n.toString().padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`;
-}

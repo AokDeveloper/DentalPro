@@ -13,6 +13,8 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { TreatmentImageService } from '../services/treatment-image.service';
+import { PRESENTATION_IMAGE_TYPES, TreatmentImage, TreatmentImageType } from '../../../core/models/treatment-image';
+import { getErrorMessage } from '../../../core/utils/http-error';
 
 @Component({
   selector: 'app-patient-presentation',
@@ -27,19 +29,14 @@ export class PatientPresentationComponent implements OnInit {
   patientId: string = '';
   patientFullName: string = 'Hasta Klinik Sunumu'; 
   
-  allImages: any[] = [];
-  
-  angleTypes = [
-    { label: 'Ağız İçi (Intraoral)', value: 1 },
-    { label: 'Ağız Dışı / Yüz (Extraoral)', value: 2 },
-    { label: 'Röntgen (X-Ray)', value: 3 },
-    { label: 'Sefalometrik (Cephalometric)', value: 4 }
-  ];
-  selectedAngle: number = 1;
+  allImages: TreatmentImage[] = [];
 
-  dateOptions: any[] = [];
-  leftSelectedImage: any = null;
-  rightSelectedImage: any = null;
+  angleTypes = PRESENTATION_IMAGE_TYPES;
+  selectedAngle: TreatmentImageType = TreatmentImageType.Intraoral;
+
+  dateOptions: { label: string, value: TreatmentImage }[] = [];
+  leftSelectedImage: TreatmentImage | null = null;
+  rightSelectedImage: TreatmentImage | null = null;
 
   sliderValue: number = 50; 
   sliderDialogVisible: boolean = false;
@@ -62,13 +59,12 @@ export class PatientPresentationComponent implements OnInit {
 
   fetchImages() {
     this.imageService.getPatientImages(this.patientId).subscribe({
-      next: (res: any) => {
-        // 🌟 PERFORMANS GÜNCELLEMESİ: Doğrudan API sözleşmesine uygun noktadan okuyoruz
-        this.allImages = res.images || [];
-        this.filterByAngle(); 
+      next: images => {
+        this.allImages = images;
+        this.filterByAngle();
       },
-      error: (err) => {
-        console.error('Fotoğraflar çekilirken bir hata oluştu:', err);
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Fotoğraflar yüklenemedi.' });
       }
     });
   }
@@ -102,12 +98,7 @@ export class PatientPresentationComponent implements OnInit {
     }
   }
 
-  getFullImageUrl(imageUrl: string): string {
-    if (!imageUrl) return '';
-    return imageUrl.replace(/(:\/\/[^\/]+)\/\//g, '$1/');
-  }
-
-  deleteImage(image: any) {
+  deleteImage(image: TreatmentImage | null) {
     if (!image) return;
     const date = new Date(image.recordDate).toLocaleDateString('tr-TR');
     this.confirmationService.confirm({
@@ -125,7 +116,7 @@ export class PatientPresentationComponent implements OnInit {
             this.fetchImages();
           },
           error: (err) => {
-            this.messageService.add({ severity: 'error', summary: 'Hata', detail: TreatmentImageService.errorMessage(err, 'Fotoğraf silinemedi.') });
+            this.messageService.add({ severity: 'error', summary: 'Hata', detail: getErrorMessage(err, 'Fotoğraf silinemedi.') });
           }
         });
       }

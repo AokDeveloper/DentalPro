@@ -1,10 +1,8 @@
-import { Supervisor } from './../../../core/models/supervisor';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
-// PrimeNG Modülleri
 import { InputTextModule } from 'primeng/inputtext';
 import { InputMaskModule } from 'primeng/inputmask';
 import { KeyFilterModule } from 'primeng/keyfilter';
@@ -13,12 +11,16 @@ import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { DropdownModule } from 'primeng/dropdown';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { InputTextareaModule } from 'primeng/inputtextarea'; // 🌟 YENİ EKLENDİ (Textarea için)
+import { InputTextareaModule } from 'primeng/inputtextarea';
 import { MessageService } from 'primeng/api';
 
 import { PatientService } from '../services/patient.service';
 import { SupervisorService } from '../../supervisors/services/supervisor.service';
 import { PatientCreate } from '../../../core/models/patients/patientCreate';
+import { PatientCategoryGroup } from '../../../core/models/patients/patientList';
+import { Supervisor } from '../../../core/models/supervisor';
+import { getErrorMessage } from '../../../core/utils/http-error';
+import { parseLocalDate, toLocalDate } from '../../../core/utils/date-time';
 
 @Component({
   selector: 'app-patient-create',
@@ -35,7 +37,7 @@ import { PatientCreate } from '../../../core/models/patients/patientCreate';
     ToastModule,
     DropdownModule,
     MultiSelectModule,
-    InputTextareaModule // 🌟 YENİ EKLENDİ
+    InputTextareaModule
   ],
   providers: [MessageService],
   templateUrl: './patient-create.component.html'
@@ -49,8 +51,8 @@ export class PatientCreateComponent implements OnInit {
     phoneNumber: '',
     birthDate: null,
     supervisorId: null,
-    selectedCategoryIds: [], 
-    patientNotes: '' // 🌟 YENİ EKLENDİ (Model içine)
+    selectedCategoryIds: [],
+    patientNotes: ''
   };
 
   loading: boolean = false;
@@ -60,10 +62,10 @@ export class PatientCreateComponent implements OnInit {
   patientLoading: boolean = false;
   get isEditMode(): boolean { return !!this.editPatientId; }
   today: Date = new Date();
-  supervisors: any[] = [];
-  
-  groupedCategories: any[] = []; 
-  categoriesLoading: boolean = true; 
+  supervisors: Supervisor[] = [];
+
+  groupedCategories: PatientCategoryGroup[] = [];
+  categoriesLoading: boolean = true;
 
   constructor(
     private patientService: PatientService,
@@ -86,15 +88,9 @@ export class PatientCreateComponent implements OnInit {
   // Mevcut bilgileri forma doldurur
   loadPatientForEdit(patientId: string) {
     this.patientLoading = true;
-    this.patientService.getPatientDetail(patientId).subscribe({
-      next: (res: any) => {
-        const p = res.patient;
-        let birthDate: Date | null = null;
-        if (p.birthDate) {
-          // "YYYY-MM-DD" yerel tarih olarak okunur (saat dilimi kayması olmasın)
-          const [y, m, d] = String(p.birthDate).split('-').map(Number);
-          birthDate = new Date(y, m - 1, d);
-        }
+    this.patientService.getDetail(patientId).subscribe({
+      next: p => {
+        const birthDate = p.birthDate ? parseLocalDate(p.birthDate) : null;
         this.patientModel = {
           firstName: p.firstName,
           lastName: p.lastName,
@@ -102,7 +98,7 @@ export class PatientCreateComponent implements OnInit {
           phoneNumber: p.phoneNumber,
           birthDate: birthDate,
           supervisorId: p.supervisorId,
-          selectedCategoryIds: (p.categories || []).map((c: any) => c.id),
+          selectedCategoryIds: (p.categories || []).map(c => c.id),
           patientNotes: p.patientNotes || ''
         };
         this.patientLoading = false;
@@ -114,52 +110,35 @@ export class PatientCreateComponent implements OnInit {
     });
   }
 
-  private serverError(err: any, fallback: string): string {
-    const body = err?.error;
-    const fieldErrors = body?.errors ? Object.values(body.errors).flat() : [];
-    if (fieldErrors.length > 0) return String(fieldErrors[0]);
-    if (body?.detail && err.status !== 500) return body.detail;
-    return fallback;
-  }
-
   loadCategories() {
     this.categoriesLoading = true;
     this.patientService.getGroupedCategories().subscribe({
-      next: (response: any) => {
-        let extractedData = response.categories || response.items || response.data || response.$values || response;
-
-        if (Array.isArray(extractedData)) {
-            this.groupedCategories = extractedData;
-        } else {
-            this.groupedCategories = []; 
-        }
-        
+      next: groups => {
+        this.groupedCategories = groups;
         this.categoriesLoading = false;
       },
-      error: (err) => {
+      error: () => {
         this.messageService.add({
           severity: 'error',
           summary: 'Hata',
           detail: 'Kategori listesi yüklenirken bir sorun oluştu.'
         });
-        console.error('Categories load error:', err); 
         this.categoriesLoading = false;
       }
     });
   }
 
   loadSupervisors() {
-    this.supervisorService.getList().subscribe({
-      next: (response: any) => { 
-        this.supervisors = response.supervisors; 
+    this.supervisorService.getAll().subscribe({
+      next: supervisors => {
+        this.supervisors = supervisors;
       },
-      error: (err) => {
+      error: () => {
         this.messageService.add({
           severity: 'error',
           summary: 'Hata',
           detail: 'Danışman hoca listesi yüklenirken bir sorun oluştu.'
         });
-        console.error('Supervisor load error:', err);
       }
     });
   }
@@ -187,43 +166,33 @@ export class PatientCreateComponent implements OnInit {
 
     this.loading = true;
 
-    // Tarih Dönüşümü (YYYY-MM-DD)
-    let formattedDate = '';
-    if (this.patientModel.birthDate) {
-      const dateObj = new Date(this.patientModel.birthDate);
-      const year = dateObj.getFullYear();
-      const month = (dateObj.getMonth() + 1).toString().padStart(2, '0');
-      const day = dateObj.getDate().toString().padStart(2, '0');
-      formattedDate = `${year}-${month}-${day}`; 
-    }
-
     const payload: PatientCreate = {
       firstName: this.patientModel.firstName,
       lastName: this.patientModel.lastName,
       tckn: this.patientModel.tckn,
       phoneNumber: this.patientModel.phoneNumber,
-      birthDate: formattedDate,
+      birthDate: toLocalDate(new Date(this.patientModel.birthDate)),
       supervisorId: this.patientModel.supervisorId,
       selectedCategoryIds: this.patientModel.selectedCategoryIds,
-      patientNotes: this.patientModel.patientNotes // 🌟 YENİ EKLENDİ (Veritabanına gidecek payload)
-    } as any;
+      patientNotes: this.patientModel.patientNotes
+    };
 
     if (this.isEditMode) {
-      this.patientService.updatePatient(this.editPatientId!, payload).subscribe({
+      this.patientService.update(this.editPatientId!, payload).subscribe({
         next: () => {
           this.messageService.add({ severity: 'success', summary: 'Başarılı', detail: 'Hasta bilgileri güncellendi.' });
           setTimeout(() => { this.router.navigate(['/patients']); }, 1000);
         },
         error: (err) => {
-          this.messageService.add({ severity: 'error', summary: 'Hata', detail: this.serverError(err, 'Hasta bilgileri güncellenirken bir sorun oluştu.'), life: 6000 });
+          this.messageService.add({ severity: 'error', summary: 'Hata', detail: getErrorMessage(err, 'Hasta bilgileri güncellenirken bir sorun oluştu.'), life: 6000 });
           this.loading = false;
         }
       });
       return;
     }
 
-    this.patientService.createPatient(payload).subscribe({
-      next: (res) => {
+    this.patientService.create(payload).subscribe({
+      next: () => {
         this.messageService.add({ 
           severity: 'success', 
           summary: 'Başarılı', 
@@ -238,7 +207,7 @@ export class PatientCreateComponent implements OnInit {
         this.messageService.add({ 
           severity: 'error', 
           summary: 'Hata', 
-          detail: this.serverError(err, 'Hasta kaydedilirken bir sorun oluştu.'),
+          detail: getErrorMessage(err, 'Hasta kaydedilirken bir sorun oluştu.'),
           life: 6000
         });
         this.loading = false;
