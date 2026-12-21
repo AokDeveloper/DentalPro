@@ -100,6 +100,8 @@ export class AppointmentCreateComponent implements OnInit {
       // Mevcut randevuların Başlangıç ve Bitiş(Süre eklendiğinde) zamanları arasına düşüyor mu?
       for (let app of this.existingAppointments) {
           if (!app.date) continue;
+          // İptal edilen randevunun saati boşa çıkar, yeni randevu verilebilir
+          if (Number(app.status) === 3) continue;
           
           const appStart = new Date(app.date);
           const durationMinutes = app.duration || 30; // Backend'den gelen süre (YOKSA 30)
@@ -144,9 +146,23 @@ export class AppointmentCreateComponent implements OnInit {
     this.selectedTimes.sort(); 
   }
 
+  // Randevu tek parça kaydedilir (başlangıç + süre); seçilen saatler arasında boşluk olmamalı
+  private areSelectedTimesContiguous(): boolean {
+    const minutes = [...this.selectedTimes].sort().map(t => {
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    });
+    return minutes.every((v, i) => i === 0 || v - minutes[i - 1] === 30);
+  }
+
   save() {
     if (!this.appointmentModel.patientId || !this.selectedDate || this.selectedTimes.length === 0) {
       this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Lütfen seçimleri tamamlayın.' });
+      return;
+    }
+
+    if (!this.areSelectedTimesContiguous()) {
+      this.messageService.add({ severity: 'warn', summary: 'Uyarı', detail: 'Birden fazla saat seçerken saatler art arda olmalıdır (ör. 10:00, 10:30, 11:00).' });
       return;
     }
 
@@ -189,7 +205,11 @@ export class AppointmentCreateComponent implements OnInit {
         setTimeout(() => { this.router.navigate(['/appointments']); }, 1000);
       },
       error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Kaydedilemedi.' });
+        const body = err?.error;
+        const fieldErrors: any[] = body?.errors ? Object.values(body.errors).flat() : [];
+        const detail = fieldErrors.length > 0 ? String(fieldErrors[0])
+          : (body?.detail && err.status !== 500 ? body.detail : 'Randevu kaydedilemedi.');
+        this.messageService.add({ severity: 'error', summary: 'Hata', detail, life: 6000 });
         this.loading = false;
       }
     });

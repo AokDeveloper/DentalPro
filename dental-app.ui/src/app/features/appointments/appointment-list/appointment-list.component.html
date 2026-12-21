@@ -26,13 +26,13 @@
                              <button pButton pRipple 
                                 label="Tablo Görünümü" 
                                 icon="pi pi-table" 
-                                [class]="!isTodayTimelineView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold bg-white shadow-1 text-900 ml-1' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600 ml-1'" 
+                                [class]="!isTodayTimelineView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold surface-card shadow-1 text-900 ml-1' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600 ml-1'" 
                                 (click)="isTodayTimelineView = false">
                             </button>
                             <button pButton pRipple 
                                 label="Zaman Çizelgesi" 
                                 icon="pi pi-clock" 
-                                [class]="isTodayTimelineView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold bg-white shadow-1 text-900' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600'" 
+                                [class]="isTodayTimelineView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold surface-card shadow-1 text-900' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600'" 
                                 (click)="isTodayTimelineView = true">
                             </button>
                         </div>
@@ -74,16 +74,16 @@
                                             <div class="flex flex-column gap-2 flex-grow-1 overflow-hidden">
                                                 <div class="flex align-items-center gap-3">
                                                     <i *ngIf="app.isImportant" class="pi pi-exclamation-triangle text-red-500 text-xl blinking-icon" pTooltip="ÖNEMLİ RANDEVU" tooltipPosition="top"></i>
-                                                    <span class="font-bold text-xl" [ngClass]="app.isImportant ? 'text-purple-900' : 'text-900'">{{ app.patientName || 'Belirtilmemiş' }}</span>
-                                                    <span *ngIf="app.duration > 30" class="text-sm font-italic" [ngClass]="app.isImportant ? 'text-purple-600' : 'text-500'">({{ app.duration }} dk)</span>
+                                                    <span class="font-bold text-xl" [ngClass]="app.isImportant ? 'text-purple-900' : ''">{{ app.patientName || 'Belirtilmemiş' }}</span>
+                                                    <span *ngIf="app.duration > 30" class="text-sm font-italic" [ngClass]="app.isImportant ? 'text-purple-600' : 'opacity-70'">({{ app.duration }} dk)</span>
                                                     <p-tag [value]="getStatusLabel(app.status)" [severity]="getSeverity(app.status)" [rounded]="true"></p-tag>
                                                 </div>
                                                 
-                                                <div class="text-sm" [ngClass]="app.isImportant ? 'text-purple-700' : 'text-600'" *ngIf="app.notes" style="word-break: break-word;">
+                                                <div class="text-sm" [ngClass]="app.isImportant ? 'text-purple-700' : 'opacity-80'" *ngIf="app.notes" style="word-break: break-word;">
                                                     <i class="pi pi-align-left mr-1 opacity-70"></i> {{ app.notes }}
                                                 </div>
                                                 
-                                                <div class="text-sm font-italic" [ngClass]="app.isImportant ? 'text-purple-600' : 'text-500'" *ngIf="app.completionNotes" style="word-break: break-word;">
+                                                <div class="text-sm font-italic" [ngClass]="app.isImportant ? 'text-purple-600' : 'opacity-70'" *ngIf="app.completionNotes" style="word-break: break-word;">
                                                     <i class="pi pi-info-circle mr-1"></i> {{ app.completionNotes }}
                                                 </div>
                                             </div>
@@ -152,13 +152,13 @@
                             <button pButton pRipple 
                                 label="Sade" 
                                 icon="pi pi-list" 
-                                [class]="!isDetailedWeeklyView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold bg-white shadow-1 text-900' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600'" 
+                                [class]="!isDetailedWeeklyView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold surface-card shadow-1 text-900' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600'" 
                                 (click)="isDetailedWeeklyView = false">
                             </button>
                             <button pButton pRipple 
                                 label="Detaylı" 
                                 icon="pi pi-clock" 
-                                [class]="isDetailedWeeklyView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold bg-white shadow-1 text-900 ml-1' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600 ml-1'" 
+                                [class]="isDetailedWeeklyView ? 'p-button-sm p-button-text p-button-secondary border-round-2xl font-bold surface-card shadow-1 text-900 ml-1' : 'p-button-sm p-button-text p-button-secondary border-round-2xl font-semibold hover:surface-200 text-600 ml-1'" 
                                 (click)="isDetailedWeeklyView = true">
                             </button>
                         </div>
@@ -184,7 +184,7 @@
                                             <span class="font-bold text-sm">
                                                 <i class="pi pi-clock mr-1" style="font-size: 0.8rem"></i>
                                                 {{ app.date | date:'HH:mm' }}
-                                                <span *ngIf="app.duration > 30" class="text-xs font-italic ml-1" [ngClass]="app.isImportant ? 'text-purple-600' : 'text-500'">(+{{ app.duration }}dk)</span>
+                                                <span *ngIf="app.duration > 30" class="text-xs font-italic ml-1" [ngClass]="app.isImportant ? 'text-purple-600' : 'opacity-70'">(+{{ app.duration }}dk)</span>
                                             </span>
                                             <i class="pi pi-sync cursor-pointer hover:opacity-70" 
                                                (click)="openStatusDialog(app); $event.stopPropagation()"
@@ -230,7 +230,7 @@
                                                 <div class="flex justify-content-between align-items-center mb-1">
                                                     <span class="font-bold text-sm">
                                                         {{ app.date | date:'HH:mm' }}
-                                                        <span *ngIf="app.duration > 30" class="text-xs font-italic ml-1" [ngClass]="app.isImportant ? 'text-purple-600' : 'text-500'">(+{{ app.duration }}dk)</span>
+                                                        <span *ngIf="app.duration > 30" class="text-xs font-italic ml-1" [ngClass]="app.isImportant ? 'text-purple-600' : 'opacity-70'">(+{{ app.duration }}dk)</span>
                                                     </span>
                                                     <i class="pi pi-sync cursor-pointer hover:opacity-70" 
                                                        (click)="openStatusDialog(app); $event.stopPropagation()"
@@ -316,7 +316,7 @@
 <p-dialog header="Randevu Durumunu Güncelle" [(visible)]="statusDialogVisible" [modal]="true" [style]="{width: '400px'}" [draggable]="false" [resizable]="false">
     <div class="flex flex-column gap-3 mt-3">
         <label class="font-bold text-600">Yeni Durumu Seçiniz:</label>
-        <p-dropdown [options]="statusOptions" [(ngModel)]="newStatus" optionLabel="label" optionValue="value" styleClass="w-full" appendTo="body"></p-dropdown>
+        <p-dropdown [options]="statusChoices" [(ngModel)]="newStatus" optionLabel="label" optionValue="value" styleClass="w-full" appendTo="body"></p-dropdown>
 
         <ng-container *ngIf="newStatus === 2 || newStatus === 3 || newStatus === 4">
             <label class="font-bold text-600 mt-2">{{ newStatus === 2 ? 'Tedavi Notları:' : (newStatus === 3 ? 'İptal Sebebi:' : 'Gelmeme Sebebi:') }}</label>

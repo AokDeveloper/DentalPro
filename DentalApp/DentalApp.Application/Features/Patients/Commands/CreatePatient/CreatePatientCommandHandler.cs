@@ -1,4 +1,5 @@
 ﻿using DentalApp.Application.Common.Interfaces;
+using DentalApp.Domain.DomainExceptionHandler;
 using DentalApp.Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore; // ToListAsync ve Where için gerekli
@@ -23,6 +24,20 @@ namespace DentalApp.Application.Features.Patients.Commands.CreatePatient
             if (currentDoctorId == null)
             {
                 throw new UnauthorizedAccessException("Geçerli bir doktor oturumu bulunamadı. Lütfen tekrar giriş yapın.");
+            }
+
+            // TCKN tekil: ayni numarayla kayitli hasta varsa veritabani hatasi (500) yerine anlasilir mesaj donulur.
+            // Silinmis kayitlar da tekil indekse takildigi icin sorgu filtresi kapatilir.
+            var existing = await _context.Patients
+                .IgnoreQueryFilters()
+                .Where(p => p.TCKN == request.TCKN)
+                .Select(p => new { p.IsDeleted })
+                .FirstOrDefaultAsync(cancellationToken);
+            if (existing != null)
+            {
+                throw new InvalidActionException(existing.IsDeleted
+                    ? "Bu T.C. Kimlik Numarası daha önce silinmiş bir hasta kaydına ait. Aynı numarayla yeni kayıt açılamaz."
+                    : "Bu T.C. Kimlik Numarası ile kayıtlı bir hasta zaten var.");
             }
 
             // 1. Hastayı mevcut constructor ile oluşturuyoruz

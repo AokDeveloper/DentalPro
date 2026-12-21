@@ -165,16 +165,18 @@ export class PatientCreateComponent implements OnInit {
   }
 
   save() {
-    if (!this.patientModel.firstName || !this.patientModel.lastName || !this.patientModel.phoneNumber) {
+    // Sunucu bu alanların hepsini zorunlu tutuyor (TCKN ve doğum tarihi boş giderse kayıt reddedilir)
+    if (!this.patientModel.firstName || !this.patientModel.lastName || !this.patientModel.tckn
+        || !this.patientModel.birthDate || !this.patientModel.phoneNumber) {
       this.messageService.add({ 
         severity: 'warn', 
         summary: 'Uyarı', 
-        detail: 'Lütfen Ad, Soyad ve Telefon Numarası alanlarını doldurunuz.' 
+        detail: 'Lütfen Ad, Soyad, T.C. Kimlik Numarası, Doğum Tarihi ve Telefon Numarası alanlarını doldurunuz.' 
       });
       return;
     }
 
-    if (this.patientModel.tckn && this.patientModel.tckn.length !== 11) {
+    if (this.patientModel.tckn.length !== 11) {
       this.messageService.add({ 
         severity: 'warn', 
         summary: 'Uyarı', 
@@ -236,7 +238,8 @@ export class PatientCreateComponent implements OnInit {
         this.messageService.add({ 
           severity: 'error', 
           summary: 'Hata', 
-          detail: 'Hasta kaydedilirken bir sorun oluştu.' 
+          detail: this.serverError(err, 'Hasta kaydedilirken bir sorun oluştu.'),
+          life: 6000
         });
         this.loading = false;
       }

@@ -29,7 +29,7 @@
             </div>
 
             <div class="field mb-4">
-                <label for="tckn" class="font-semibold text-700">T.C. Kimlik Numarası</label>
+                <label for="tckn" class="font-semibold text-700">T.C. Kimlik Numarası <span class="text-red-500">*</span></label>
                 <span class="p-input-icon-left">
                     <i class="pi pi-id-card"></i>
                     <input id="tckn" type="text" pInputText pKeyFilter="int" [maxlength]="11" [(ngModel)]="patientModel.tckn" placeholder="11 haneli TCKN giriniz..." autocomplete="off" />
@@ -37,7 +37,7 @@
             </div>
 
             <div class="field mb-4">
-                <label for="birthDate" class="font-semibold text-700">Doğum Tarihi</label>
+                <label for="birthDate" class="font-semibold text-700">Doğum Tarihi <span class="text-red-500">*</span></label>
                 <p-calendar 
                     id="birthDate" 
                     [(ngModel)]="patientModel.birthDate" 

@@ -38,7 +38,7 @@ namespace DentalApp.Domain.Entities
 
         public Appointment(Guid patientId, DateTime date, string? notes, Guid doctorId, int duration, bool isImportant)
         {
-            if (date < DateTime.UtcNow) throw new ArgumentException("Geçmişe randevu verilemez.");
+            if (date < DateTime.UtcNow) throw new InvalidActionException("Geçmişe randevu verilemez.");
 
             PatientId = patientId;
             Date = date;
