@@ -7,6 +7,9 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppLayoutModule } from './layout/app.layout.module';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 // Tarih biçimlendirmede ('tr' yereli: gün ve ay adları) her ekranda kullanılabilsin
 registerLocaleData(localeTr);
@@ -18,6 +21,9 @@ registerLocaleData(localeTr);
     imports: [
         AppRoutingModule,
         AppLayoutModule,
+        // Bildirimler ve onay soruları tüm ekranlarda tek yerden gösterilir (app.component.html)
+        ToastModule,
+        ConfirmDialogModule,
         // Arayüz dosyalarını (JS, CSS, ikon) önbelleğe alır; uygulama daha hızlı açılır.
         // API istekleri ve hasta verileri/fotoğrafları ASLA önbelleğe alınmaz (ngsw-config.json).
         ServiceWorkerModule.register('ngsw-worker.js', {
@@ -27,6 +33,8 @@ registerLocaleData(localeTr);
     ],
     providers: [
         { provide: LocationStrategy, useClass: HashLocationStrategy },
+        MessageService,
+        ConfirmationService,
         // Her API isteğine oturum anahtarını ekler, oturum düşerse girişe yönlendirir
         provideHttpClient(withInterceptors([authInterceptor]))
     ],

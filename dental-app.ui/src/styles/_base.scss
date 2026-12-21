@@ -1,0 +1,66 @@
+// Sayfanın genel yazı ve dokunma ayarları
+
+html {
+    -webkit-text-size-adjust: 100%; // iPad yatay/dikey dönerken yazıların kendiliğinden büyümesini engeller
+}
+
+body {
+    margin: 0;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: var(--surface-ground);
+    color: var(--text-color);
+    font-family: var(--ol-font);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+}
+
+// Bricolage Grotesque büyük boyda karakterli, küçük boyda sade durur: başlıklar biraz sıkı ve dolgun
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--ol-font);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--ol-text);
+}
+
+h1, h2 {
+    letter-spacing: -0.02em;
+}
+
+// Saat ve sayılar alt alta hizalı dursun (randevu listeleri, istatistikler)
+.ol-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+a, button, input, select, textarea, [role="button"], .p-component {
+    -webkit-tap-highlight-color: transparent; // dokununca çıkan gri kutuyu kaldırır
+    touch-action: manipulation;               // çift dokunarak yakınlaştırma gecikmesini kaldırır (iki parmakla yakınlaştırma çalışır)
+}
+
+// Klavyeyle gezinirken odak görünsün (PrimeNG bileşenleri kendi odak halkasını çizer)
+:where(a, button, [tabindex]:not([tabindex='-1'])):not([class*='p-']):focus-visible {
+    outline: 2px solid var(--ol-primary);
+    outline-offset: 2px;
+}
+
+// Telefonda ve iPad'de yazı alanları 16px'ten küçükse Safari alana dokununca sayfayı büyütür
+@media (pointer: coarse) {
+    input, select, textarea, .p-inputtext {
+        font-size: 16px;
+    }
+}
+
+// Ana ekrandan tam ekran açıldığında sayfanın lastik gibi esneyip kaymasını azaltır
+@media (display-mode: standalone) {
+    body {
+        overscroll-behavior-y: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

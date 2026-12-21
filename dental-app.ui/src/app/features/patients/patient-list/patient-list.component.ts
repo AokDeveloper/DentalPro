@@ -6,8 +6,6 @@ import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DialogModule } from 'primeng/dialog';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ToastModule } from 'primeng/toast';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -18,6 +16,7 @@ import { CompletedAppointment, PatientCategory, PatientDetail, PatientList } fro
 import { ImageUploadComponent } from '../image-upload/image-upload.component';
 import { TreatmentImageService } from '../services/treatment-image.service';
 import { getErrorMessage } from '../../../core/utils/http-error';
+import { dangerConfirmation } from '../../../shared/confirm';
 
 @Component({
   selector: 'app-patient-list',
@@ -30,13 +29,10 @@ import { getErrorMessage } from '../../../core/utils/http-error';
     InputTextModule,
     DialogModule,
     ImageUploadComponent,
-    ConfirmDialogModule,
-    ToastModule,
     TagModule,
     TooltipModule,
     AgeFormatPipe
   ],
-  providers: [ConfirmationService, MessageService],
   templateUrl: './patient-list.component.html'
 })
 export class PatientListComponent implements OnInit {
@@ -117,9 +113,10 @@ export class PatientListComponent implements OnInit {
   }
 
   deletePatient(patient: PatientList) {
-    this.confirmationService.confirm({
-      icon: 'none',
-      message: `<span class="font-semibold text-900 text-lg">${patient.fullName}</span> isimli hastaya ait tüm randevular, tedavi geçmişi ve dosyalar sistemden tamamen silinecektir.<br><br>Bu işlemi kesinlikle geri alamazsınız. Devam etmek istiyor musunuz?`,
+    this.confirmationService.confirm(dangerConfirmation({
+      header: 'Hastayı sil',
+      message: `${patient.fullName} adlı hastanın tüm randevuları, tedavi geçmişi ve fotoğrafları kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
+      acceptLabel: 'Kalıcı olarak sil',
       accept: () => {
         this.patientService.delete(patient.id).subscribe({
           next: () => {
@@ -135,15 +132,16 @@ export class PatientListComponent implements OnInit {
           }
         });
       }
-    });
+    }));
   }
 
   deleteProfilePhoto() {
     const detail = this.selectedPatientDetail;
     if (!detail?.profilePhotoId) return;
-    this.confirmationService.confirm({
-      icon: 'none',
-      message: `<span class="font-semibold text-900 text-lg">${detail.firstName} ${detail.lastName}</span> isimli hastanın profil fotoğrafı silinecek. Silindikten sonra yeni bir profil fotoğrafı yükleyebilirsiniz.`,
+    this.confirmationService.confirm(dangerConfirmation({
+      header: 'Profil fotoğrafını sil',
+      message: `${detail.firstName} ${detail.lastName} adlı hastanın profil fotoğrafı silinecek. Sonra yenisini yükleyebilirsiniz.`,
+      acceptLabel: 'Fotoğrafı sil',
       accept: () => {
         this.treatmentImageService.deletePatientImage(detail.profilePhotoId!).subscribe({
           next: () => {
@@ -156,7 +154,7 @@ export class PatientListComponent implements OnInit {
           }
         });
       }
-    });
+    }));
   }
 
   getCategoryNames(categories: PatientCategory[]): string {

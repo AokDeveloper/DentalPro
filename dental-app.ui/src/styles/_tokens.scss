@@ -1,0 +1,111 @@
+// OrthoLife tasarım değerleri ("Tel ve Braket" yönü).
+// Gün bir ark teli, her randevu teldeki bir braket, durumlar da lastik renkleri.
+// Ekranlar renk ve ölçüleri doğrudan yazmak yerine bu değişkenleri kullanır;
+// koyu temada aynı adlar koyu renklere döner (html[data-color-scheme='dark']).
+// PrimeNG bileşenlerinin renkleri tools/build-theme.mjs ile üretilen temadan gelir.
+
+:root {
+    --ol-font: "Bricolage Grotesque Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    // Mürekkep: başlıklar, birincil koyu düğme, üst bar
+    --ol-ink: #1B1F3B;
+    --ol-ink-hover: #2A2F4A;
+    --ol-on-ink: #FFFFFF;
+
+    // Mavi lastik: ana renk
+    --ol-primary: #2450E0;
+    --ol-primary-hover: #1D42BD;
+    --ol-on-primary: #FFFFFF;
+    --ol-primary-soft: #EEF2FE;
+    --ol-primary-strong: #DCE4FF;
+
+    // Tel ve braket
+    --ol-wire: #9AA2B6;
+    --ol-bracket-bg: #E9ECF3;
+    --ol-bracket-border: #8E97AB;
+    --ol-bracket-ring-bg: #FFFFFF;
+
+    // Zemin, yüzey, çizgi, yazı
+    --ol-ground: #F4F5F9;
+    --ol-surface: #FFFFFF;
+    --ol-line: #DDE0EA;
+    --ol-line-soft: #ECEEF4;
+    --ol-text: #1B1F3B;
+    --ol-text-secondary: #555C74;
+
+    // Randevu durumları: işaret rengi ve yazı rengi (yazılar beyaz zeminde en az 4.5:1)
+    --ol-status-planned: #2450E0;
+    --ol-status-planned-text: #2450E0;
+    --ol-status-completed: #17895B;
+    --ol-status-completed-text: #12704A;
+    --ol-status-noshow: #E07A1F;
+    --ol-status-noshow-text: #A3520A;
+    --ol-status-cancelled: #D2337A;
+    --ol-status-cancelled-text: #B0245F;
+    --ol-important: #D2337A;
+
+    // Şu an çizgisi (günün akışında ve takvimde)
+    --ol-now: #1B1F3B;
+    --ol-on-now: #FFFFFF;
+
+    // Üst bar ve telefon alt menüsü
+    --ol-chrome-bg: #1B1F3B;
+    --ol-chrome-text: #FFFFFF;
+    --ol-chrome-text-muted: #B8BED3;
+    --ol-chrome-accent: #7C95FF;
+
+    // Köşeler: braket, düğme ve kart, pencere
+    --ol-radius-sm: 6px;
+    --ol-radius: 8px;
+    --ol-radius-lg: 12px;
+
+    // Ölçüler
+    --ol-touch: 44px;
+    --ol-topbar-height: 4rem;
+    --ol-bottom-nav-height: 4rem;
+    --ol-focus-ring: 0 0 0 3px rgba(36, 80, 224, 0.35);
+}
+
+:root[data-color-scheme='dark'] {
+    --ol-ink: #E6E8F2;
+    --ol-ink-hover: #FFFFFF;
+    --ol-on-ink: #0F1226;
+
+    --ol-primary: #7C95FF;
+    --ol-primary-hover: #98AEFF;
+    --ol-on-primary: #0F1226;
+    --ol-primary-soft: rgba(124, 149, 255, 0.14);
+    --ol-primary-strong: rgba(124, 149, 255, 0.26);
+
+    --ol-wire: #5A6286;
+    --ol-bracket-bg: #232848;
+    --ol-bracket-border: #6A7298;
+    --ol-bracket-ring-bg: #181C36;
+
+    --ol-ground: #0F1226;
+    --ol-surface: #181C36;
+    --ol-line: #2C3260;
+    --ol-line-soft: #232848;
+    --ol-text: #E6E8F2;
+    --ol-text-secondary: #A9AFC8;
+
+    --ol-status-planned: #7C95FF;
+    --ol-status-planned-text: #98AEFF;
+    --ol-status-completed: #3DB884;
+    --ol-status-completed-text: #4CC793;
+    --ol-status-noshow: #E58A35;
+    --ol-status-noshow-text: #F0A35E;
+    --ol-status-cancelled: #E25592;
+    --ol-status-cancelled-text: #F0789A;
+    --ol-important: #F0789A;
+
+    --ol-now: #E6E8F2;
+    --ol-on-now: #0F1226;
+
+    --ol-chrome-bg: #14172E;
+    --ol-chrome-text: #E6E8F2;
+    --ol-chrome-text-muted: #A9AFC8;
+    --ol-chrome-accent: #7C95FF;
+
+    --ol-focus-ring: 0 0 0 3px rgba(124, 149, 255, 0.4);
+}

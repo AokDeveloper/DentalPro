@@ -8,7 +8,6 @@ import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { ButtonModule } from 'primeng/button';
-import { ToastModule } from 'primeng/toast';
 
 import { TreatmentImageService } from '../services/treatment-image.service';
 import { TreatmentImageType, UPLOAD_IMAGE_TYPES } from '../../../core/models/treatment-image';
@@ -18,8 +17,7 @@ import { toLocalDate } from '../../../core/utils/date-time';
 @Component({
   selector: 'app-image-upload',
   standalone: true,
-  imports: [CommonModule, FormsModule, FileUploadModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule, ToastModule],
-  providers: [MessageService],
+  imports: [CommonModule, FormsModule, FileUploadModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule],
   templateUrl: './image-upload.component.html'
 })
 export class ImageUploadComponent {

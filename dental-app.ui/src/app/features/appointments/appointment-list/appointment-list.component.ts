@@ -12,7 +12,6 @@ import { DropdownModule } from 'primeng/dropdown';
 import { TooltipModule } from 'primeng/tooltip';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { CalendarModule } from 'primeng/calendar';
-import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { AppointmentService } from '../services/appointment.service';
 import { APPOINTMENT_STATUS_LABELS, Appointment, AppointmentStatus } from '../../../core/models/appointment';
@@ -28,8 +27,7 @@ const TR_DAY_NAMES = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 
 @Component({
   selector: 'app-appointment-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, InputTextModule, TagModule, TabViewModule, DialogModule, DropdownModule, TooltipModule, InputTextareaModule, CalendarModule, ToastModule],
-  providers: [MessageService],
+  imports: [CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, InputTextModule, TagModule, TabViewModule, DialogModule, DropdownModule, TooltipModule, InputTextareaModule, CalendarModule],
   templateUrl: './appointment-list.component.html'
 })
 export class AppointmentListComponent implements OnInit {

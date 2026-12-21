@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
-import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { CheckboxModule } from 'primeng/checkbox';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -20,10 +19,8 @@ import { AuthService } from '../../../core/auth/auth.service';
     InputTextModule, 
     PasswordModule, 
     ButtonModule, 
-    ToastModule,
     CheckboxModule
   ],
-  providers: [MessageService],
   templateUrl: './login.component.html'
 })
 export class LoginComponent {
@@ -51,13 +48,8 @@ export class LoginComponent {
     this.loading = true;
 
     this.authService.login(this.loginModel).subscribe({
-      next: (res) => {
-        this.messageService.add({ severity: 'success', summary: 'Başarılı', detail: 'Giriş yapıldı, yönlendiriliyorsunuz...' });
-        
-        // Başarılı girişte ana sayfaya (veya dashboarda) yönlendir
-        setTimeout(() => {
-          this.router.navigate(['/']); 
-        }, 1000);
+      next: () => {
+        this.router.navigate(['/']);
       },
       error: (err) => {
         this.messageService.add({ severity: 'error', summary: 'Giriş Başarısız', detail: 'E-posta veya şifre hatalı.' });

@@ -19,8 +19,6 @@ import { CalendarModule } from 'primeng/calendar';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { CheckboxModule } from 'primeng/checkbox';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import { ToastModule } from 'primeng/toast';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Observable } from 'rxjs';
@@ -28,6 +26,7 @@ import { Observable } from 'rxjs';
 import { AppointmentService } from '../appointments/services/appointment.service';
 import { APPOINTMENT_STATUS_LABELS, Appointment, AppointmentStatus } from '../../core/models/appointment';
 import { getErrorMessage } from '../../core/utils/http-error';
+import { dangerConfirmation } from '../../shared/confirm';
 import { toLocalIso } from '../../core/utils/date-time';
 import { appointmentRange } from '../../core/utils/appointment-slots';
 import { PlannerEvent, PlannerEventPayload, PlannerEventType, PlannerService } from './services/planner.service';
@@ -63,9 +62,8 @@ const APPOINTMENT_COLORS: Record<AppointmentStatus, string> = {
   imports: [
     CommonModule, FormsModule, RouterModule, FullCalendarModule,
     ButtonModule, DialogModule, InputTextModule, InputTextareaModule, CalendarModule, InputSwitchModule,
-    CheckboxModule, SelectButtonModule, ToastModule, ConfirmDialogModule, TooltipModule
+    CheckboxModule, SelectButtonModule, TooltipModule
   ],
-  providers: [MessageService, ConfirmationService],
   // Stiller (FullCalendar tema uyumu) global: app/features/planner/planner.styles.scss
   templateUrl: './planner.component.html'
 })
@@ -392,14 +390,10 @@ export class PlannerComponent implements OnInit {
   confirmDelete() {
     const e = this.editingEvent;
     if (!e) return;
-    this.confirmationService.confirm({
-      header: 'Kaydı Sil',
-      icon: 'pi pi-exclamation-triangle',
-      message: `"${e.title}" kaydı silinecek. Devam etmek istiyor musunuz?`,
+    this.confirmationService.confirm(dangerConfirmation({
+      header: 'Kaydı sil',
+      message: `"${e.title}" kaydı silinecek. Bu işlem geri alınamaz.`,
       acceptLabel: 'Sil',
-      rejectLabel: 'Vazgeç',
-      acceptButtonStyleClass: 'p-button-danger',
-      rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => {
         this.plannerService.delete(e.id).subscribe({
           next: () => {
@@ -411,7 +405,7 @@ export class PlannerComponent implements OnInit {
           error: err => { this.dialogError = getErrorMessage(err, 'Kayıt silinemedi.'); }
         });
       }
-    });
+    }));
   }
 
   // ---------- Açık görevler (iş takibi) ----------
