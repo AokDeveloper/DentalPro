@@ -18,6 +18,7 @@ namespace DentalApp.Application.Common.Interfaces
         DbSet<Doctor> Doctors { get; }
         DbSet<Supervisor> Supervisors { get; }
         DbSet<PatientCategory> PatientCategories { get; }
+        DbSet<PlannerEvent> PlannerEvents { get; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     }

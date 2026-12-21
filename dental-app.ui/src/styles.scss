@@ -8,6 +8,9 @@
 /* 4. Sakai Layout Stilleri (Sidebar, Topbar vb.) */
 @import "assets/layout/styles/layout/layout.scss";
 
+/* Planlayıcı (FullCalendar) tema uyumu */
+@import "app/features/planner/planner.styles";
+
 /* 5. Genel Ayarlar */
 body {
     margin: 0;

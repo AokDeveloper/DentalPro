@@ -1,0 +1,148 @@
+<p-toast></p-toast>
+<p-confirmDialog [style]="{width: '420px'}"></p-confirmDialog>
+
+<div class="grid planner">
+    <div class="col-12 xl:col-9">
+        <div class="card">
+            <div class="flex flex-column lg:flex-row lg:align-items-center justify-content-between gap-3 mb-3">
+                <div>
+                    <h5 class="m-0">Planlayıcı</h5>
+                    <small class="text-500">Randevularınız ile not, toplantı, görev ve hatırlatmalarınız tek takvimde. Boş bir alana tıklayıp sürükleyerek kayıt ekleyebilirsiniz.</small>
+                </div>
+                <button pButton pRipple label="Yeni Kayıt" icon="pi pi-plus" class="p-button-primary white-space-nowrap flex-shrink-0" (click)="openCreate()"></button>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3">
+                <button *ngFor="let f of filterItems" type="button" class="planner-filter"
+                        [class.planner-filter-off]="!activeFilters.has(f.key)"
+                        [style.--chip-color]="f.color"
+                        [pTooltip]="activeFilters.has(f.key) ? 'Gizlemek için tıklayın' : 'Göstermek için tıklayın'" tooltipPosition="top"
+                        (click)="toggleFilter(f.key)">
+                    <span class="planner-filter-dot"></span>
+                    <i [class]="f.icon"></i>
+                    {{ f.label }}
+                </button>
+            </div>
+
+            <full-calendar #calendar [options]="calendarOptions"></full-calendar>
+        </div>
+    </div>
+
+    <div class="col-12 xl:col-3">
+        <div class="card">
+            <div class="flex align-items-center justify-content-between mb-3">
+                <h5 class="m-0"><i class="pi pi-check-square mr-2" style="color: #14B8A6"></i>Açık Görevler</h5>
+                <button pButton pRipple icon="pi pi-plus" class="p-button-rounded p-button-text p-button-sm" pTooltip="Yeni görev" (click)="openNewTask()"></button>
+            </div>
+
+            <div *ngIf="openTasksLoading" class="text-500 text-sm py-3 text-center"><i class="pi pi-spin pi-spinner mr-2"></i>Yükleniyor...</div>
+
+            <div *ngIf="!openTasksLoading && openTasks.length === 0" class="text-500 text-sm py-4 text-center">
+                <i class="pi pi-check-circle text-2xl block mb-2" style="color: #14B8A6"></i>
+                Açık görev yok.
+            </div>
+
+            <div class="flex flex-column gap-2" *ngIf="!openTasksLoading && openTasks.length > 0">
+                <div *ngFor="let t of openTasks" class="planner-task flex align-items-start gap-2 p-2 border-round">
+                    <p-checkbox [binary]="true" [ngModel]="false" (onChange)="completeTask(t)" pTooltip="Tamamlandı olarak işaretle"></p-checkbox>
+                    <div class="flex-grow-1 cursor-pointer overflow-hidden" (click)="openEdit(t)">
+                        <div class="font-semibold white-space-nowrap overflow-hidden text-overflow-ellipsis" [title]="t.title">{{ t.title }}</div>
+                        <div class="text-xs mt-1" [ngClass]="isOverdue(t) ? 'text-red-500 font-semibold' : 'text-500'">
+                            <i class="pi" [ngClass]="isOverdue(t) ? 'pi-exclamation-circle' : 'pi-calendar'" style="font-size: 0.7rem"></i>
+                            {{ isOverdue(t) ? 'Gecikti · ' : '' }}{{ taskDueDate(t) | date:'d MMMM EEE':'':'tr' }}<span *ngIf="!t.allDay"> {{ t.end | date:'HH:mm' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kayıt ekleme / düzenleme -->
+<p-dialog [header]="editingEvent ? 'Kaydı Düzenle' : 'Yeni Kayıt'" [(visible)]="eventDialogVisible" [modal]="true"
+          [style]="{width: '560px'}" [breakpoints]="{'768px': '95vw'}" [draggable]="false" [resizable]="false">
+    <div class="flex flex-column gap-3 mt-2 planner-form" [style.--type-color]="typeColor">
+        <div class="field mb-0">
+            <label for="plannerTitle" class="font-semibold block mb-2">Başlık</label>
+            <input id="plannerTitle" type="text" pInputText [(ngModel)]="form.title" class="w-full" maxlength="200"
+                   placeholder="Ör. Bölüm toplantısı, vaka sunumu hazırlığı..." (keydown.enter)="save()" />
+        </div>
+
+        <div class="field mb-0">
+            <label class="font-semibold block mb-2">Tür</label>
+            <p-selectButton [options]="typeOptions" [(ngModel)]="form.type" optionLabel="label" optionValue="value" styleClass="planner-type-select">
+                <ng-template let-item pTemplate>
+                    <i [class]="item.icon" class="mr-2"></i>{{ item.label }}
+                </ng-template>
+            </p-selectButton>
+        </div>
+
+        <div class="flex align-items-center gap-2">
+            <p-inputSwitch [(ngModel)]="form.allDay" (onChange)="onAllDayChange()" inputId="plannerAllDay"></p-inputSwitch>
+            <label for="plannerAllDay" class="cursor-pointer">Tüm gün</label>
+        </div>
+
+        <div class="grid formgrid m-0">
+            <div class="col-12 md:col-6 pl-0 pr-0 md:pr-2">
+                <label class="font-semibold block mb-2">{{ form.allDay ? 'Başlangıç günü' : 'Başlangıç' }}</label>
+                <p-calendar [(ngModel)]="form.start" (ngModelChange)="onStartChange($event)" [showTime]="!form.allDay" hourFormat="24" [stepMinute]="15"
+                            dateFormat="dd.mm.yy" [showIcon]="true" appendTo="body" styleClass="w-full" [readonlyInput]="true"></p-calendar>
+            </div>
+            <div class="col-12 md:col-6 pr-0 pl-0 md:pl-2 mt-3 md:mt-0">
+                <label class="font-semibold block mb-2">{{ form.allDay ? 'Bitiş günü' : 'Bitiş' }}</label>
+                <p-calendar [(ngModel)]="form.end" [showTime]="!form.allDay" hourFormat="24" [stepMinute]="15" [minDate]="form.start"
+                            dateFormat="dd.mm.yy" [showIcon]="true" appendTo="body" styleClass="w-full" [readonlyInput]="true"></p-calendar>
+            </div>
+        </div>
+
+        <div class="field mb-0">
+            <label for="plannerDescription" class="font-semibold block mb-2">Açıklama</label>
+            <textarea id="plannerDescription" pInputTextarea [(ngModel)]="form.description" rows="3" class="w-full" maxlength="2000"
+                      placeholder="Gündem, yer, yapılacaklar..."></textarea>
+        </div>
+
+        <div class="flex align-items-center gap-2" *ngIf="form.type === 3">
+            <p-checkbox [(ngModel)]="form.isCompleted" [binary]="true" inputId="plannerDone"></p-checkbox>
+            <label for="plannerDone" class="cursor-pointer">Tamamlandı</label>
+        </div>
+
+        <div *ngIf="dialogError" class="p-3 border-round bg-red-50 text-red-900 border-1 border-red-200">
+            <i class="pi pi-exclamation-circle mr-2"></i>{{ dialogError }}
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <div class="flex justify-content-between align-items-center">
+            <button *ngIf="editingEvent" pButton pRipple label="Sil" icon="pi pi-trash" class="p-button-text p-button-danger" (click)="confirmDelete()"></button>
+            <span *ngIf="!editingEvent"></span>
+            <div>
+                <button pButton pRipple label="Vazgeç" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="eventDialogVisible = false"></button>
+                <button pButton pRipple label="Kaydet" icon="pi pi-check" class="p-button-success" [loading]="saving" (click)="save()"></button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<!-- Randevu detayı (randevular takvimde salt okunur) -->
+<p-dialog header="Randevu" [(visible)]="appointmentDialogVisible" [modal]="true" [style]="{width: '420px'}" [breakpoints]="{'768px': '95vw'}" [draggable]="false" [resizable]="false">
+    <div class="flex flex-column gap-3 mt-2" *ngIf="viewingAppointment as a">
+        <div class="flex align-items-center gap-2">
+            <i *ngIf="a.isImportant" class="pi pi-exclamation-triangle text-red-500" pTooltip="Önemli randevu"></i>
+            <span class="font-bold text-xl">{{ a.patientName }}</span>
+        </div>
+        <div class="flex align-items-center gap-2 text-700">
+            <i class="pi pi-clock"></i>
+            {{ a.date | date:'d MMMM y EEEE':'':'tr' }}, {{ a.date | date:'HH:mm' }} – {{ appointmentEnd(a) | date:'HH:mm' }}
+        </div>
+        <div>
+            <span class="planner-status" [style.background]="appointmentColor(a)">{{ appointmentStatusLabel(a) }}</span>
+        </div>
+        <div *ngIf="a.notes" class="p-3 border-round surface-100" style="white-space: pre-wrap; word-break: break-word;">{{ a.notes }}</div>
+        <div *ngIf="a.completionNotes" class="text-600 font-italic" style="white-space: pre-wrap; word-break: break-word;">
+            <i class="pi pi-info-circle mr-1"></i>{{ a.completionNotes }}
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Kapat" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="appointmentDialogVisible = false"></button>
+        <button pButton pRipple label="Randevulara Git" icon="pi pi-arrow-right" iconPos="right" routerLink="/appointments" (click)="appointmentDialogVisible = false"></button>
+    </ng-template>
+</p-dialog>

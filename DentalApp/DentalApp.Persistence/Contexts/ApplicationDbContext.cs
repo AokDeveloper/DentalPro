@@ -32,6 +32,7 @@ namespace DentalApp.Persistence.Contexts
         public DbSet<Doctor> Doctors { get; set; }
         public DbSet<Supervisor> Supervisors { get; set; }
         public DbSet<PatientCategory> PatientCategories { get; set; }
+        public DbSet<PlannerEvent> PlannerEvents { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

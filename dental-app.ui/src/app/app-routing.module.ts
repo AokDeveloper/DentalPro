@@ -31,6 +31,11 @@ const routes: Routes = [
     loadComponent: () => import('./features/appointments/appointment-create/appointment-create.component').then(m => m.AppointmentCreateComponent) 
 },
 { 
+    // Takvim: randevular + kişisel not, toplantı, görev ve hatırlatmalar
+    path: 'planner', 
+    loadComponent: () => import('./features/planner/planner.component').then(m => m.PlannerComponent) 
+},
+{ 
     path: 'appointments', 
     loadComponent: () => import('./features/appointments/appointment-list/appointment-list.component').then(m => m.AppointmentListComponent) 
 },
