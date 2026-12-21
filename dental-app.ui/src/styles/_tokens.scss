@@ -51,8 +51,10 @@
     // Üst bar ve telefon alt menüsü
     --ol-chrome-bg: #1B1F3B;
     --ol-chrome-text: #FFFFFF;
-    --ol-chrome-text-muted: #B8BED3;
+    --ol-chrome-text-muted: #C9CEE3;
+    --ol-chrome-hover: rgba(255, 255, 255, 0.08);
     --ol-chrome-accent: #7C95FF;
+    --ol-on-chrome-accent: #1B1F3B;
 
     // Köşeler: braket, düğme ve kart, pencere
     --ol-radius-sm: 6px;
@@ -61,8 +63,8 @@
 
     // Ölçüler
     --ol-touch: 44px;
-    --ol-topbar-height: 4rem;
-    --ol-bottom-nav-height: 4rem;
+    --ol-topbar-height: 64px;
+    --ol-bottom-nav-height: 64px;
     --ol-focus-ring: 0 0 0 3px rgba(36, 80, 224, 0.35);
 }
 
@@ -105,7 +107,16 @@
     --ol-chrome-bg: #14172E;
     --ol-chrome-text: #E6E8F2;
     --ol-chrome-text-muted: #A9AFC8;
+    --ol-chrome-hover: rgba(255, 255, 255, 0.06);
     --ol-chrome-accent: #7C95FF;
+    --ol-on-chrome-accent: #0F1226;
 
     --ol-focus-ring: 0 0 0 3px rgba(124, 149, 255, 0.4);
+}
+
+// Telefonda üst bar biraz daha alçak
+@media (max-width: 767.98px) {
+    :root {
+        --ol-topbar-height: 56px;
+    }
 }

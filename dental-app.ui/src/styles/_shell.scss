@@ -1,0 +1,406 @@
+// Uygulama iskeleti: mürekkep renkli üst bar, sayfa alanı, alt bilgi ve telefonda alt menü.
+// iPhone ve iPad'de ana ekrandan açıldığında üst bar durum çubuğunun arkasına, alt menü ana ekran çizgisinin üstüne oturur
+// (index.html: viewport-fit=cover ve black-translucent durum çubuğu).
+
+.ol-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+// ---------- Üst bar ----------
+.ol-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 997; // PrimeNG pencere ve menülerinin altında kalır
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: calc(var(--ol-topbar-height) + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(1.5rem, env(safe-area-inset-right)) 0 max(1.5rem, env(safe-area-inset-left));
+    background: var(--ol-chrome-bg);
+    color: var(--ol-chrome-text);
+}
+
+.ol-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
+    color: var(--ol-chrome-text);
+    border-radius: var(--ol-radius);
+
+    img {
+        height: 40px;
+        width: auto;
+    }
+
+    span {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ol-chrome-accent);
+        outline-offset: 2px;
+    }
+}
+
+// Sayfa bağlantıları: seçili olan beyaz, kalın ve altında mavi lastik çizgisi
+.ol-topnav {
+    display: flex;
+    align-self: stretch;
+    gap: 0.25rem;
+
+    a {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 0.85rem;
+        border-top: 3px solid transparent;
+        border-bottom: 3px solid transparent;
+        color: var(--ol-chrome-text-muted);
+        font-size: 15px;
+        font-weight: 500;
+        white-space: nowrap;
+        transition: color 0.15s;
+
+        // Kalın yazının genişliği önceden ayrılır; seçim değişince menü kaymaz
+        &::after {
+            content: attr(data-label);
+            height: 0;
+            overflow: hidden;
+            visibility: hidden;
+            font-weight: 700;
+        }
+
+        &:hover {
+            color: var(--ol-chrome-text);
+        }
+
+        &.active {
+            color: var(--ol-chrome-text);
+            font-weight: 700;
+            border-bottom-color: var(--ol-chrome-accent);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ol-chrome-accent);
+            outline-offset: -2px;
+        }
+    }
+}
+
+.ol-topbar-spacer {
+    flex: 1 1 auto;
+}
+
+.ol-chrome-btn,
+.ol-user-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--ol-touch);
+    height: var(--ol-touch);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ol-radius);
+    background: transparent;
+    color: var(--ol-chrome-text);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--ol-chrome-hover);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ol-chrome-accent);
+        outline-offset: 0;
+    }
+}
+
+.ol-chrome-btn .pi {
+    font-size: 1.15rem;
+}
+
+// Tema düğmesi ve profil
+.ol-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-right: -0.25rem;
+}
+
+.ol-user-btn {
+    gap: 0.65rem;
+    padding: 0 0.25rem 0 0.6rem;
+}
+
+.ol-user-name {
+    font-size: 14px;
+    font-weight: 600;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ol-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ol-radius);
+    background: var(--ol-chrome-accent);
+    color: var(--ol-on-chrome-accent);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.ol-initials-lg {
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+}
+
+// ---------- Profil menüsü ----------
+.ol-profile-panel {
+    width: 18rem;
+    max-width: calc(100vw - 1.5rem);
+
+    .p-overlaypanel-content {
+        padding: 1rem;
+    }
+}
+
+.ol-profile-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.85rem;
+}
+
+.ol-profile-who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    strong,
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    strong {
+        font-weight: 650;
+        color: var(--ol-text);
+    }
+
+    span {
+        font-size: 0.93rem;
+        color: var(--ol-text-secondary);
+    }
+}
+
+.ol-profile-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--ol-line-soft);
+    font-size: 0.93rem;
+
+    dt {
+        color: var(--ol-text-secondary);
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 600;
+        color: var(--ol-text);
+        text-align: right;
+    }
+}
+
+.ol-profile-error {
+    color: var(--ol-status-cancelled-text);
+}
+
+.ol-profile-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--ol-line-soft);
+
+    .p-button {
+        justify-content: flex-start;
+    }
+
+    .p-button .p-button-label {
+        flex: none;
+    }
+}
+
+// ---------- Sayfa alanı ----------
+.ol-main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 1.75rem max(2rem, env(safe-area-inset-right)) 1.5rem max(2rem, env(safe-area-inset-left));
+}
+
+// Ekranlardaki beyaz kartlar
+.card {
+    background: var(--surface-card);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--ol-radius-lg);
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.ol-footer {
+    padding: 1rem 1.5rem 1.25rem;
+    text-align: center;
+    font-size: 0.93rem;
+    color: var(--ol-text-secondary);
+}
+
+// Bildirimler üst barın altında çıkar
+.p-toast.p-toast-top-right,
+.p-toast.p-toast-top-center {
+    top: calc(var(--ol-topbar-height) + env(safe-area-inset-top) + 0.75rem);
+}
+
+// ---------- Telefon alt menüsü ----------
+.ol-bottomnav,
+.ol-phone-only {
+    display: none;
+}
+
+// iPad dikeyde adın yerine yalnızca baş harfler
+@media (max-width: 1099.98px) {
+    .ol-user-name {
+        display: none;
+    }
+
+    .ol-topbar {
+        gap: 1.25rem;
+    }
+
+    .ol-main {
+        padding: 1.5rem max(1.25rem, env(safe-area-inset-right)) 1.25rem max(1.25rem, env(safe-area-inset-left));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .ol-shell {
+        padding-bottom: calc(var(--ol-bottom-nav-height) + env(safe-area-inset-bottom));
+    }
+
+    .ol-topbar {
+        padding-left: max(1rem, env(safe-area-inset-left));
+        padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+
+    .ol-brand {
+        img {
+            height: 34px;
+        }
+
+        span {
+            font-size: 1.2rem;
+        }
+    }
+
+    .ol-topnav,
+    .ol-theme-btn {
+        display: none;
+    }
+
+    .ol-phone-only {
+        display: inline-flex;
+    }
+
+    .ol-main {
+        padding: 1rem max(0.75rem, env(safe-area-inset-right)) 1rem max(0.75rem, env(safe-area-inset-left));
+    }
+
+    .card {
+        padding: 1.1rem;
+        margin-bottom: 1rem;
+    }
+
+    .ol-footer {
+        padding: 0.5rem 1rem 1rem;
+        font-size: 0.86rem;
+    }
+
+    .ol-bottomnav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 997;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        height: calc(var(--ol-bottom-nav-height) + env(safe-area-inset-bottom));
+        padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        background: var(--ol-surface);
+        border-top: 1px solid var(--ol-line);
+
+        a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-width: 0;
+            color: var(--ol-text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+
+            svg {
+                stroke-width: 1.8;
+            }
+
+            span {
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            &.active {
+                color: var(--ol-primary);
+                font-weight: 700;
+
+                svg {
+                    stroke-width: 2.1;
+                }
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--ol-primary);
+                outline-offset: -4px;
+                border-radius: var(--ol-radius);
+            }
+        }
+    }
+}

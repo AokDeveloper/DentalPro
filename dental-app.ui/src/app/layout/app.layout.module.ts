@@ -1,36 +1,27 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms';
-
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { RippleModule } from 'primeng/ripple';
+import { RouterModule } from '@angular/router';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { ButtonModule } from 'primeng/button';
-import { AppMenuComponent } from './app.menu.component';
-import { AppMenuitemComponent } from './app.menuitem.component';
-import { RouterModule } from '@angular/router';
+import { AppLayoutComponent } from './app.layout.component';
 import { AppTopBarComponent } from './app.topbar.component';
+import { AppBottomNavComponent } from './app.bottomnav.component';
 import { AppFooterComponent } from './app.footer.component';
-import { AppSidebarComponent } from "./app.sidebar.component";
-import { AppLayoutComponent } from "./app.layout.component";
 
 @NgModule({
     declarations: [
-        AppMenuitemComponent,
-        AppTopBarComponent,
-        AppFooterComponent,
-        AppMenuComponent,
-        AppSidebarComponent,
         AppLayoutComponent,
+        AppTopBarComponent,
+        AppBottomNavComponent,
+        AppFooterComponent
     ],
     imports: [
         BrowserModule,
-        FormsModule,        
         BrowserAnimationsModule,
-        RippleModule,
+        RouterModule,
         OverlayPanelModule,
-        ButtonModule,
-        RouterModule
+        ButtonModule
     ],
     exports: [AppLayoutComponent]
 })

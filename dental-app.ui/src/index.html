@@ -5,16 +5,17 @@
     <meta charset="utf-8">
     <title>OrthoLife</title>
     <base href="/">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <!-- Ana ekrana eklenince tam ekran, uygulama gibi açılması için (PWA) -->
     <link rel="icon" href="favicon.ico">
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#1B1F3B">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="OrthoLife">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <!-- Durum çubuğu şeffaf: üst bar onun arkasına kadar uzanır (src/styles/_shell.scss) -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="format-detection" content="telephone=no">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     
@@ -29,9 +30,9 @@
                 if (s === 'dark') {
                     document.getElementById('theme-css').href = 'assets/layout/styles/theme/ortholife-dark/theme.css';
                     document.documentElement.style.colorScheme = 'dark';
-                    document.documentElement.style.setProperty('--splash-bg', '#181C36');
+                    document.documentElement.style.setProperty('--splash-bg', '#0F1226');
                     document.documentElement.style.setProperty('--splash-text', '#E6E8F2');
-                    document.querySelector('meta[name=theme-color]').setAttribute('content', '#181C36');
+                    document.querySelector('meta[name=theme-color]').setAttribute('content', '#14172E');
                 }
             } catch (e) { }
         })();
@@ -41,7 +42,7 @@
 <body>
     <app-root>
         <!-- Uygulama yüklenene kadar görünen açılış ekranı (Angular açılınca otomatik kaybolur) -->
-        <div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--splash-bg,#fff);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+        <div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--splash-bg,#F4F5F9);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
             <img src="assets/layout/images/logo-ortho.png" alt="" style="height:96px;">
             <div style="margin-top:16px;font-size:24px;font-weight:700;color:var(--splash-text,#1B1F3B);">OrthoLife</div>
         </div>
