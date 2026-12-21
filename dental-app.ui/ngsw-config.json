@@ -28,6 +28,7 @@
       }
     }
   ],
+  "navigationRequestStrategy": "freshness",
   "navigationUrls": [
     "/**",
     "!/**/*.*",
