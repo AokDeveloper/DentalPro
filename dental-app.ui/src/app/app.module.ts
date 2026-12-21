@@ -1,6 +1,7 @@
 import { NgModule, isDevMode } from '@angular/core';
 import { ServiceWorkerModule } from '@angular/service-worker';
-import { HashLocationStrategy, LocationStrategy } from '@angular/common';
+import { HashLocationStrategy, LocationStrategy, registerLocaleData } from '@angular/common';
+import localeTr from '@angular/common/locales/tr';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AppLayoutModule } from './layout/app.layout.module';
@@ -8,6 +9,9 @@ import { AppLayoutModule } from './layout/app.layout.module';
 // 🌟 YENİ YÖNTEM: Modern HTTP Sağlayıcıları
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './core/interceptors/auth.interceptor'; // Dosya yolunuza göre ayarlayın
+
+// Tarih biçimlendirmede ('tr' yereli: gün ve ay adları) her ekranda kullanılabilsin
+registerLocaleData(localeTr);
 
 @NgModule({
     declarations: [

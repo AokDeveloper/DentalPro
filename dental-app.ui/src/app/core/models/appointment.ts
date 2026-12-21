@@ -6,6 +6,8 @@ export interface Appointment {
     notes?: string;    // Yapılacak işlem notu
     status?: number;         // 'Onaylandı', 'Tamamlandı' vb. 
     completionNotes?: string;
+    duration?: number;       // Dakika (30'un katları)
+    isImportant?: boolean;
    
 }
 

@@ -26,4 +26,9 @@ export class AppointmentService extends BaseService<Appointment> {
     didntcomeAppointment(id: string, payload: any): Observable<any> {
     return this.httpClient.put(`${this.apiUrl}/${id}/didntcome`, payload);
   }
+
+  // Randevunun sadece tarih/saatini değiştirir. date: Türkiye yerel saati, ör. "2026-12-22T10:30:00"
+  rescheduleAppointment(id: string, date: string): Observable<void> {
+    return this.httpClient.put<void>(`${this.apiUrl}/${id}/reschedule`, { id, date });
+  }
 }

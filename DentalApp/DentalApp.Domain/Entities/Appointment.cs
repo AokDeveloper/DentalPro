@@ -49,6 +49,15 @@ namespace DentalApp.Domain.Entities
             IsImportant = isImportant;
 
         }
+        // Randevu saatini değiştirme: sadece henüz gerçekleşmemiş (planlanan) randevular taşınabilir
+        public void Reschedule(DateTime newDate)
+        {
+            if (Status != AppointmentStatus.Planlandı)
+                throw new InvalidActionException("Sadece planlanan randevuların saati değiştirilebilir.");
+
+            Date = newDate;
+        }
+
         // Randevu İptal Mantığı
         public void Cancel(string notes)
         {

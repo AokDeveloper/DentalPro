@@ -1,3 +1,4 @@
+<p-toast></p-toast>
 <style>
     @keyframes blink {
         0% { opacity: 1; }
@@ -89,7 +90,7 @@
                                             </div>
 
                                             <div class="flex gap-2 flex-shrink-0 mt-2 lg:mt-0">
-                                                <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success" pTooltip="Düzenle"></button>
+                                                <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success" [disabled]="!canReschedule(app)" [pTooltip]="canReschedule(app) ? 'Saatini Değiştir' : 'Sadece planlanan randevuların saati değiştirilebilir'" [tooltipOptions]="{showOnDisabled: true}" (click)="openRescheduleDialog(app)"></button>
                                                 <button pButton pRipple icon="pi pi-sync" class="p-button-rounded p-button-info" pTooltip="Durumu Güncelle" (click)="openStatusDialog(app)"></button>
                                                 <button pButton pRipple icon="pi pi-eye" class="p-button-rounded p-button-warning" (click)="openDetailsDialog(app)" pTooltip="Detayları Gör"></button>
                                             </div>
@@ -127,7 +128,7 @@
                                     <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" [title]="appointment.completionNotes"> {{ appointment.completionNotes }} </td>                                    
                                     <td>
                                         <div class="flex">
-                                            <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2"></button>
+                                            <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2" [disabled]="!canReschedule(appointment)" [pTooltip]="canReschedule(appointment) ? 'Saatini Değiştir' : 'Sadece planlanan randevuların saati değiştirilebilir'" [tooltipOptions]="{showOnDisabled: true}" (click)="openRescheduleDialog(appointment)"></button>
                                             <button pButton pRipple icon="pi pi-sync" class="p-button-rounded p-button-info mr-2" pTooltip="Durumu Güncelle" (click)="openStatusDialog(appointment)"></button>
                                             <button pButton pRipple icon="pi pi-eye" class="p-button-rounded p-button-warning" (click)="openDetailsDialog(appointment)" pTooltip="Detayları Gör"></button>
                                         </div>
@@ -186,10 +187,16 @@
                                                 {{ app.date | date:'HH:mm' }}
                                                 <span *ngIf="app.duration > 30" class="text-xs font-italic ml-1" [ngClass]="app.isImportant ? 'text-purple-600' : 'opacity-70'">(+{{ app.duration }}dk)</span>
                                             </span>
-                                            <i class="pi pi-sync cursor-pointer hover:opacity-70" 
-                                               (click)="openStatusDialog(app); $event.stopPropagation()"
-                                               pTooltip="Durumu Güncelle" tooltipPosition="top">
-                                            </i>
+                                            <span class="flex gap-2">
+                                                <i *ngIf="canReschedule(app)" class="pi pi-pencil cursor-pointer hover:opacity-70"
+                                                   (click)="openRescheduleDialog(app); $event.stopPropagation()"
+                                                   pTooltip="Saatini Değiştir" tooltipPosition="top">
+                                                </i>
+                                                <i class="pi pi-sync cursor-pointer hover:opacity-70" 
+                                                   (click)="openStatusDialog(app); $event.stopPropagation()"
+                                                   pTooltip="Durumu Güncelle" tooltipPosition="top">
+                                                </i>
+                                            </span>
                                         </div>
                                         
                                         <div class="font-semibold text-sm white-space-nowrap overflow-hidden text-overflow-ellipsis flex align-items-center" [title]="app.patientName">
@@ -232,10 +239,16 @@
                                                         {{ app.date | date:'HH:mm' }}
                                                         <span *ngIf="app.duration > 30" class="text-xs font-italic ml-1" [ngClass]="app.isImportant ? 'text-purple-600' : 'opacity-70'">(+{{ app.duration }}dk)</span>
                                                     </span>
-                                                    <i class="pi pi-sync cursor-pointer hover:opacity-70" 
-                                                       (click)="openStatusDialog(app); $event.stopPropagation()"
-                                                       pTooltip="Durumu Güncelle" tooltipPosition="top">
-                                                    </i>
+                                                    <span class="flex gap-2">
+                                                        <i *ngIf="canReschedule(app)" class="pi pi-pencil cursor-pointer hover:opacity-70"
+                                                           (click)="openRescheduleDialog(app); $event.stopPropagation()"
+                                                           pTooltip="Saatini Değiştir" tooltipPosition="top">
+                                                        </i>
+                                                        <i class="pi pi-sync cursor-pointer hover:opacity-70" 
+                                                           (click)="openStatusDialog(app); $event.stopPropagation()"
+                                                           pTooltip="Durumu Güncelle" tooltipPosition="top">
+                                                        </i>
+                                                    </span>
                                                 </div>
                                                 
                                                 <div class="font-semibold text-sm white-space-nowrap overflow-hidden text-overflow-ellipsis flex align-items-center" [title]="app.patientName">
@@ -295,7 +308,7 @@
                                 <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" [title]="appointment.completionNotes"> {{ appointment.completionNotes }} </td>
                                 <td>
                                     <div class="flex">
-                                        <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2"></button>
+                                        <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2" [disabled]="!canReschedule(appointment)" [pTooltip]="canReschedule(appointment) ? 'Saatini Değiştir' : 'Sadece planlanan randevuların saati değiştirilebilir'" [tooltipOptions]="{showOnDisabled: true}" (click)="openRescheduleDialog(appointment)"></button>
                                         <button pButton pRipple icon="pi pi-sync" class="p-button-rounded p-button-info mr-2" pTooltip="Durumu Güncelle" (click)="openStatusDialog(appointment)"></button>
                                         <button pButton pRipple icon="pi pi-eye" class="p-button-rounded p-button-warning" (click)="openDetailsDialog(appointment)" pTooltip="Detayları Gör"></button>
                                     </div>
@@ -355,5 +368,57 @@
     </div>
     <ng-template pTemplate="footer">
         <button pButton pRipple label="Kapat" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="detailsDialogVisible = false"></button>
+    </ng-template>
+</p-dialog>
+
+<p-dialog header="Randevu Saatini Değiştir" [(visible)]="rescheduleDialogVisible" [modal]="true" [style]="{width: '640px'}" [breakpoints]="{'768px': '95vw'}" [draggable]="false" [resizable]="false">
+    <div class="flex flex-column gap-3 mt-2" *ngIf="reschedulingAppointment">
+        <div class="p-3 border-round surface-100">
+            <div class="font-bold text-lg">{{ reschedulingAppointment.patientName }}</div>
+            <div class="text-600 mt-1">
+                <i class="pi pi-clock mr-1"></i>
+                Şu anki saat: <span class="font-semibold">{{ reschedulingAppointment.date | date:'dd.MM.yyyy EEEE HH:mm':'':'tr' }}</span>
+                <span *ngIf="(reschedulingAppointment.duration || 30) > 30"> ({{ reschedulingAppointment.duration }} dk)</span>
+            </div>
+        </div>
+
+        <div class="field mb-0">
+            <label class="font-bold text-600 block mb-2">Gün</label>
+            <p-calendar [(ngModel)]="rescheduleDate" (onSelect)="onRescheduleDateSelect($event)" [showIcon]="true" dateFormat="dd.mm.yy"
+                        [minDate]="today" [disabledDays]="[0, 6]" [readonlyInput]="true" appendTo="body" styleClass="w-full"></p-calendar>
+        </div>
+
+        <div>
+            <label class="font-bold text-600 block mb-2">Boş Saatler</label>
+            <div class="flex flex-wrap gap-2">
+                <button *ngFor="let slot of rescheduleSlots" pButton type="button"
+                        class="p-button-sm justify-content-center" style="width: 5.5rem"
+                        [label]="slot.time"
+                        [disabled]="slot.state !== 'free'"
+                        [ngClass]="{
+                            'p-button-outlined': slot.state === 'free' && rescheduleTime !== slot.time,
+                            'p-button-danger p-button-outlined': slot.state === 'booked',
+                            'p-button-secondary p-button-text': slot.state === 'past',
+                            'p-button-help': slot.state === 'current'
+                        }"
+                        [pTooltip]="slot.state === 'current' ? 'Randevunun şu anki saati' : (slot.state === 'booked' ? 'Dolu' : (slot.state === 'past' ? 'Geçmiş saat' : ''))"
+                        [tooltipOptions]="{showOnDisabled: true}"
+                        (click)="selectRescheduleTime(slot)">
+                </button>
+            </div>
+            <small class="block mt-2 text-500">
+                <i class="pi pi-info-circle mr-1"></i>
+                Sadece randevunun süresinin tamamı boş olan saatler seçilebilir. Kırmızı saatler dolu, mor saat randevunun şu anki saatidir.
+            </small>
+        </div>
+
+        <div *ngIf="rescheduleError" class="p-3 border-round bg-red-50 text-red-900 border-1 border-red-200">
+            <i class="pi pi-exclamation-circle mr-2"></i>{{ rescheduleError }}
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton pRipple label="Vazgeç" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="rescheduleDialogVisible = false"></button>
+        <button pButton pRipple [label]="rescheduleTime ? rescheduleTime + ' Saatine Taşı' : 'Saat Seçin'" icon="pi pi-check" class="p-button-success"
+                [disabled]="!rescheduleTime" [loading]="rescheduleSaving" (click)="saveReschedule()"></button>
     </ng-template>
 </p-dialog>
