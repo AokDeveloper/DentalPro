@@ -324,23 +324,6 @@
         flex: none;
     }
 
-    .ol-type-select {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-
-        > button + button {
-            border-left: 0;
-        }
-
-        > button:nth-child(n + 3) {
-            border-top: 1.5px solid var(--ol-ink);
-        }
-
-        > button:nth-child(even) {
-            border-left: 1.5px solid var(--ol-ink);
-        }
-    }
-
     .ol-planner .fc {
         font-size: 0.9rem;
     }

@@ -44,7 +44,7 @@
 
         <div class="ol-field">
             <span class="ol-field-label" id="plannerTypeLabel">Tür</span>
-            <div class="ol-segmented ol-type-select" role="radiogroup" aria-labelledby="plannerTypeLabel">
+            <div class="ol-segmented ol-seg-grid ol-type-select" role="radiogroup" aria-labelledby="plannerTypeLabel">
                 <button *ngFor="let t of typeOptions" type="button" role="radio" [attr.aria-checked]="form.type === t.value"
                         [attr.aria-pressed]="form.type === t.value" [ngClass]="'ol-ev-' + t.cls" (click)="form.type = t.value">
                     <span class="ol-filter-dot" aria-hidden="true"></span>{{ t.label }}

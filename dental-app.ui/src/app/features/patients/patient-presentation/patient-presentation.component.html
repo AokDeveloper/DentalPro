@@ -1,94 +1,88 @@
-<p-card [header]="patientFullName">
-    
-    <div class="flex flex-wrap align-items-end justify-content-between mb-4 pb-3 border-bottom-1 surface-border">
-        
-        <div class="flex flex-wrap gap-3 w-full md:w-8">
-            <div class="flex-1 min-w-min">
-                <label class="block mb-2 font-bold text-primary">Fotoğraf Tipi (Açı)</label>
-                <p-dropdown [options]="angleTypes" [(ngModel)]="selectedAngle" (onChange)="filterByAngle()" styleClass="w-full" placeholder="Açı Seçiniz"></p-dropdown>
-            </div>
-            <div class="flex-1 min-w-min">
-                <label class="block mb-2 font-bold text-600">Önceki Durum</label>
-                <p-dropdown [options]="dateOptions" [(ngModel)]="leftSelectedImage" styleClass="w-full" placeholder="Tarih Seç"></p-dropdown>
-            </div>
-            <div class="flex-1 min-w-min">
-                <label class="block mb-2 font-bold text-primary">Mevcut Durum</label>
-                <p-dropdown [options]="dateOptions" [(ngModel)]="rightSelectedImage" styleClass="w-full" placeholder="Tarih Seç"></p-dropdown>
-            </div>
-        </div>
+<a class="ol-back" routerLink="/patients"><i class="pi pi-arrow-left" aria-hidden="true"></i>Hastalar</a>
 
-        <div class="w-full md:w-auto mt-3 md:mt-0">
-            <p-button 
-                label="Kaydırmalı Görünüm" 
-                icon="pi pi-sliders-h" 
-                styleClass="p-button-help p-button-lg w-full shadow-2" 
-                [disabled]="!leftSelectedImage || !rightSelectedImage"
-                (onClick)="openSliderDialog()">
-            </p-button>
-        </div>
+<ol-page-header [title]="patientName || 'Önce / sonra'" [subtitle]="patientName ? 'Önce / sonra karşılaştırması' : null">
+    <button actions *ngIf="loading || presentationCount" pButton type="button" class="ol-btn-ink p-button-outlined" icon="pi pi-camera" label="Fotoğraf yükle" (click)="uploadDialogVisible = true"></button>
+</ol-page-header>
+
+<div *ngIf="loading" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Fotoğraflar yükleniyor</div>
+
+<ng-container *ngIf="!loading">
+    <div class="ol-panel" *ngIf="!presentationCount; else stage">
+        <ol-empty-state title="Karşılaştırılacak fotoğraf yok"
+                        message="Ağız içi, ağız dışı, röntgen veya sefalometrik fotoğraf yüklediğinizde tarihlerine göre burada yan yana görünür.">
+            <button pButton type="button" icon="pi pi-camera" label="Fotoğraf yükle" (click)="uploadDialogVisible = true"></button>
+        </ol-empty-state>
     </div>
 
-    <div class="grid grid-nogutter border-round overflow-hidden shadow-3 surface-ground">
-        
-        <div class="col-12 md:col-6 p-1">
-            <div class="flex flex-column h-full surface-card border-round">
-                <div class="flex-grow-1 flex align-items-center justify-content-center bg-black-alpha-90" style="height: 60vh;">
-                    <p-image *ngIf="leftSelectedImage" [src]="leftSelectedImage.imageUrl" alt="Önce" width="100%" [preview]="true" styleClass="w-full h-full flex align-items-center justify-content-center" imageClass="max-w-full max-h-full object-fit-contain"></p-image>
-                    <span *ngIf="!leftSelectedImage" class="text-400">Bu açı için geçmiş kayıt yok</span>
+    <ng-template #stage>
+        <section class="ol-panel ol-present" aria-label="Karşılaştırma">
+            <div class="ol-present-bar">
+                <div class="ol-segmented ol-seg-grid ol-angles" role="group" aria-label="Fotoğraf açısı">
+                    <button *ngFor="let a of angles" type="button" [attr.aria-pressed]="selectedAngle === a.value" (click)="selectAngle(a.value)">
+                        {{ a.label }} <span class="ol-count">{{ a.count }}</span>
+                    </button>
                 </div>
-                <div class="p-2 text-sm text-center text-700 font-italic surface-overlay" style="min-height: 40px;">
-                    <ng-container *ngIf="leftSelectedImage?.notes"><i class="pi pi-info-circle mr-1"></i> {{ leftSelectedImage.notes }}</ng-container>
-                    <p-button *ngIf="leftSelectedImage" icon="pi pi-trash" label="Sil" styleClass="p-button-danger p-button-text p-button-sm ml-2" (onClick)="deleteImage(leftSelectedImage)"></p-button>
+                <div class="ol-segmented" role="group" aria-label="Karşılaştırma biçimi">
+                    <button type="button" [attr.aria-pressed]="mode === 'side'" (click)="setMode('side')">Yan yana</button>
+                    <button type="button" [attr.aria-pressed]="mode === 'slider'" [disabled]="!canCompare" (click)="setMode('slider')">Kaydırarak</button>
                 </div>
             </div>
-        </div>
 
-        <div class="col-12 md:col-6 p-1">
-            <div class="flex flex-column h-full surface-card border-round">
-                <div class="flex-grow-1 flex align-items-center justify-content-center bg-black-alpha-90" style="height: 60vh;">
-                    <p-image *ngIf="rightSelectedImage" [src]="rightSelectedImage.imageUrl" alt="Sonra" width="100%" [preview]="true" styleClass="w-full h-full flex align-items-center justify-content-center" imageClass="max-w-full max-h-full object-fit-contain"></p-image>
-                    <span *ngIf="!rightSelectedImage" class="text-400">Bu açı için güncel kayıt yok</span>
+            <ol-empty-state *ngIf="!angleImages.length" [compact]="true" title="Bu açıdan fotoğraf yok"
+                            message="Başka bir açı seçin ya da bu açıdan fotoğraf yükleyin."></ol-empty-state>
+
+            <div class="ol-dates" *ngIf="angleImages.length">
+                <div class="ol-field">
+                    <label for="beforeDate">Önce</label>
+                    <p-dropdown inputId="beforeDate" [options]="dateOptions" [(ngModel)]="before" styleClass="w-full" appendTo="body"></p-dropdown>
                 </div>
-                <div class="p-2 text-sm text-center text-primary font-italic surface-overlay" style="min-height: 40px;">
-                    <ng-container *ngIf="rightSelectedImage?.notes"><i class="pi pi-check-circle mr-1"></i> {{ rightSelectedImage.notes }}</ng-container>
-                    <p-button *ngIf="rightSelectedImage && rightSelectedImage !== leftSelectedImage" icon="pi pi-trash" label="Sil" styleClass="p-button-danger p-button-text p-button-sm ml-2" (onClick)="deleteImage(rightSelectedImage)"></p-button>
+                <span class="ol-interval" *ngIf="interval">{{ interval }} sonra</span>
+                <div class="ol-field">
+                    <label for="afterDate">Sonra</label>
+                    <p-dropdown inputId="afterDate" [options]="dateOptions" [(ngModel)]="after" placeholder="Tarih seçin" styleClass="w-full" appendTo="body"></p-dropdown>
                 </div>
             </div>
-        </div>
+
+            <!-- Yan yana -->
+            <div class="ol-compare" *ngIf="angleImages.length && mode === 'side'">
+                <figure class="ol-shot">
+                    <ng-container *ngTemplateOutlet="shot; context: { $implicit: before, side: 'Önce' }"></ng-container>
+                </figure>
+                <figure class="ol-shot">
+                    <ng-container *ngIf="after; else secondMissing">
+                        <ng-container *ngTemplateOutlet="shot; context: { $implicit: after, side: 'Sonra' }"></ng-container>
+                    </ng-container>
+                    <ng-template #secondMissing>
+                        <figcaption><strong>Sonra</strong></figcaption>
+                        <div class="ol-shot-frame ol-shot-empty">
+                            <p>Karşılaştırmak için bu açıdan ikinci bir fotoğraf yükleyin.</p>
+                            <button pButton type="button" class="p-button-outlined" icon="pi pi-camera" label="Fotoğraf yükle" (click)="uploadDialogVisible = true"></button>
+                        </div>
+                    </ng-template>
+                </figure>
+            </div>
+
+            <!-- Kaydırarak: önceki fotoğraf soldan, çizgi sürüklendikçe açılır -->
+            <app-compare-slider *ngIf="mode === 'slider' && canCompare" [beforeUrl]="before!.imageUrl" [afterUrl]="after!.imageUrl"
+                                [beforeLabel]="'Önce, ' + dateLabel(before!)" [afterLabel]="'Sonra, ' + dateLabel(after!)"></app-compare-slider>
+        </section>
+    </ng-template>
+</ng-container>
+
+<ng-template #shot let-img let-side="side">
+    <figcaption>
+        <strong>{{ side }}</strong>
+        <span>{{ img ? dateLabel(img) : '' }}</span>
+        <button *ngIf="img && (side === 'Önce' || img !== before)" pButton type="button" class="p-button-text p-button-danger p-button-sm ol-shot-delete"
+                icon="pi pi-trash" [attr.aria-label]="side + ' fotoğrafını sil'" title="Fotoğrafı sil" (click)="deleteImage(img)"></button>
+    </figcaption>
+    <div class="ol-shot-frame">
+        <p-image *ngIf="img" [src]="img.imageUrl" [alt]="side + ', ' + dateLabel(img)" [preview]="true"></p-image>
     </div>
-</p-card>
+    <p class="ol-shot-note" *ngIf="img?.notes">{{ img.notes }}</p>
+</ng-template>
 
-
-<p-dialog 
-    header="Etkileşimli Karşılaştırma" 
-    [(visible)]="sliderDialogVisible" 
-    [modal]="true" 
-    [style]="{width: '80vw'}" 
-    [maximizable]="true"
-    [draggable]="false" 
-    [resizable]="false"
-    contentStyleClass="bg-black-alpha-90 p-0">
-    
-    <div class="before-after-container" *ngIf="sliderDialogVisible">
-        
-        <img [src]="rightSelectedImage.imageUrl" class="compare-image" alt="Sonra">
-
-        <img [src]="leftSelectedImage.imageUrl" class="compare-image" alt="Önce"
-             [style.clip-path]="'polygon(0 0, ' + sliderValue + '% 0, ' + sliderValue + '% 100%, 0 100%)'">
-
-        <div class="slider-line" [style.left.%]="sliderValue">
-            <div class="slider-button">
-                <i class="pi pi-arrows-h text-xl"></i>
-            </div>
-        </div>
-
-        <input type="range" min="0" max="100" [(ngModel)]="sliderValue" class="slider-overlay">
-        
-        <div class="absolute top-0 left-0 p-2 m-3 bg-black-alpha-60 text-white border-round font-bold shadow-2 z-5">
-            Önceki: {{ leftSelectedImage.recordDate | date:'dd.MM.yyyy' }}
-        </div>
-        <div class="absolute top-0 right-0 p-2 m-3 bg-primary text-white border-round font-bold shadow-2 z-5">
-            Mevcut: {{ rightSelectedImage.recordDate | date:'dd.MM.yyyy' }}
-        </div>
-    </div>
+<p-dialog [header]="'Fotoğraf yükle' + (patientName ? ': ' + patientName : '')" [(visible)]="uploadDialogVisible" [modal]="true" [style]="{ width: '40rem' }"
+          [breakpoints]="{ '960px': '90vw' }" [draggable]="false" [resizable]="false">
+    <app-image-upload *ngIf="uploadDialogVisible" [patientId]="patientId" (uploaded)="onUploaded($event)"></app-image-upload>
 </p-dialog>
