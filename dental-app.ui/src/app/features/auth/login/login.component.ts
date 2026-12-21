@@ -3,11 +3,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
-// PrimeNG Modülleri
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -22,7 +20,6 @@ import { AuthService } from '../../../core/auth/auth.service';
     InputTextModule, 
     PasswordModule, 
     ButtonModule, 
-    CardModule, 
     ToastModule,
     CheckboxModule
   ],

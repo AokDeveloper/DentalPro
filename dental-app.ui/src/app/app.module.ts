@@ -5,10 +5,8 @@ import localeTr from '@angular/common/locales/tr';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AppLayoutModule } from './layout/app.layout.module';
-
-// 🌟 YENİ YÖNTEM: Modern HTTP Sağlayıcıları
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { authInterceptor } from './core/interceptors/auth.interceptor'; // Dosya yolunuza göre ayarlayın
+import { authInterceptor } from './core/interceptors/auth.interceptor';
 
 // Tarih biçimlendirmede ('tr' yereli: gün ve ay adları) her ekranda kullanılabilsin
 registerLocaleData(localeTr);
@@ -26,15 +24,11 @@ registerLocaleData(localeTr);
             enabled: !isDevMode(),
             registrationStrategy: 'registerWhenStable:30000'
         })
-        // 🌟 DİKKAT: HttpClientModule BURADAN TAMAMEN SİLİNDİ!
     ],
     providers: [
         { provide: LocationStrategy, useClass: HashLocationStrategy },
-        
-        // 🌟 İŞTE SİHİR BURADA: Gümrük memurunu (Interceptor) sisteme mühürlüyoruz
-        provideHttpClient(
-            withInterceptors([authInterceptor])
-        )
+        // Her API isteğine oturum anahtarını ekler, oturum düşerse girişe yönlendirir
+        provideHttpClient(withInterceptors([authInterceptor]))
     ],
     bootstrap: [AppComponent]
 })

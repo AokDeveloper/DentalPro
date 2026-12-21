@@ -21,14 +21,16 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Observable } from 'rxjs';
 
 import { AppointmentService } from '../appointments/services/appointment.service';
-import { Appointment } from '../../core/models/appointment';
-import { PlannerEvent, PlannerEventPayload, PlannerEventType, PlannerService, toLocalIso } from './services/planner.service';
+import { APPOINTMENT_STATUS_LABELS, Appointment, AppointmentStatus } from '../../core/models/appointment';
+import { getErrorMessage } from '../../core/utils/http-error';
+import { toLocalIso } from '../../core/utils/date-time';
+import { appointmentRange } from '../../core/utils/appointment-slots';
+import { PlannerEvent, PlannerEventPayload, PlannerEventType, PlannerService } from './services/planner.service';
 
 interface EventForm {
   title: string;
@@ -48,8 +50,12 @@ const TYPE_META: Record<number, { label: string, color: string, icon: string }> 
 };
 
 // Randevu renkleri randevular ekranıyla aynı anlamda: planlandı, tamamlandı, iptal, gelmedi
-const APPOINTMENT_COLORS: Record<number, string> = { 1: '#3B82F6', 2: '#22C55E', 3: '#EF4444', 4: '#F97316' };
-const APPOINTMENT_STATUS_LABELS: Record<number, string> = { 1: 'Planlandı', 2: 'Tamamlandı', 3: 'İptal Edildi', 4: 'Gelmedi' };
+const APPOINTMENT_COLORS: Record<AppointmentStatus, string> = {
+  [AppointmentStatus.Planned]: '#3B82F6',
+  [AppointmentStatus.Completed]: '#22C55E',
+  [AppointmentStatus.Cancelled]: '#EF4444',
+  [AppointmentStatus.NoShow]: '#F97316'
+};
 
 @Component({
   selector: 'app-planner',
@@ -57,7 +63,7 @@ const APPOINTMENT_STATUS_LABELS: Record<number, string> = { 1: 'Planlandı', 2: 
   imports: [
     CommonModule, FormsModule, RouterModule, FullCalendarModule,
     ButtonModule, DialogModule, InputTextModule, InputTextareaModule, CalendarModule, InputSwitchModule,
-    CheckboxModule, SelectButtonModule, ToastModule, ConfirmDialogModule, TagModule, TooltipModule
+    CheckboxModule, SelectButtonModule, ToastModule, ConfirmDialogModule, TooltipModule
   ],
   providers: [MessageService, ConfirmationService],
   // Stiller (FullCalendar tema uyumu) global: app/features/planner/planner.styles.scss
@@ -69,7 +75,7 @@ export class PlannerComponent implements OnInit {
 
   // Üstteki filtre düğmeleri: hangi kayıtlar takvimde görünsün
   filterItems = [
-    { key: 'appointments', label: 'Randevular', color: APPOINTMENT_COLORS[1], icon: 'pi pi-calendar' },
+    { key: 'appointments', label: 'Randevular', color: APPOINTMENT_COLORS[AppointmentStatus.Planned], icon: 'pi pi-calendar' },
     ...[PlannerEventType.Not, PlannerEventType.Toplanti, PlannerEventType.Gorev, PlannerEventType.Hatirlatma]
       .map(t => ({ key: String(t), label: this.pluralLabel(t), color: TYPE_META[t].color, icon: TYPE_META[t].icon }))
   ];
@@ -128,7 +134,7 @@ export class PlannerComponent implements OnInit {
       const p: PlannerEvent | undefined = info.event.extendedProps['planner'];
       const a: Appointment | undefined = info.event.extendedProps['appointment'];
       const tip = p ? [TYPE_META[p.type]?.label, p.description].filter(Boolean).join(' · ')
-                    : a ? `Randevu · ${APPOINTMENT_STATUS_LABELS[Number(a.status || 1)]}${a.notes ? ' · ' + a.notes : ''}` : '';
+                    : a ? `Randevu · ${APPOINTMENT_STATUS_LABELS[a.status ?? AppointmentStatus.Planned]}${a.notes ? ' · ' + a.notes : ''}` : '';
       if (tip) info.el.setAttribute('title', tip);
     }
   };
@@ -151,8 +157,8 @@ export class PlannerComponent implements OnInit {
     const emit = () => success((this.appointmentsCache || []).map(a => this.appointmentToEvent(a)));
     if (this.appointmentsCache) { emit(); return; }
 
-    this.appointmentService.getList().subscribe({
-      next: (res: any) => { this.appointmentsCache = res.appointments || res.data || []; emit(); },
+    this.appointmentService.getAll().subscribe({
+      next: appointments => { this.appointmentsCache = appointments; emit(); },
       error: err => {
         this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Randevular yüklenemedi.' });
         failure(err);
@@ -171,10 +177,9 @@ export class PlannerComponent implements OnInit {
   }
 
   private appointmentToEvent(a: Appointment): EventInput {
-    const status = Number(a.status || 1);
-    const start = new Date(a.date);
-    const end = new Date(start.getTime() + (a.duration || 30) * 60000);
-    const color = a.isImportant && status === 1 ? '#A855F7' : APPOINTMENT_COLORS[status] || APPOINTMENT_COLORS[1];
+    const status: AppointmentStatus = a.status ?? AppointmentStatus.Planned;
+    const end = new Date(appointmentRange(a).end);
+    const color = a.isImportant && status === AppointmentStatus.Planned ? '#A855F7' : APPOINTMENT_COLORS[status] || APPOINTMENT_COLORS[AppointmentStatus.Planned];
     return {
       id: 'appt-' + a.id,
       title: a.patientName || 'Randevu',
@@ -184,7 +189,7 @@ export class PlannerComponent implements OnInit {
       borderColor: color,
       textColor: '#ffffff',
       editable: false,                  // Randevu saati Randevular ekranındaki "Saatini Değiştir" ile değişir
-      classNames: ['planner-appointment', ...(status === 3 ? ['planner-cancelled'] : [])],
+      classNames: ['planner-appointment', ...(status === AppointmentStatus.Cancelled ? ['planner-cancelled'] : [])],
       extendedProps: { appointment: a }
     };
   }
@@ -266,7 +271,7 @@ export class PlannerComponent implements OnInit {
       },
       error: err => {
         arg.revert();
-        this.messageService.add({ severity: 'error', summary: 'Taşınamadı', detail: this.serverError(err, 'Kayıt taşınamadı.') });
+        this.messageService.add({ severity: 'error', summary: 'Taşınamadı', detail: getErrorMessage(err, 'Kayıt taşınamadı.') });
       }
     });
   }
@@ -379,7 +384,7 @@ export class PlannerComponent implements OnInit {
       },
       error: err => {
         this.saving = false;
-        this.dialogError = this.serverError(err, 'Kayıt kaydedilemedi.');
+        this.dialogError = getErrorMessage(err, 'Kayıt kaydedilemedi.');
       }
     });
   }
@@ -403,7 +408,7 @@ export class PlannerComponent implements OnInit {
             this.refetchPlanner();
             this.loadOpenTasks();
           },
-          error: err => { this.dialogError = this.serverError(err, 'Kayıt silinemedi.'); }
+          error: err => { this.dialogError = getErrorMessage(err, 'Kayıt silinemedi.'); }
         });
       }
     });
@@ -427,7 +432,7 @@ export class PlannerComponent implements OnInit {
         this.messageService.add({ severity: 'success', summary: 'Görev tamamlandı', detail: task.title });
         this.refetchPlanner();
       },
-      error: err => this.messageService.add({ severity: 'error', summary: 'Hata', detail: this.serverError(err, 'Görev güncellenemedi.') })
+      error: err => this.messageService.add({ severity: 'error', summary: 'Hata', detail: getErrorMessage(err, 'Görev güncellenemedi.') })
     });
   }
 
@@ -444,15 +449,7 @@ export class PlannerComponent implements OnInit {
 
   // ---------- Randevu detayı ----------
 
-  appointmentStatusLabel(a: Appointment): string { return APPOINTMENT_STATUS_LABELS[Number(a.status || 1)]; }
-  appointmentColor(a: Appointment): string { return APPOINTMENT_COLORS[Number(a.status || 1)]; }
-  appointmentEnd(a: Appointment): Date { return new Date(new Date(a.date).getTime() + (a.duration || 30) * 60000); }
-
-  private serverError(err: any, fallback: string): string {
-    const body = err?.error;
-    const fieldErrors: any[] = body?.errors ? Object.values(body.errors).flat() : [];
-    if (fieldErrors.length > 0) return String(fieldErrors[0]);
-    if (body?.detail && err.status !== 500) return body.detail;
-    return fallback;
-  }
+  appointmentStatusLabel(a: Appointment): string { return APPOINTMENT_STATUS_LABELS[a.status ?? AppointmentStatus.Planned]; }
+  appointmentColor(a: Appointment): string { return APPOINTMENT_COLORS[a.status ?? AppointmentStatus.Planned]; }
+  appointmentEnd(a: Appointment): Date { return new Date(appointmentRange(a).end); }
 }

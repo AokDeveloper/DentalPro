@@ -25,7 +25,6 @@ export class AppTopBarComponent {
     profileError = '';
     profile: MyProfile | null = null;
 
-    // 🌟 AuthService'i buraya inject ettik
     constructor(public layoutService: LayoutService, private authService: AuthService) { }
 
     // Üst barda profil ikonunun solunda gösterilen ad soyad (token'dan okunur)
@@ -56,7 +55,6 @@ export class AppTopBarComponent {
         });
     }
 
-    // 🌟 HTML'den çağıracağımız çıkış fonksiyonu
     onLogout() {
         this.profilePanel?.hide();
         this.profile = null;

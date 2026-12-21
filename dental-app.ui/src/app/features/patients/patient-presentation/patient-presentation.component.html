@@ -36,7 +36,7 @@
         <div class="col-12 md:col-6 p-1">
             <div class="flex flex-column h-full surface-card border-round">
                 <div class="flex-grow-1 flex align-items-center justify-content-center bg-black-alpha-90" style="height: 60vh;">
-                    <p-image *ngIf="leftSelectedImage" [src]="getFullImageUrl(leftSelectedImage.imageUrl)" alt="Önce" width="100%" [preview]="true" styleClass="w-full h-full flex align-items-center justify-content-center" imageClass="max-w-full max-h-full object-fit-contain"></p-image>
+                    <p-image *ngIf="leftSelectedImage" [src]="leftSelectedImage.imageUrl" alt="Önce" width="100%" [preview]="true" styleClass="w-full h-full flex align-items-center justify-content-center" imageClass="max-w-full max-h-full object-fit-contain"></p-image>
                     <span *ngIf="!leftSelectedImage" class="text-400">Bu açı için geçmiş kayıt yok</span>
                 </div>
                 <div class="p-2 text-sm text-center text-700 font-italic surface-overlay" style="min-height: 40px;">
@@ -49,7 +49,7 @@
         <div class="col-12 md:col-6 p-1">
             <div class="flex flex-column h-full surface-card border-round">
                 <div class="flex-grow-1 flex align-items-center justify-content-center bg-black-alpha-90" style="height: 60vh;">
-                    <p-image *ngIf="rightSelectedImage" [src]="getFullImageUrl(rightSelectedImage.imageUrl)" alt="Sonra" width="100%" [preview]="true" styleClass="w-full h-full flex align-items-center justify-content-center" imageClass="max-w-full max-h-full object-fit-contain"></p-image>
+                    <p-image *ngIf="rightSelectedImage" [src]="rightSelectedImage.imageUrl" alt="Sonra" width="100%" [preview]="true" styleClass="w-full h-full flex align-items-center justify-content-center" imageClass="max-w-full max-h-full object-fit-contain"></p-image>
                     <span *ngIf="!rightSelectedImage" class="text-400">Bu açı için güncel kayıt yok</span>
                 </div>
                 <div class="p-2 text-sm text-center text-primary font-italic surface-overlay" style="min-height: 40px;">
@@ -74,9 +74,9 @@
     
     <div class="before-after-container" *ngIf="sliderDialogVisible">
         
-        <img [src]="getFullImageUrl(rightSelectedImage.imageUrl)" class="compare-image" alt="Sonra">
+        <img [src]="rightSelectedImage.imageUrl" class="compare-image" alt="Sonra">
 
-        <img [src]="getFullImageUrl(leftSelectedImage.imageUrl)" class="compare-image" alt="Önce"
+        <img [src]="leftSelectedImage.imageUrl" class="compare-image" alt="Önce"
              [style.clip-path]="'polygon(0 0, ' + sliderValue + '% 0, ' + sliderValue + '% 100%, 0 100%)'">
 
         <div class="slider-line" [style.left.%]="sliderValue">

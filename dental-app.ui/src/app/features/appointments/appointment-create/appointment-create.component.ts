@@ -12,135 +12,103 @@ import { MessageService } from 'primeng/api';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { AppointmentService } from '../services/appointment.service';
 import { PatientService } from '../../patients/services/patient.service';
-import { AuthService } from '../../../core/auth/auth.service';
+import { Appointment, AppointmentCreate } from '../../../core/models/appointment';
+import { PatientList } from '../../../core/models/patients/patientList';
+import { getErrorMessage } from '../../../core/utils/http-error';
+import { atTime, toLocalIso } from '../../../core/utils/date-time';
+import { SLOT_MINUTES, WORKDAY_SLOTS, blocksTime, coversMoment } from '../../../core/utils/appointment-slots';
 
 @Component({
   selector: 'app-appointment-create',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule, ToastModule,InputSwitchModule],
+  imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule, ToastModule, InputSwitchModule],
   providers: [MessageService],
   templateUrl: './appointment-create.component.html'
 })
 export class AppointmentCreateComponent implements OnInit {
 
-  appointmentModel: any = {
+  appointmentModel: { patientId: string | null; notes: string; isImportant: boolean } = {
     patientId: null,
     notes: '',
     isImportant: false
   };
 
-  patients: any[] = [];
-  loading: boolean = false;
+  patients: PatientList[] = [];
+  loading = false;
 
-  selectedDate: Date | null = null; 
-  selectedTimes: string[] = []; // Çoklu saat seçimi
-  timeSlots: { time: string, isBooked: boolean }[] = []; 
-  existingAppointments: any[] = []; 
+  selectedDate: Date | null = null;
+  /** Seçilen yarım saatlik bloklar; art arda seçilenler tek uzun randevu olur */
+  selectedTimes: string[] = [];
+  timeSlots: { time: string, isBooked: boolean }[] = [];
+  existingAppointments: Appointment[] = [];
   today: Date = new Date();
 
   constructor(
     private appointmentService: AppointmentService,
     private patientService: PatientService,
     private messageService: MessageService,
-    private router: Router,
-    private authService: AuthService
+    private router: Router
   ) {}
 
- ngOnInit() {
-
+  ngOnInit() {
     this.loadPatients();
     this.loadAppointments();
   }
 
   loadPatients() {
-    this.patientService.getList().subscribe({
-      next: (res: any) => { this.patients = res.patients || res.items || res.data || []; },
+    this.patientService.getAll().subscribe({
+      next: patients => { this.patients = patients; },
       error: () => { this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Hastalar yüklenemedi.' }); }
     });
   }
 
   loadAppointments() {
-    this.appointmentService.getList().subscribe({
-      next: (res: any) => { this.existingAppointments = res.appointments || res.items || res.data || []; },
-      error: () => {}
+    this.appointmentService.getAll().subscribe({
+      next: appointments => { this.existingAppointments = appointments; },
+      error: () => { this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Dolu saatler yüklenemedi.' }); }
     });
   }
 
-  onDateSelect(event: any) {
-    this.selectedDate = event;
-    this.selectedTimes = []; 
+  onDateSelect(date: Date) {
+    this.selectedDate = date;
+    this.selectedTimes = [];
     this.generateTimeSlots();
   }
 
-  // 🌟 YENİ: Süre (Duration) mantığına göre slotun dolu olup olmadığını kontrol eden metot
-  isSlotBooked(h: number, m: number, isToday: boolean, now: Date): boolean {
-      if (!this.selectedDate) return false;
-      
-      // Geçmiş zaman kontrolü
-      if (isToday && (h < now.getHours() || (h === now.getHours() && m <= now.getMinutes()))) {
-          return true;
-      }
-
-      // Döngüdeki bu saati bir Date objesi yap
-      const currentSlotTime = new Date(this.selectedDate);
-      currentSlotTime.setHours(h, m, 0, 0);
-
-      // Mevcut randevuların Başlangıç ve Bitiş(Süre eklendiğinde) zamanları arasına düşüyor mu?
-      for (let app of this.existingAppointments) {
-          if (!app.date) continue;
-          // İptal edilen randevunun saati boşa çıkar, yeni randevu verilebilir
-          if (Number(app.status) === 3) continue;
-          
-          const appStart = new Date(app.date);
-          const durationMinutes = app.duration || 30; // Backend'den gelen süre (YOKSA 30)
-          const appEnd = new Date(appStart.getTime() + durationMinutes * 60000);
-
-          // Eğer kontrol ettiğimiz saat, randevu aralığındaysa DOLUDUR
-          if (currentSlotTime >= appStart && currentSlotTime < appEnd) {
-              return true;
-          }
-      }
-      return false;
+  /** Geçmişte kalan ya da başka bir randevunun süresi içine düşen saat seçilemez */
+  private isSlotBooked(slotStart: Date, now: Date): boolean {
+    if (slotStart <= now) return true;
+    return this.existingAppointments.some(app => app.date && blocksTime(app) && coversMoment(app, slotStart));
   }
 
   generateTimeSlots() {
-    this.timeSlots = [];
-    const now = new Date(); 
-    const isToday = this.selectedDate && this.selectedDate.toDateString() === now.toDateString();
-
-    for (let h = 8; h < 17; h++) {
-      for (let m = 0; m < 60; m += 30) {
-        if (h === 8 && m === 0) continue; 
-
-        const timeString = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
-        
-        this.timeSlots.push({
-          time: timeString,
-          isBooked: this.isSlotBooked(h, m, !!isToday, now) // 🌟 Metoda gönderiyoruz
-        });
-      }
-    }
+    if (!this.selectedDate) { this.timeSlots = []; return; }
+    const now = new Date();
+    this.timeSlots = WORKDAY_SLOTS.map(time => ({
+      time,
+      isBooked: this.isSlotBooked(atTime(this.selectedDate!, time), now)
+    }));
   }
 
-  selectTime(slot: any) {
-    if (slot.isBooked) return; 
+  selectTime(slot: { time: string, isBooked: boolean }) {
+    if (slot.isBooked) return;
 
     const index = this.selectedTimes.indexOf(slot.time);
     if (index > -1) {
-        this.selectedTimes.splice(index, 1);
+      this.selectedTimes.splice(index, 1);
     } else {
-        this.selectedTimes.push(slot.time);
+      this.selectedTimes.push(slot.time);
     }
-    this.selectedTimes.sort(); 
+    this.selectedTimes.sort();
   }
 
-  // Randevu tek parça kaydedilir (başlangıç + süre); seçilen saatler arasında boşluk olmamalı
+  /** Randevu tek parça kaydedilir (başlangıç + süre); seçilen saatler arasında boşluk olmamalı */
   private areSelectedTimesContiguous(): boolean {
-    const minutes = [...this.selectedTimes].sort().map(t => {
+    const minutes = this.selectedTimes.map(t => {
       const [h, m] = t.split(':').map(Number);
       return h * 60 + m;
     });
-    return minutes.every((v, i) => i === 0 || v - minutes[i - 1] === 30);
+    return minutes.every((v, i) => i === 0 || v - minutes[i - 1] === SLOT_MINUTES);
   }
 
   save() {
@@ -154,50 +122,28 @@ export class AppointmentCreateComponent implements OnInit {
       return;
     }
 
-    const currentDoctorId = this.authService.getCurrentDoctorId();
     this.loading = true;
 
-    // 🌟 STRATEJİ: En erken saati bul ve kaç blok seçildiğini hesaplayıp süreyi bul
-    const sortedTimes = [...this.selectedTimes].sort();
-    const startTime = sortedTimes[0]; 
-    const calculatedDuration = this.selectedTimes.length * 30; // Örn: 3 blok seçildiyse 90 dakika
-
-    const finalDateTime = new Date(this.selectedDate);  
-    const [hours, minutes] = startTime.split(':');
-    finalDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
-
-    const year = finalDateTime.getFullYear();
-    const month = (finalDateTime.getMonth() + 1).toString().padStart(2, '0');
-    const day = finalDateTime.getDate().toString().padStart(2, '0');
-    const hoursStr = finalDateTime.getHours().toString().padStart(2, '0');
-    const minutesStr = finalDateTime.getMinutes().toString().padStart(2, '0');
-    
-    const localDateTimeString = `${year}-${month}-${day}T${hoursStr}:${minutesStr}:00`;
-
-    // 🌟 ARTIK TEK BİR KAYIT GÖNDERİYORUZ (Duration Alanı İle Birlikte)
-    const payload: any = {
+    // En erken saat başlangıç, seçilen blok sayısı süre olur (ör. 3 blok = 90 dakika)
+    const duration = this.selectedTimes.length * SLOT_MINUTES;
+    const payload: AppointmentCreate = {
       patientId: this.appointmentModel.patientId,
-      date: localDateTimeString,
-      duration: calculatedDuration, // Backend'deki yeni alana süreyi yolladık
+      date: toLocalIso(atTime(this.selectedDate, this.selectedTimes[0])),
+      duration,
       notes: this.appointmentModel.notes,
-      doctorId: currentDoctorId,
       isImportant: this.appointmentModel.isImportant
     };
 
-    this.appointmentService.add(payload).subscribe({
-      next: (res) => {
-        const mesaj = calculatedDuration > 30 
-          ? `${calculatedDuration} dakikalık randevu başarıyla kaydedildi.` 
+    this.appointmentService.create(payload).subscribe({
+      next: () => {
+        const message = duration > SLOT_MINUTES
+          ? `${duration} dakikalık randevu başarıyla kaydedildi.`
           : 'Randevu başarıyla oluşturuldu.';
-        this.messageService.add({ severity: 'success', summary: 'Başarılı', detail: mesaj });
+        this.messageService.add({ severity: 'success', summary: 'Başarılı', detail: message });
         setTimeout(() => { this.router.navigate(['/appointments']); }, 1000);
       },
-      error: (err) => {
-        const body = err?.error;
-        const fieldErrors: any[] = body?.errors ? Object.values(body.errors).flat() : [];
-        const detail = fieldErrors.length > 0 ? String(fieldErrors[0])
-          : (body?.detail && err.status !== 500 ? body.detail : 'Randevu kaydedilemedi.');
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail, life: 6000 });
+      error: err => {
+        this.messageService.add({ severity: 'error', summary: 'Hata', detail: getErrorMessage(err, 'Randevu kaydedilemedi.'), life: 6000 });
         this.loading = false;
       }
     });

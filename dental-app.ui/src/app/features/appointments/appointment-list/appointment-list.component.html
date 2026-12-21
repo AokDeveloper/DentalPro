@@ -124,7 +124,7 @@
                                         <span [ngClass]="{'text-red-500': appointment.isImportant}">{{ appointment.patientName || 'Belirtilmemiş' }}</span>
                                     </td>
                                     <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" [title]="appointment.notes"> {{ appointment.notes }} </td>
-                                    <td><p-tag [value]="getStatusLabel(appointment.status || 'Pending')" [severity]="getSeverity(appointment.status || 'Pending')"></p-tag></td>
+                                    <td><p-tag [value]="getStatusLabel(appointment.status)" [severity]="getSeverity(appointment.status)"></p-tag></td>
                                     <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" [title]="appointment.completionNotes"> {{ appointment.completionNotes }} </td>                                    
                                     <td>
                                         <div class="flex">
@@ -304,7 +304,7 @@
                                     <span [ngClass]="{'text-red-500': appointment.isImportant}">{{ appointment.patientName || 'Belirtilmemiş' }}</span>
                                 </td>
                                 <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" [title]="appointment.notes"> {{ appointment.notes }} </td>
-                                <td><p-tag [value]="getStatusLabel(appointment.status || 'Pending')" [severity]="getSeverity(appointment.status || 'Pending')"></p-tag></td>
+                                <td><p-tag [value]="getStatusLabel(appointment.status)" [severity]="getSeverity(appointment.status)"></p-tag></td>
                                 <td style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" [title]="appointment.completionNotes"> {{ appointment.completionNotes }} </td>
                                 <td>
                                     <div class="flex">
