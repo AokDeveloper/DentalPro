@@ -1,0 +1,13 @@
+.ol-field-label { font-weight: 600; color: var(--ol-text); }
+
+// Fotoğraf seçme alanı: kesik çizgili braket gibi, seçilince küçük önizleme
+.ol-drop {
+  display: flex; align-items: center; gap: 1rem; min-height: 5.5rem; padding: .85rem 1rem;
+  border: 2px dashed var(--ol-bracket-border); border-radius: var(--ol-radius); background: var(--ol-ground); cursor: pointer;
+  &:hover { border-color: var(--ol-primary); }
+  &:focus-within { outline: 2px solid var(--ol-primary); outline-offset: 2px; }
+  > .pi { font-size: 1.75rem; color: var(--ol-text-secondary); }
+  img { width: 4rem; height: 4rem; flex: none; object-fit: cover; border-radius: var(--ol-radius-sm); }
+}
+.ol-drop-filled { border-style: solid; border-color: var(--ol-line); background: var(--ol-surface); }
+.ol-drop-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; strong { overflow-wrap: anywhere; } }

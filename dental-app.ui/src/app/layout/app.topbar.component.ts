@@ -6,6 +6,7 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { LayoutService } from './service/app.layout.service';
 import { AuthService, MyProfile } from '../core/auth/auth.service';
 import { NAV_ITEMS } from './nav-items';
+import { initialsOf } from '../core/utils/text';
 
 @Component({
     selector: 'app-topbar',
@@ -34,8 +35,7 @@ export class AppTopBarComponent {
     }
 
     get initials(): string {
-        const name = this.profile?.fullName || this.fullName || '';
-        return name.split(' ').filter(p => p).slice(0, 2).map(p => p[0].toLocaleUpperCase('tr-TR')).join('');
+        return initialsOf(this.profile?.fullName || this.fullName);
     }
 
     openProfile(event: Event) {

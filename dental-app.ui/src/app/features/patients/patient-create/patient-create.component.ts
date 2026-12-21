@@ -20,6 +20,10 @@ import { PatientCategoryGroup } from '../../../core/models/patients/patientList'
 import { Supervisor } from '../../../core/models/supervisor';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { parseLocalDate, toLocalDate } from '../../../core/utils/date-time';
+import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
+
+type RequiredField = 'firstName' | 'lastName' | 'tckn' | 'birthDate' | 'phoneNumber';
 
 @Component({
   selector: 'app-patient-create',
@@ -35,7 +39,8 @@ import { parseLocalDate, toLocalDate } from '../../../core/utils/date-time';
     ButtonModule, 
     DropdownModule,
     MultiSelectModule,
-    InputTextareaModule
+    InputTextareaModule,
+    PageHeaderComponent
   ],
   templateUrl: './patient-create.component.html'
 })
@@ -53,6 +58,9 @@ export class PatientCreateComponent implements OnInit {
   };
 
   loading: boolean = false;
+  /** Kaydet'e basıldıktan sonra eksik alanların altında uyarı görünür */
+  submitted = false;
+  readonly isPhone = mediaQuery(PHONE_QUERY);
 
   // Düzenleme modu: /patients/edit/:id adresinden açılınca dolu gelir
   editPatientId: string | null = null;
@@ -140,26 +148,27 @@ export class PatientCreateComponent implements OnInit {
     });
   }
 
-  save() {
-    // Sunucu bu alanların hepsini zorunlu tutuyor (TCKN ve doğum tarihi boş giderse kayıt reddedilir)
-    if (!this.patientModel.firstName || !this.patientModel.lastName || !this.patientModel.tckn
-        || !this.patientModel.birthDate || !this.patientModel.phoneNumber) {
-      this.messageService.add({ 
-        severity: 'warn', 
-        summary: 'Uyarı', 
-        detail: 'Lütfen Ad, Soyad, T.C. Kimlik Numarası, Doğum Tarihi ve Telefon Numarası alanlarını doldurunuz.' 
-      });
-      return;
-    }
+  missing(field: RequiredField): boolean {
+    return this.submitted && !this.patientModel[field];
+  }
 
-    if (this.patientModel.tckn.length !== 11) {
-      this.messageService.add({ 
-        severity: 'warn', 
-        summary: 'Uyarı', 
-        detail: 'T.C. Kimlik Numarası 11 haneli olmalıdır.' 
-      });
+  tcknError(): string | null {
+    if (!this.submitted) return null;
+    const tckn: string = this.patientModel.tckn || '';
+    if (!tckn) return 'TC kimlik numarasını yazın.';
+    return tckn.length === 11 ? null : `11 hane olmalı, şu an ${tckn.length} hane.`;
+  }
+
+  save() {
+    this.submitted = true;
+    const fields: RequiredField[] = ['firstName', 'lastName', 'tckn', 'birthDate', 'phoneNumber'];
+    if (fields.some(f => this.missing(f)) || this.tcknError()) {
+      this.messageService.add({ severity: 'warn', summary: 'Eksik bilgi var', detail: 'İşaretli alanları doldurup tekrar kaydedin.' });
+      // Telefonda uyarının görünmesi için ilk eksik alana git
+      setTimeout(() => document.querySelector('.ol-field-error')?.closest('.ol-field')?.querySelector<HTMLElement>('input, textarea')?.focus());
       return;
     }
+    if (this.loading) return;
 
     this.loading = true;
 
@@ -178,11 +187,11 @@ export class PatientCreateComponent implements OnInit {
       this.patientService.update(this.editPatientId!, payload).subscribe({
         next: () => {
           // Bildirim uygulama genelinde gösterildiği için sayfa değişince de görünmeye devam eder
-          this.messageService.add({ severity: 'success', summary: 'Başarılı', detail: 'Hasta bilgileri güncellendi.' });
+          this.messageService.add({ severity: 'success', summary: 'Kaydedildi', detail: `${payload.firstName} ${payload.lastName} adlı hastanın bilgileri güncellendi.` });
           this.router.navigate(['/patients']);
         },
         error: (err) => {
-          this.messageService.add({ severity: 'error', summary: 'Hata', detail: getErrorMessage(err, 'Hasta bilgileri güncellenirken bir sorun oluştu.'), life: 6000 });
+          this.messageService.add({ severity: 'error', summary: 'Kaydedilemedi', detail: getErrorMessage(err, 'Bir sorun oluştu, biraz sonra tekrar deneyin.'), life: 6000 });
           this.loading = false;
         }
       });
@@ -191,21 +200,11 @@ export class PatientCreateComponent implements OnInit {
 
     this.patientService.create(payload).subscribe({
       next: () => {
-        this.messageService.add({ 
-          severity: 'success', 
-          summary: 'Başarılı', 
-          detail: 'Hasta kaydı başarıyla oluşturuldu.' 
-        });
-        
+        this.messageService.add({ severity: 'success', summary: 'Hasta kaydedildi', detail: `${payload.firstName} ${payload.lastName} listeye eklendi.` });
         this.router.navigate(['/patients']);
       },
       error: (err) => {
-        this.messageService.add({ 
-          severity: 'error', 
-          summary: 'Hata', 
-          detail: getErrorMessage(err, 'Hasta kaydedilirken bir sorun oluştu.'),
-          life: 6000
-        });
+        this.messageService.add({ severity: 'error', summary: 'Kaydedilemedi', detail: getErrorMessage(err, 'Bir sorun oluştu, biraz sonra tekrar deneyin.'), life: 6000 });
         this.loading = false;
       }
     });

@@ -1,39 +1,35 @@
-<div class="card border-round shadow-2 p-4 surface-card">
-    <h3 class="text-primary mb-4 border-bottom-1 surface-border pb-2">Hasta Fotoğrafı Yükle</h3>
-
-    <div class="p-fluid grid">
-        <div class="field col-12 md:col-6">
-            <label class="font-bold">Fotoğraf Tipi (Açı) *</label>
-            <p-dropdown [options]="angleTypes" [(ngModel)]="selectedAngle" placeholder="Açı Seçiniz"></p-dropdown>
-        </div>
-
-        <div class="field col-12 md:col-6">
-            <label class="font-bold">Klinik Çekim Tarihi *</label>
-            <p-calendar [(ngModel)]="recordDate" dateFormat="dd.mm.yy" [showIcon]="true"></p-calendar>
-        </div>
-
-        <div class="field col-12">
-            <label class="font-bold">Klinik Notlar (Opsiyonel)</label>
-            <textarea pInputTextarea [(ngModel)]="notes" rows="3" placeholder="Örn: Alt çeneye elastik eklendi..."></textarea>
-        </div>
-
-        <div class="field col-12 mt-3">
-            <label class="font-bold">Fotoğraf Dosyası *</label>
-            <p-fileUpload 
-                #fileUploadControl
-                mode="basic" 
-                chooseLabel="Bilgisayardan Seç" 
-                chooseIcon="pi pi-image"
-                accept="image/jpeg,image/png,image/webp" 
-                maxFileSize="20971520" 
-                (onSelect)="onFileSelect($event)"
-                styleClass="p-button-outlined p-button-secondary w-full">
-            </p-fileUpload>
-            <small class="text-500 mt-1 block" *ngIf="selectedFile">Seçilen: {{ selectedFile.name }}</small>
-        </div>
-
-        <div class="col-12 flex justify-content-end mt-4 border-top-1 surface-border pt-4">
-            <button pButton pRipple label="Kaydet ve Yükle" icon="pi pi-cloud-upload" class="p-button-primary w-full md:w-auto" (click)="upload()"></button>
-        </div>
+<div class="ol-form-grid">
+    <div class="ol-field">
+        <label for="up-type">Fotoğraf türü</label>
+        <p-dropdown inputId="up-type" [options]="angleTypes" [(ngModel)]="selectedAngle" appendTo="body"></p-dropdown>
     </div>
+
+    <div class="ol-field">
+        <label for="up-date">Çekim tarihi</label>
+        <p-calendar inputId="up-date" [(ngModel)]="recordDate" dateFormat="dd.mm.yy" [showIcon]="true" [maxDate]="today"
+                    appendTo="body" [touchUI]="isPhone()"></p-calendar>
+    </div>
+
+    <div class="ol-field ol-span-2">
+        <span class="ol-field-label" id="up-file-label">Fotoğraf</span>
+        <!-- Telefonda dokununca kamera veya galeri açılır -->
+        <label class="ol-drop" [class.ol-drop-filled]="selectedFile" aria-labelledby="up-file-label">
+            <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" class="p-hidden-accessible" (change)="onFileChange($event)" />
+            <img *ngIf="previewUrl; else fileIcon" [src]="previewUrl" alt="Seçilen fotoğraf" />
+            <ng-template #fileIcon><i class="pi pi-image" aria-hidden="true"></i></ng-template>
+            <span class="ol-drop-text">
+                <strong>{{ selectedFile ? selectedFile.name : 'Fotoğraf seçin' }}</strong>
+                <span class="ol-muted">{{ selectedFile ? 'Değiştirmek için tekrar dokunun' : 'JPEG, PNG veya WebP, en fazla 20 MB' }}</span>
+            </span>
+        </label>
+    </div>
+
+    <div class="ol-field ol-span-2">
+        <label for="up-notes">Not <span class="ol-muted">(isteğe bağlı)</span></label>
+        <textarea id="up-notes" pInputTextarea rows="3" [(ngModel)]="notes" placeholder="Örn: Alt çeneye elastik eklendi"></textarea>
+    </div>
+</div>
+
+<div class="ol-form-actions">
+    <button pButton type="button" icon="pi pi-cloud-upload" label="Fotoğrafı yükle" [loading]="uploading" (click)="upload()"></button>
 </div>
