@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, ViewChild, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -18,8 +18,6 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
 import { CalendarModule } from 'primeng/calendar';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { CheckboxModule } from 'primeng/checkbox';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { Observable } from 'rxjs';
 
@@ -30,6 +28,10 @@ import { dangerConfirmation } from '../../shared/confirm';
 import { toLocalIso } from '../../core/utils/date-time';
 import { appointmentRange } from '../../core/utils/appointment-slots';
 import { PlannerEvent, PlannerEventPayload, PlannerEventType, PlannerService } from './services/planner.service';
+import { mediaQuery, PHONE_QUERY } from '../../core/utils/media';
+import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
+import { StatusBadgeComponent } from '../../shared/status-badge/status-badge.component';
+import { OpenTasksComponent } from './open-tasks/open-tasks.component';
 
 interface EventForm {
   title: string;
@@ -41,53 +43,64 @@ interface EventForm {
   isCompleted: boolean;
 }
 
-const TYPE_META: Record<number, { label: string, color: string, icon: string }> = {
-  [PlannerEventType.Not]: { label: 'Not', color: '#F59E0B', icon: 'pi pi-pencil' },
-  [PlannerEventType.Toplanti]: { label: 'Toplantı', color: '#6366F1', icon: 'pi pi-users' },
-  [PlannerEventType.Gorev]: { label: 'Görev', color: '#14B8A6', icon: 'pi pi-check-square' },
-  [PlannerEventType.Hatirlatma]: { label: 'Hatırlatma', color: '#EC4899', icon: 'pi pi-bell' }
+/** Kayıt türleri: renkler planner.styles.scss içinde (.ol-ev-note vb.), açık ve koyu temaya göre */
+const TYPE_META: Record<number, { label: string, plural: string, cls: string, icon: string }> = {
+  [PlannerEventType.Not]: { label: 'Not', plural: 'Notlar', cls: 'note', icon: 'pi pi-pencil' },
+  [PlannerEventType.Toplanti]: { label: 'Toplantı', plural: 'Toplantılar', cls: 'meeting', icon: 'pi pi-users' },
+  [PlannerEventType.Gorev]: { label: 'Görev', plural: 'Görevler', cls: 'task', icon: 'pi pi-check-square' },
+  [PlannerEventType.Hatirlatma]: { label: 'Hatırlatma', plural: 'Hatırlatmalar', cls: 'reminder', icon: 'pi pi-bell' }
 };
 
-// Randevu renkleri randevular ekranıyla aynı anlamda: planlandı, tamamlandı, iptal, gelmedi
-const APPOINTMENT_COLORS: Record<AppointmentStatus, string> = {
-  [AppointmentStatus.Planned]: '#3B82F6',
-  [AppointmentStatus.Completed]: '#22C55E',
-  [AppointmentStatus.Cancelled]: '#EF4444',
-  [AppointmentStatus.NoShow]: '#F97316'
+// Randevular durum rengiyle çizilir, Randevular ekranıyla aynı anlamda
+const APPOINTMENT_CLASS: Record<AppointmentStatus, string> = {
+  [AppointmentStatus.Planned]: 'planned',
+  [AppointmentStatus.Completed]: 'completed',
+  [AppointmentStatus.Cancelled]: 'cancelled',
+  [AppointmentStatus.NoShow]: 'noshow'
 };
+
+const TYPES = [PlannerEventType.Not, PlannerEventType.Toplanti, PlannerEventType.Gorev, PlannerEventType.Hatirlatma];
+
+type ViewName = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listWeek';
+const VIEW_LABELS: Record<ViewName, string> = { dayGridMonth: 'Ay', timeGridWeek: 'Hafta', timeGridDay: 'Gün', listWeek: 'Ajanda' };
+/** Telefonda haftalık görünüm yedi dar sütuna düştüğü için sunulmaz */
+const PHONE_VIEWS: ViewName[] = ['timeGridDay', 'listWeek', 'dayGridMonth'];
+const DESKTOP_VIEWS: ViewName[] = ['dayGridMonth', 'timeGridWeek', 'timeGridDay', 'listWeek'];
 
 @Component({
   selector: 'app-planner',
   standalone: true,
   imports: [
     CommonModule, FormsModule, RouterModule, FullCalendarModule,
-    ButtonModule, DialogModule, InputTextModule, InputTextareaModule, CalendarModule, InputSwitchModule,
-    CheckboxModule, SelectButtonModule, TooltipModule
+    ButtonModule, DialogModule, InputTextModule, InputTextareaModule, CalendarModule, InputSwitchModule, CheckboxModule,
+    PageHeaderComponent, StatusBadgeComponent, OpenTasksComponent
   ],
-  // Stiller (FullCalendar tema uyumu) global: app/features/planner/planner.styles.scss
+  // Stiller (FullCalendar tema uyumu ve ekranın kendisi) global: app/features/planner/planner.styles.scss
   templateUrl: './planner.component.html'
 })
-export class PlannerComponent implements OnInit {
+export class PlannerComponent {
 
   @ViewChild('calendar') calendarComponent!: FullCalendarComponent;
+  @ViewChild(OpenTasksComponent) openTasks?: OpenTasksComponent;
+
+  readonly isPhone = mediaQuery(PHONE_QUERY);
 
   // Üstteki filtre düğmeleri: hangi kayıtlar takvimde görünsün
   filterItems = [
-    { key: 'appointments', label: 'Randevular', color: APPOINTMENT_COLORS[AppointmentStatus.Planned], icon: 'pi pi-calendar' },
-    ...[PlannerEventType.Not, PlannerEventType.Toplanti, PlannerEventType.Gorev, PlannerEventType.Hatirlatma]
-      .map(t => ({ key: String(t), label: this.pluralLabel(t), color: TYPE_META[t].color, icon: TYPE_META[t].icon }))
+    { key: 'appointments', label: 'Randevular', cls: 'planned' },
+    ...TYPES.map(t => ({ key: String(t), label: TYPE_META[t].plural, cls: TYPE_META[t].cls }))
   ];
   activeFilters = new Set<string>(this.filterItems.map(f => f.key));
 
-  typeOptions = [PlannerEventType.Not, PlannerEventType.Toplanti, PlannerEventType.Gorev, PlannerEventType.Hatirlatma]
-    .map(t => ({ label: TYPE_META[t].label, value: t, icon: TYPE_META[t].icon }));
+  typeOptions = TYPES.map(t => ({ label: TYPE_META[t].label, value: t, icon: TYPE_META[t].icon, cls: TYPE_META[t].cls }));
+
+  // Takvimin üst satırı: başlık, önceki/sonraki ve görünüm seçimi
+  title = '';
+  currentView: ViewName = this.initialView();
+  todayInView = true;
 
   // Randevular bir kez yüklenir; filtre değişince tekrar istenmez
   private appointmentsCache: Appointment[] | null = null;
-
-  // Açık görevler (iş takibi listesi)
-  openTasks: PlannerEvent[] = [];
-  openTasksLoading = true;
 
   // Kayıt ekleme/düzenleme penceresi
   eventDialogVisible = false;
@@ -103,8 +116,8 @@ export class PlannerComponent implements OnInit {
   calendarOptions: CalendarOptions = {
     plugins: [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin],
     locale: trLocale,
-    initialView: localStorage.getItem('plannerView') || 'timeGridWeek',
-    headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek' },
+    initialView: this.currentView,
+    headerToolbar: false,
     firstDay: 1,
     height: 'auto',
     nowIndicator: true,
@@ -112,6 +125,8 @@ export class PlannerComponent implements OnInit {
     slotMaxTime: '21:00:00',
     scrollTime: '08:00:00',
     slotDuration: '00:30:00',
+    allDayText: 'Tüm gün',
+    noEventsText: 'Bu aralıkta kayıt yok',
     slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     businessHours: { daysOfWeek: [1, 2, 3, 4, 5], startTime: '08:30', endTime: '17:00' },
@@ -127,12 +142,21 @@ export class PlannerComponent implements OnInit {
     eventClick: arg => this.onEventClick(arg),
     eventDrop: arg => this.onEventMoved(arg),
     eventResize: arg => this.onEventMoved(arg),
-    datesSet: arg => localStorage.setItem('plannerView', arg.view.type),
+    datesSet: arg => {
+      localStorage.setItem('plannerView', arg.view.type);
+      const now = Date.now();
+      // Takvim kendi çizim döngüsünde çağırır; başlık bir sonraki turda güncellenir
+      queueMicrotask(() => {
+        this.title = arg.view.title;
+        this.currentView = arg.view.type as ViewName;
+        this.todayInView = now >= arg.view.currentStart.getTime() && now < arg.view.currentEnd.getTime();
+      });
+    },
     eventDidMount: info => {
       const p: PlannerEvent | undefined = info.event.extendedProps['planner'];
       const a: Appointment | undefined = info.event.extendedProps['appointment'];
-      const tip = p ? [TYPE_META[p.type]?.label, p.description].filter(Boolean).join(' · ')
-                    : a ? `Randevu · ${APPOINTMENT_STATUS_LABELS[a.status ?? AppointmentStatus.Planned]}${a.notes ? ' · ' + a.notes : ''}` : '';
+      const tip = p ? [TYPE_META[p.type]?.label, p.description].filter(Boolean).join(': ')
+                    : a ? [`Randevu, ${APPOINTMENT_STATUS_LABELS[a.status ?? AppointmentStatus.Planned]}`, a.isImportant ? 'önemli' : '', a.notes].filter(Boolean).join(', ') : '';
       if (tip) info.el.setAttribute('title', tip);
     }
   };
@@ -144,9 +168,21 @@ export class PlannerComponent implements OnInit {
     private confirmationService: ConfirmationService
   ) {}
 
-  ngOnInit() {
-    this.loadOpenTasks();
+  // ---------- Üst satır: tarih aralığı ve görünüm ----------
+
+  private initialView(): ViewName {
+    const saved = localStorage.getItem('plannerView') as ViewName | null;
+    if (this.isPhone()) return saved && PHONE_VIEWS.includes(saved) ? saved : saved === 'timeGridWeek' ? 'timeGridDay' : 'listWeek';
+    return saved && DESKTOP_VIEWS.includes(saved) ? saved : 'timeGridWeek';
   }
+
+  /** Görünüm düğmeleri; dizi ekran sınıfı değişmedikçe aynı kalır (düğmeler her çizimde yeniden oluşmasın) */
+  readonly views = computed(() => (this.isPhone() ? PHONE_VIEWS : DESKTOP_VIEWS).map(name => ({ name, label: VIEW_LABELS[name] })));
+
+  prev() { this.calendarComponent.getApi().prev(); }
+  next() { this.calendarComponent.getApi().next(); }
+  goToday() { this.calendarComponent.getApi().today(); }
+  changeView(view: ViewName) { this.calendarComponent.getApi().changeView(view); }
 
   // ---------- Takvim veri kaynakları ----------
 
@@ -176,18 +212,14 @@ export class PlannerComponent implements OnInit {
 
   private appointmentToEvent(a: Appointment): EventInput {
     const status: AppointmentStatus = a.status ?? AppointmentStatus.Planned;
-    const end = new Date(appointmentRange(a).end);
-    const color = a.isImportant && status === AppointmentStatus.Planned ? '#A855F7' : APPOINTMENT_COLORS[status] || APPOINTMENT_COLORS[AppointmentStatus.Planned];
     return {
       id: 'appt-' + a.id,
       title: a.patientName || 'Randevu',
       start: a.date,
-      end: toLocalIso(end),
-      backgroundColor: color,
-      borderColor: color,
-      textColor: '#ffffff',
-      editable: false,                  // Randevu saati Randevular ekranındaki "Saatini Değiştir" ile değişir
-      classNames: ['planner-appointment', ...(status === AppointmentStatus.Cancelled ? ['planner-cancelled'] : [])],
+      end: toLocalIso(new Date(appointmentRange(a).end)),
+      editable: false,                  // Randevu saati Randevular ekranındaki "Saati değiştir" ile değişir
+      classNames: ['ol-ev', 'ol-ev-' + APPOINTMENT_CLASS[status], ...(a.isImportant ? ['ol-ev-important'] : []),
+        ...(status === AppointmentStatus.Cancelled ? ['ol-ev-struck'] : [])],
       extendedProps: { appointment: a }
     };
   }
@@ -200,10 +232,7 @@ export class PlannerComponent implements OnInit {
       start: e.start,
       end: e.end,
       allDay: e.allDay,
-      backgroundColor: meta.color,
-      borderColor: meta.color,
-      textColor: '#ffffff',
-      classNames: e.isCompleted ? ['planner-completed'] : [],
+      classNames: ['ol-ev', 'ol-ev-' + meta.cls, ...(e.isCompleted ? ['ol-ev-struck', 'ol-ev-done'] : [])],
       extendedProps: { planner: e }
     };
   }
@@ -218,10 +247,6 @@ export class PlannerComponent implements OnInit {
     if (this.activeFilters.has(key)) this.activeFilters.delete(key);
     else this.activeFilters.add(key);
     this.calendarComponent?.getApi().refetchEvents();
-  }
-
-  private pluralLabel(t: PlannerEventType): string {
-    return { 1: 'Notlar', 2: 'Toplantılar', 3: 'Görevler', 4: 'Hatırlatmalar' }[t] as string;
   }
 
   // ---------- Takvim etkileşimleri ----------
@@ -265,11 +290,11 @@ export class PlannerComponent implements OnInit {
     this.plannerService.update(p.id, payload).subscribe({
       next: () => {
         ev.setExtendedProp('planner', { ...p, ...payload });
-        if (p.type === PlannerEventType.Gorev) this.loadOpenTasks();
+        if (p.type === PlannerEventType.Gorev) this.openTasks?.reload();
       },
       error: err => {
         arg.revert();
-        this.messageService.add({ severity: 'error', summary: 'Taşınamadı', detail: getErrorMessage(err, 'Kayıt taşınamadı.') });
+        this.messageService.add({ severity: 'error', summary: 'Kayıt taşınamadı', detail: getErrorMessage(err, 'Bir sorun oluştu, biraz sonra tekrar deneyin.') });
       }
     });
   }
@@ -338,13 +363,12 @@ export class PlannerComponent implements OnInit {
     }
   }
 
-  get typeColor(): string { return TYPE_META[this.form.type]?.color || '#64748B'; }
   typeMeta(t: PlannerEventType) { return TYPE_META[t]; }
 
   save() {
     const f = this.form;
-    if (!f.title?.trim()) { this.dialogError = 'Lütfen bir başlık girin.'; return; }
-    if (!f.start || !f.end) { this.dialogError = 'Lütfen başlangıç ve bitiş zamanını seçin.'; return; }
+    if (!f.title?.trim()) { this.dialogError = 'Başlığı yazın.'; return; }
+    if (!f.start || !f.end) { this.dialogError = 'Başlangıcı ve bitişi seçin.'; return; }
 
     let start: Date, end: Date;
     if (f.allDay) {
@@ -353,7 +377,7 @@ export class PlannerComponent implements OnInit {
       if (end <= start) { this.dialogError = 'Bitiş günü başlangıç gününden önce olamaz.'; return; }
     } else {
       start = f.start; end = f.end;
-      if (end <= start) { this.dialogError = 'Bitiş saati başlangıçtan sonra olmalıdır.'; return; }
+      if (end <= start) { this.dialogError = 'Bitiş saati başlangıçtan sonra olmalı.'; return; }
     }
 
     const payload: PlannerEventPayload = {
@@ -378,7 +402,7 @@ export class PlannerComponent implements OnInit {
         this.eventDialogVisible = false;
         this.messageService.add({ severity: 'success', summary: 'Kaydedildi', detail: `${TYPE_META[payload.type].label}: ${payload.title}` });
         this.refetchPlanner();
-        this.loadOpenTasks();
+        this.openTasks?.reload();
       },
       error: err => {
         this.saving = false;
@@ -398,9 +422,9 @@ export class PlannerComponent implements OnInit {
         this.plannerService.delete(e.id).subscribe({
           next: () => {
             this.eventDialogVisible = false;
-            this.messageService.add({ severity: 'success', summary: 'Silindi', detail: e.title });
+            this.messageService.add({ severity: 'success', summary: 'Kayıt silindi', detail: e.title });
             this.refetchPlanner();
-            this.loadOpenTasks();
+            this.openTasks?.reload();
           },
           error: err => { this.dialogError = getErrorMessage(err, 'Kayıt silinemedi.'); }
         });
@@ -408,42 +432,27 @@ export class PlannerComponent implements OnInit {
     }));
   }
 
-  // ---------- Açık görevler (iş takibi) ----------
-
-  loadOpenTasks() {
-    this.openTasksLoading = true;
-    this.plannerService.getOpenTasks().subscribe({
-      next: tasks => { this.openTasks = tasks; this.openTasksLoading = false; },
-      error: () => { this.openTasksLoading = false; }
-    });
-  }
-
-  completeTask(task: PlannerEvent) {
-    const { id, ...rest } = task;
-    this.plannerService.update(id, { ...rest, isCompleted: true }).subscribe({
-      next: () => {
-        this.openTasks = this.openTasks.filter(t => t.id !== id);
-        this.messageService.add({ severity: 'success', summary: 'Görev tamamlandı', detail: task.title });
-        this.refetchPlanner();
-      },
-      error: err => this.messageService.add({ severity: 'error', summary: 'Hata', detail: getErrorMessage(err, 'Görev güncellenemedi.') })
-    });
-  }
-
-  // Görevin son günü (tüm gün kayıtlarında bitiş hariç olduğu için bir gün geri alınır)
-  taskDueDate(t: PlannerEvent): Date {
-    const end = new Date(t.end);
-    if (t.allDay) end.setDate(end.getDate() - 1);
-    return end;
-  }
-
-  isOverdue(t: PlannerEvent): boolean {
-    return new Date(t.end).getTime() < Date.now();
+  /** Açık görevler kartında bir görev tamamlandı: takvimde de üstü çizilsin */
+  onTaskCompleted() {
+    this.refetchPlanner();
   }
 
   // ---------- Randevu detayı ----------
 
-  appointmentStatusLabel(a: Appointment): string { return APPOINTMENT_STATUS_LABELS[a.status ?? AppointmentStatus.Planned]; }
-  appointmentColor(a: Appointment): string { return APPOINTMENT_COLORS[a.status ?? AppointmentStatus.Planned]; }
   appointmentEnd(a: Appointment): Date { return new Date(appointmentRange(a).end); }
+
+  noteLabel(status: AppointmentStatus | undefined): string {
+    switch (status) {
+      case AppointmentStatus.Completed: return 'Yapılan işlem';
+      case AppointmentStatus.NoShow: return 'Gelmeme sebebi';
+      case AppointmentStatus.Cancelled: return 'İptal sebebi';
+      default: return 'Not';
+    }
+  }
+
+  /** Randevular ekranı bugün görünümünde açılsın */
+  openAppointments() {
+    this.appointmentDialogVisible = false;
+    sessionStorage.setItem('appointmentsView', 'today');
+  }
 }
