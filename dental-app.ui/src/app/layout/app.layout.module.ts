@@ -8,6 +8,7 @@ import { AppLayoutComponent } from './app.layout.component';
 import { AppTopBarComponent } from './app.topbar.component';
 import { AppBottomNavComponent } from './app.bottomnav.component';
 import { AppFooterComponent } from './app.footer.component';
+import { LogoComponent } from '../shared/logo/logo.component';
 
 @NgModule({
     declarations: [
@@ -21,7 +22,8 @@ import { AppFooterComponent } from './app.footer.component';
         BrowserAnimationsModule,
         RouterModule,
         OverlayPanelModule,
-        ButtonModule
+        ButtonModule,
+        LogoComponent
     ],
     exports: [AppLayoutComponent]
 })

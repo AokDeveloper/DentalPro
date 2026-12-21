@@ -6,11 +6,7 @@
   display: flex; flex-direction: column; padding: max(2.5rem, env(safe-area-inset-top)) 3rem 2.5rem max(3rem, env(safe-area-inset-left));
   background: var(--ol-chrome-bg); color: var(--ol-chrome-text);
 }
-.ol-login-logo {
-  display: flex; align-items: center; gap: .5rem;
-  img { height: 44px; width: auto; }
-  span { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; }
-}
+.ol-login-logo { align-self: flex-start; font-size: 2rem; }
 .ol-login-arch { width: min(100%, 400px); margin: auto auto 2rem; padding-top: 2.5rem; }
 .ol-login-lead { margin: 0 auto; max-width: 30ch; font-size: 1.3rem; font-weight: 600; line-height: 1.35; text-align: center; }
 .ol-login-org { margin: auto 0 0; padding-top: 2.5rem; color: var(--ol-chrome-text-muted); line-height: 1.45; }
@@ -32,7 +28,7 @@
 @media (max-width: 899.98px) {
   .ol-login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .ol-login-brand { padding: max(1.25rem, env(safe-area-inset-top)) 1.5rem 1.5rem; }
-  .ol-login-logo img { height: 36px; }
+  .ol-login-logo { font-size: 1.6rem; }
   .ol-login-arch { width: min(62%, 240px); margin: 0 auto; padding-top: 1rem; }
   .ol-login-lead, .ol-login-org { display: none; }
   .ol-login-side { align-items: flex-start; padding-top: 2rem; }

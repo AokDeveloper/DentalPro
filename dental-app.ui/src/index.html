@@ -8,7 +8,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <!-- Ana ekrana eklenince tam ekran, uygulama gibi açılması için (PWA) -->
-    <link rel="icon" href="favicon.ico">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="assets/brand/ortholife-icon.svg">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#1B1F3B">
     <meta name="mobile-web-app-capable" content="yes">
@@ -32,6 +33,7 @@
                     document.documentElement.style.colorScheme = 'dark';
                     document.documentElement.style.setProperty('--splash-bg', '#0F1226');
                     document.documentElement.style.setProperty('--splash-text', '#E6E8F2');
+                    document.documentElement.style.setProperty('--splash-accent', '#7C95FF');
                     document.querySelector('meta[name=theme-color]').setAttribute('content', '#14172E');
                 }
             } catch (e) { }
@@ -42,9 +44,9 @@
 <body>
     <app-root>
         <!-- Uygulama yüklenene kadar görünen açılış ekranı (Angular açılınca otomatik kaybolur) -->
-        <div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--splash-bg,#F4F5F9);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-            <img src="assets/layout/images/logo-ortho.png" alt="" style="height:96px;">
-            <div style="margin-top:16px;font-size:24px;font-weight:700;color:var(--splash-text,#1B1F3B);">OrthoLife</div>
+        <div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--splash-bg,#F4F5F9);">
+            <img src="assets/brand/ortholife-icon.svg" alt="" width="88" height="88">
+            <div role="img" aria-label="OrthoLife" style="font-family:'Bricolage Grotesque Variable',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:30px;font-weight:750;font-variation-settings:'opsz' 96;letter-spacing:-0.035em;line-height:1;color:var(--splash-text,#1B1F3B);">OrthoL<span style="position:relative;">ı<span style="position:absolute;top:.195em;left:50%;width:.17em;height:.17em;margin-left:-.075em;border-radius:.045em;background:var(--splash-accent,#2450E0);"></span></span>fe</div>
         </div>
     </app-root>
 </body>
