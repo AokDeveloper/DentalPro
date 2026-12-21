@@ -1,0 +1,74 @@
+/* FullCalendar'ı uygulamanın açık/koyu temasına uydurur (değişkenler PrimeNG temasından gelir) */
+.planner .fc {
+    --fc-border-color: var(--surface-border);
+    --fc-page-bg-color: var(--surface-card);
+    --fc-neutral-bg-color: var(--surface-ground);
+    --fc-neutral-text-color: var(--text-color-secondary);
+    --fc-today-bg-color: rgba(99, 102, 241, 0.08);
+    --fc-highlight-color: rgba(99, 102, 241, 0.18);
+    --fc-non-business-color: rgba(128, 128, 128, 0.07);
+    --fc-list-event-hover-bg-color: var(--surface-hover);
+    --fc-now-indicator-color: #ef4444;
+    --fc-button-bg-color: var(--primary-color);
+    --fc-button-border-color: var(--primary-color);
+    --fc-button-text-color: var(--primary-color-text);
+    --fc-button-hover-bg-color: var(--primary-600);
+    --fc-button-hover-border-color: var(--primary-600);
+    --fc-button-active-bg-color: var(--primary-700);
+    --fc-button-active-border-color: var(--primary-700);
+    color: var(--text-color);
+    font-size: 0.9rem;
+
+    .fc-toolbar-title { font-size: 1.25rem; font-weight: 600; text-transform: capitalize; }
+    .fc-button { border-radius: 6px; padding: 0.4rem 0.75rem; text-transform: capitalize; box-shadow: none !important; }
+    .fc-col-header-cell-cushion, .fc-daygrid-day-number, .fc-list-day-text, .fc-list-day-side-text {
+        color: var(--text-color);
+        text-decoration: none;
+    }
+    .fc-col-header-cell-cushion { padding: 6px 4px; font-weight: 600; }
+    .fc-timegrid-slot { height: 2.4em; }
+    .fc-event { cursor: pointer; border-radius: 4px; }
+    .fc-list-event-title a { color: var(--text-color); }
+    .fc-daygrid-more-link { color: var(--primary-color); }
+    .fc-popover { background: var(--surface-overlay); }
+    .fc-popover-header { background: var(--surface-ground); color: var(--text-color); }
+}
+
+/* Tamamlanan görevler ve iptal edilen randevular üstü çizili */
+.planner .fc .planner-completed { opacity: 0.6; }
+.planner .fc .planner-completed .fc-event-title,
+.planner .fc .planner-cancelled .fc-event-title { text-decoration: line-through; }
+
+/* Filtre düğmeleri */
+.planner-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--chip-color);
+    background: color-mix(in srgb, var(--chip-color) 12%, transparent);
+    color: var(--text-color);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, background 0.15s;
+    i { color: var(--chip-color); font-size: 0.8rem; }
+}
+.planner-filter-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--chip-color); }
+.planner-filter-off { opacity: 0.45; background: transparent; border-style: dashed; }
+
+.planner-task { border: 1px solid var(--surface-border); border-left: 3px solid #14B8A6; }
+.planner-task:hover { background: var(--surface-hover); }
+
+.planner-status { color: #fff; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 999px; }
+
+/* Tür seçimi: seçili düğme türün rengini alır */
+.planner-form .planner-type-select {
+    display: flex;
+    flex-wrap: wrap;
+    .p-button { flex: 1 1 auto; justify-content: center; }
+    .p-button.p-highlight,
+    .p-button.p-highlight:hover { background: var(--type-color); border-color: var(--type-color); color: #fff; }
+    .p-button.p-highlight .pi { color: #fff; }
+}
