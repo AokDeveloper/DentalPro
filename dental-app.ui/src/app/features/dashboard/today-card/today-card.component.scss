@@ -1,0 +1,25 @@
+:host { display: block; padding: 1.1rem 1.25rem 1.25rem; }
+.ol-next {
+  display: grid; grid-template-columns: auto 22px minmax(0, 1fr) auto; align-items: center; gap: .9rem; margin-top: 1.25rem;
+  padding: .9rem 1rem; border-radius: var(--ol-radius); background: var(--ol-primary-soft);
+}
+.ol-next-when { display: flex; flex-direction: column; strong { font-size: 1.5rem; font-weight: 700; line-height: 1.1; } small { font-size: .86rem; color: var(--ol-text-secondary); } }
+.ol-next-who {
+  display: flex; flex-direction: column; min-width: 0;
+  strong { font-size: 1.07rem; font-weight: 650; }
+  span:last-child { color: var(--ol-text-secondary); overflow-wrap: anywhere; }
+}
+.ol-next-label { font-size: .86rem; font-weight: 650; color: var(--ol-primary); }
+.ol-day-done { margin: 1.25rem 0 0; color: var(--ol-text-secondary); }
+.ol-later {
+  margin: .5rem 0 0; padding: 0; list-style: none;
+  li { display: flex; align-items: center; gap: .9rem; min-height: 40px; padding: 0 1rem; border-bottom: 1px solid var(--ol-line-soft); }
+  li:last-child { border-bottom: 0; }
+  .ol-tabular { font-weight: 700; }
+}
+.ol-later-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 767.98px) {
+  :host { padding: 1rem; }
+  .ol-next { grid-template-columns: auto minmax(0, 1fr); .ol-important { grid-column: 2; justify-self: start; } ol-status-badge { display: none; } }
+}

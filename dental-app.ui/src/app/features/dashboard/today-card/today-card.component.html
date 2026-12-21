@@ -1,0 +1,46 @@
+<header class="ol-card-head">
+    <h2 id="dash-today">Bugün</h2>
+    <span class="ol-muted" *ngIf="!appointmentsLoading && today.length">{{ today.length }} randevu, {{ finishedCount }} tamamlandı</span>
+    <a routerLink="/appointments" (click)="openToday()">Randevulara git</a>
+</header>
+
+<div *ngIf="appointmentsLoading" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Bugünkü randevular yükleniyor</div>
+
+<ng-container *ngIf="!appointmentsLoading">
+    <ng-container *ngIf="today.length; else noToday">
+        <app-day-wire [appointments]="today" [now]="now" [selectedId]="next?.id ?? null" (pick)="goToAppointments()"></app-day-wire>
+
+        <div class="ol-next" *ngIf="next as a; else dayDone">
+            <span class="ol-next-when">
+                <strong class="ol-tabular">{{ a.date | date:'HH:mm' }}</strong>
+                <small>{{ startsIn(a) }}</small>
+            </span>
+            <ol-status-badge [status]="a.status" [markerOnly]="true" [active]="true" aria-hidden="true"></ol-status-badge>
+            <span class="ol-next-who">
+                <span class="ol-next-label">Sıradaki</span>
+                <strong>{{ a.patientName }}</strong>
+                <span>{{ a.notes || 'Yapılacak işlem yazılmamış' }}<ng-container *ngIf="(a.duration || 30) > 30">, {{ a.duration }} dk</ng-container></span>
+            </span>
+            <span class="ol-important" *ngIf="a.isImportant">Önemli</span>
+        </div>
+        <ng-template #dayDone>
+            <p class="ol-day-done">Bugün başka planlı randevu yok.</p>
+        </ng-template>
+
+        <ol class="ol-later" *ngIf="later.length" aria-label="Sonraki randevular">
+            <li *ngFor="let a of later | slice:0:4">
+                <span class="ol-tabular">{{ a.date | date:'HH:mm' }}</span>
+                <span class="ol-later-name">{{ a.patientName }}</span>
+                <span class="ol-important" *ngIf="a.isImportant">Önemli</span>
+            </li>
+            <li *ngIf="later.length > 4" class="ol-muted">ve {{ later.length - 4 }} randevu daha</li>
+        </ol>
+    </ng-container>
+
+    <ng-template #noToday>
+        <ol-empty-state [compact]="true" title="Bugün randevu yok" message="Bugüne randevu verdiğinizde günün akışı burada görünür.">
+            <button pButton type="button" class="p-button-outlined" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
+        </ol-empty-state>
+    </ng-template>
+</ng-container>
+    
