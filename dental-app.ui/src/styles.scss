@@ -9,12 +9,10 @@
 // OrthoLife tasarım değerleri
 @import "styles/tokens";
 
-// Uygulama iskeleti (üst bar, menü, içerik alanı)
-@import "assets/layout/styles/layout/layout.scss";
-
-// Genel ayarlar ve PrimeNG ayarları (iskeletten sonra gelir ki başlık ve yazı ayarları geçerli olsun)
+// Genel ayarlar, PrimeNG ayarları ve uygulama iskeleti (üst bar, menü, içerik alanı)
 @import "styles/base";
 @import "styles/primeng";
+@import "styles/shell";
 
 // Planlayıcı (FullCalendar) tema uyumu
 @import "app/features/planner/planner.styles";

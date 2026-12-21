@@ -1,68 +1,57 @@
-<div class="layout-topbar">
-    <a class="p-link layout-topbar-logo" routerLink="/" style="display: flex; align-items: center; gap: 0.5rem;">
-        <!-- Logo dosyasindaki bos kenarlar kirpildi; boylece isimle arasinda fazla bosluk kalmiyor -->
-        <img src="assets/layout/images/logo-ortho.png" alt="OrthoLife Logo" style="height: 44px; margin-right: 0;" />
-        <span class="text-2xl font-bold text-color">OrthoLife</span>
+<header class="ol-topbar">
+    <a class="ol-brand" routerLink="/" aria-label="OrthoLife, ana sayfa">
+        <img src="assets/layout/images/logo-ortho.png" alt="" />
+        <span>OrthoLife</span>
     </a>
 
-    <button #menubutton class="p-link layout-menu-button layout-topbar-button" (click)="layoutService.onMenuToggle()">
-        <i class="pi pi-bars"></i>
-    </button>
+    <!-- Masaüstü ve iPad'de menü burada; telefonda alttaki menü kullanılır -->
+    <nav class="ol-topnav" aria-label="Ana menü">
+        <a *ngFor="let item of navItems" [routerLink]="item.route" routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: item.exact }" ariaCurrentWhenActive="page" [attr.data-label]="item.label">{{ item.label }}</a>
+    </nav>
 
-    <button #topbarmenubutton class="p-link layout-topbar-menu-button layout-topbar-button" (click)="layoutService.showProfileSidebar()">
-        <i class="pi pi-ellipsis-v"></i>
-    </button>
+    <span class="ol-topbar-spacer"></span>
 
-    <div #topbarmenu class="layout-topbar-menu" [ngClass]="{'layout-topbar-menu-mobile-active': layoutService.state.profileSidebarVisible}">
-        
-        <button class="p-link layout-topbar-button" (click)="layoutService.toggleDarkMode()" [title]="layoutService.isDarkMode() ? 'Açık tema' : 'Koyu tema'">
+    <div class="ol-topbar-actions">
+        <button type="button" class="ol-chrome-btn ol-theme-btn" (click)="layoutService.toggleDarkMode()"
+                [attr.aria-label]="layoutService.isDarkMode() ? 'Açık temaya geç' : 'Koyu temaya geç'"
+                [title]="layoutService.isDarkMode() ? 'Açık temaya geç' : 'Koyu temaya geç'">
             <i class="pi" [ngClass]="layoutService.isDarkMode() ? 'pi-sun' : 'pi-moon'"></i>
-            <span>{{ layoutService.isDarkMode() ? 'Açık Tema' : 'Koyu Tema' }}</span>
         </button>
 
-        <span *ngIf="fullName" class="layout-topbar-user-name" (click)="openProfile($event)">{{ fullName }}</span>
-
-        <button #profileButton class="p-link layout-topbar-button" (click)="openProfile($event)" title="Profilim">
-            <i class="pi pi-user"></i>
-            <span>Profilim</span>
+        <button #profileButton type="button" class="ol-user-btn" (click)="openProfile($event)"
+                aria-haspopup="dialog" [attr.aria-label]="'Profilim: ' + fullName">
+            <span class="ol-user-name" *ngIf="fullName">{{ fullName }}</span>
+            <span class="ol-initials" aria-hidden="true">{{ initials }}</span>
         </button>
-
-        <button class="p-link layout-topbar-button" (click)="onLogout()">
-            <i class="pi pi-sign-out text-red-500"></i>
-            <span>Çıkış Yap</span>
-        </button>
-        
     </div>
-</div>
+</header>
 
-<!-- PROFİL PANELİ: profil ikonunun hemen altında açılır -->
-<p-overlayPanel #profilePanel styleClass="profile-panel" [style]="{width: '300px'}">
+<!-- Profil menüsü: baş harflerin hemen altında açılır -->
+<p-overlayPanel #profilePanel styleClass="ol-profile-panel">
     <ng-template pTemplate="content">
-        <div *ngIf="profileLoading" class="flex justify-content-center p-3">
-            <i class="pi pi-spin pi-spinner text-primary" style="font-size: 1.5rem;"></i>
+        <div class="ol-profile-head">
+            <span class="ol-initials ol-initials-lg" aria-hidden="true">{{ initials }}</span>
+            <div class="ol-profile-who">
+                <strong>{{ profile?.fullName || fullName }}</strong>
+                <span *ngIf="profile?.email">{{ profile?.email }}</span>
+            </div>
         </div>
 
-        <div *ngIf="!profileLoading && profileError" class="text-red-500 text-center p-2">{{ profileError }}</div>
+        <div *ngIf="profileLoading" class="ol-profile-row"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i><span>Bilgiler yükleniyor</span></div>
+        <div *ngIf="!profileLoading && profileError" class="ol-profile-row ol-profile-error">{{ profileError }}</div>
+        <dl *ngIf="!profileLoading && profile" class="ol-profile-row">
+            <dt>Doktor kaydı</dt>
+            <dd>{{ profile.doctorFullName || 'Bağlı değil' }}</dd>
+        </dl>
 
-        <div *ngIf="!profileLoading && profile">
-            <div class="flex align-items-center gap-3 mb-3">
-                <div class="flex align-items-center justify-content-center bg-primary border-circle flex-shrink-0" style="width: 48px; height: 48px;">
-                    <span class="text-white text-xl font-bold">{{ initials }}</span>
-                </div>
-                <div class="flex flex-column overflow-hidden">
-                    <span class="font-bold text-900 white-space-nowrap overflow-hidden text-overflow-ellipsis">{{ profile.fullName }}</span>
-                    <span class="text-600 text-sm white-space-nowrap overflow-hidden text-overflow-ellipsis">{{ profile.email }}</span>
-                </div>
-            </div>
-
-            <div class="flex justify-content-between py-2 border-top-1 surface-border text-sm">
-                <span class="text-600"><i class="pi pi-id-card mr-2"></i>Doktor kaydı</span>
-                <span class="font-semibold text-900">{{ profile.doctorFullName || 'Bağlı değil' }}</span>
-            </div>
-
-            <div class="flex justify-content-end border-top-1 surface-border pt-2 mt-1">
-                <button pButton type="button" label="Çıkış Yap" icon="pi pi-sign-out" class="p-button-text p-button-danger p-button-sm" (click)="onLogout()"></button>
-            </div>
+        <div class="ol-profile-actions">
+            <!-- Telefonda üst barda tema düğmesi yok; tema buradan değişir -->
+            <button pButton type="button" class="p-button-text p-button-secondary ol-phone-only"
+                    [icon]="layoutService.isDarkMode() ? 'pi pi-sun' : 'pi pi-moon'"
+                    [label]="layoutService.isDarkMode() ? 'Açık temaya geç' : 'Koyu temaya geç'"
+                    (click)="layoutService.toggleDarkMode()"></button>
+            <button pButton type="button" class="p-button-text p-button-danger" icon="pi pi-sign-out" label="Çıkış yap" (click)="onLogout()"></button>
         </div>
     </ng-template>
 </p-overlayPanel>

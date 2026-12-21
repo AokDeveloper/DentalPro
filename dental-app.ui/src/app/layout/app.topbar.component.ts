@@ -1,8 +1,11 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
-import { MenuItem } from 'primeng/api';
+import { NavigationStart, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { LayoutService } from "./service/app.layout.service";
+import { LayoutService } from './service/app.layout.service';
 import { AuthService, MyProfile } from '../core/auth/auth.service';
+import { NAV_ITEMS } from './nav-items';
 
 @Component({
     selector: 'app-topbar',
@@ -10,37 +13,34 @@ import { AuthService, MyProfile } from '../core/auth/auth.service';
 })
 export class AppTopBarComponent {
 
-    items!: MenuItem[];
+    readonly navItems = NAV_ITEMS;
 
-    @ViewChild('menubutton') menuButton!: ElementRef;
-
-    @ViewChild('topbarmenubutton') topbarMenuButton!: ElementRef;
-
-    @ViewChild('topbarmenu') menu!: ElementRef;
-
-    // Profil paneli (ikonun altında açılır)
     @ViewChild('profilePanel') profilePanel!: OverlayPanel;
     @ViewChild('profileButton') profileButton!: ElementRef;
     profileLoading = false;
     profileError = '';
     profile: MyProfile | null = null;
 
-    constructor(public layoutService: LayoutService, private authService: AuthService) { }
+    constructor(public layoutService: LayoutService, private authService: AuthService, router: Router) {
+        // Başka sayfaya geçince profil menüsü açık kalmasın
+        router.events
+            .pipe(filter(e => e instanceof NavigationStart), takeUntilDestroyed())
+            .subscribe(() => this.profilePanel?.hide());
+    }
 
-    // Üst barda profil ikonunun solunda gösterilen ad soyad (token'dan okunur)
+    // Üst barda gösterilen ad soyad (oturum anahtarından okunur)
     get fullName(): string {
         return this.authService.getFullName();
     }
 
     get initials(): string {
-        const name = this.profile?.fullName || this.fullName;
+        const name = this.profile?.fullName || this.fullName || '';
         return name.split(' ').filter(p => p).slice(0, 2).map(p => p[0].toLocaleUpperCase('tr-TR')).join('');
     }
 
     openProfile(event: Event) {
-        // Ada da basılsa panel her zaman profil ikonunun altında açılır
         this.profilePanel.toggle(event, this.profileButton.nativeElement);
-        if (this.profile) return; // bilgiler oturum boyunca değişmez, tekrar istemeye gerek yok
+        if (this.profile || this.profileLoading) return; // bilgiler oturum boyunca değişmez, tekrar istemeye gerek yok
         this.profileLoading = true;
         this.profileError = '';
         this.authService.getMyProfile().subscribe({

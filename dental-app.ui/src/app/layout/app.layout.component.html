@@ -1,13 +1,8 @@
-<div class="layout-wrapper" [ngClass]="containerClass">
+<div class="ol-shell">
     <app-topbar></app-topbar>
-    <div class="layout-sidebar">
-        <app-sidebar></app-sidebar>
-    </div>
-    <div class="layout-main-container">
-        <div class="layout-main">
-            <router-outlet></router-outlet>
-        </div>
-        <app-footer></app-footer>
-    </div>
-    <div class="layout-mask"></div>
+    <main class="ol-main" id="main">
+        <router-outlet></router-outlet>
+    </main>
+    <app-footer></app-footer>
+    <app-bottomnav></app-bottomnav>
 </div>

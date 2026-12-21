@@ -1,7 +1,13 @@
 // Sayfanın genel yazı ve dokunma ayarları
 
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 html {
-    -webkit-text-size-adjust: 100%; // iPad yatay/dikey dönerken yazıların kendiliğinden büyümesini engeller
+    height: 100%;
+    font-size: 14px;                 // PrimeNG ölçüleri (rem) bu boyuta göre
+    -webkit-text-size-adjust: 100%;  // iPad yatay/dikey dönerken yazıların kendiliğinden büyümesini engeller
 }
 
 body {
@@ -14,6 +20,7 @@ body {
     font-family: var(--ol-font);
     font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 // Bricolage Grotesque büyük boyda karakterli, küçük boyda sade durur: başlıklar biraz sıkı ve dolgun
@@ -26,6 +33,42 @@ h1, h2, h3, h4, h5, h6 {
 
 h1, h2 {
     letter-spacing: -0.02em;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    margin: 1.5rem 0 1rem;
+    line-height: 1.2;
+
+    &:first-child {
+        margin-top: 0;
+    }
+}
+
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.85rem; }
+h3 { font-size: 1.6rem; }
+h4 { font-size: 1.4rem; }
+h5 { font-size: 1.2rem; }
+h6 { font-size: 1rem; }
+
+p {
+    margin: 0 0 1rem;
+    line-height: 1.5;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+hr {
+    margin: 1rem 0;
+    border: 0;
+    border-top: 1px solid var(--surface-border);
 }
 
 // Saat ve sayılar alt alta hizalı dursun (randevu listeleri, istatistikler)
