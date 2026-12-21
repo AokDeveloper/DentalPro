@@ -1,125 +1,90 @@
-<div class="grid">
-    <div class="col-12 md:col-8 lg:col-6 mx-auto">
-        <div class="card p-fluid mt-4 shadow-2 border-round-xl">
-            
-            <div class="flex align-items-center mb-4 border-bottom-1 surface-border pb-3">
-                <button pButton pRipple icon="pi pi-arrow-left" class="p-button-text p-button-secondary mr-3" routerLink="/patients" pTooltip="Listeye Dön"></button>
-                <h4 class="m-0 font-bold text-700">{{ isEditMode ? 'Hasta Bilgilerini Düzenle' : 'Yeni Hasta Kaydı' }}</h4>
-                <i *ngIf="patientLoading" class="pi pi-spin pi-spinner text-primary ml-3"></i>
-            </div>
+<div class="ol-form-page">
+    <a class="ol-back" routerLink="/patients"><i class="pi pi-arrow-left" aria-hidden="true"></i>Hastalar</a>
 
-            <div class="formgrid grid">
-                <div class="field col-12 md:col-6 mb-4">
-                    <label for="firstName" class="font-semibold text-700">Ad <span class="text-red-500">*</span></label>
-                    <span class="p-input-icon-left">
-                        <i class="pi pi-user"></i>
-                        <input id="firstName" type="text" pInputText [(ngModel)]="patientModel.firstName" placeholder="Hastanın adı..." autocomplete="off" />
-                    </span>
+    <ol-page-header [title]="isEditMode ? 'Hasta bilgilerini düzenle' : 'Yeni hasta'"
+                    [subtitle]="patientLoading ? 'Bilgiler yükleniyor' : 'Yıldızlı alanlar zorunlu.'"></ol-page-header>
+
+    <form class="card" (ngSubmit)="save()" novalidate>
+        <section class="ol-form-section" aria-labelledby="pf-identity">
+            <h2 id="pf-identity">Kimlik</h2>
+            <div class="ol-form-grid">
+                <div class="ol-field">
+                    <label for="firstName">Ad<span class="ol-req" aria-hidden="true">*</span></label>
+                    <input id="firstName" name="firstName" type="text" pInputText [(ngModel)]="patientModel.firstName" autocomplete="off"
+                           aria-required="true" [class.ng-invalid]="missing('firstName')" [class.ng-dirty]="missing('firstName')" />
+                    <small class="ol-field-error" *ngIf="missing('firstName')">Adı yazın.</small>
                 </div>
 
-                <div class="field col-12 md:col-6 mb-4">
-                    <label for="lastName" class="font-semibold text-700">Soyad <span class="text-red-500">*</span></label>
-                    <span class="p-input-icon-left">
-                        <i class="pi pi-user"></i>
-                        <input id="lastName" type="text" pInputText [(ngModel)]="patientModel.lastName" placeholder="Hastanın soyadı..." autocomplete="off" />
-                    </span>
+                <div class="ol-field">
+                    <label for="lastName">Soyad<span class="ol-req" aria-hidden="true">*</span></label>
+                    <input id="lastName" name="lastName" type="text" pInputText [(ngModel)]="patientModel.lastName" autocomplete="off"
+                           aria-required="true" [class.ng-invalid]="missing('lastName')" [class.ng-dirty]="missing('lastName')" />
+                    <small class="ol-field-error" *ngIf="missing('lastName')">Soyadı yazın.</small>
+                </div>
+
+                <div class="ol-field">
+                    <label for="tckn">TC kimlik no<span class="ol-req" aria-hidden="true">*</span></label>
+                    <input id="tckn" name="tckn" type="text" inputmode="numeric" pInputText pKeyFilter="int" [maxlength]="11"
+                           [(ngModel)]="patientModel.tckn" autocomplete="off" aria-required="true"
+                           [class.ng-invalid]="tcknError()" [class.ng-dirty]="tcknError()" />
+                    <small class="ol-field-error" *ngIf="tcknError() as message">{{ message }}</small>
+                </div>
+
+                <div class="ol-field">
+                    <label for="birthDate">Doğum tarihi<span class="ol-req" aria-hidden="true">*</span></label>
+                    <p-calendar inputId="birthDate" name="birthDate" [(ngModel)]="patientModel.birthDate" [showIcon]="true" dateFormat="dd.mm.yy"
+                                placeholder="gg.aa.yyyy" [maxDate]="today" [monthNavigator]="true" [yearNavigator]="true" yearRange="1900:2030"
+                                [touchUI]="isPhone()" appendTo="body" [class.ng-invalid]="missing('birthDate')" [class.ng-dirty]="missing('birthDate')"></p-calendar>
+                    <small class="ol-field-error" *ngIf="missing('birthDate')">Doğum tarihini seçin.</small>
                 </div>
             </div>
+        </section>
 
-            <div class="field mb-4">
-                <label for="tckn" class="font-semibold text-700">T.C. Kimlik Numarası <span class="text-red-500">*</span></label>
-                <span class="p-input-icon-left">
-                    <i class="pi pi-id-card"></i>
-                    <input id="tckn" type="text" pInputText pKeyFilter="int" [maxlength]="11" [(ngModel)]="patientModel.tckn" placeholder="11 haneli TCKN giriniz..." autocomplete="off" />
-                </span>
-            </div>
+        <section class="ol-form-section" aria-labelledby="pf-contact">
+            <h2 id="pf-contact">İletişim ve danışman</h2>
+            <div class="ol-form-grid">
+                <div class="ol-field">
+                    <label for="phone">Telefon<span class="ol-req" aria-hidden="true">*</span></label>
+                    <p-inputMask inputId="phone" name="phone" type="tel" mask="(999) 999 99 99" [(ngModel)]="patientModel.phoneNumber"
+                                 placeholder="(5XX) XXX XX XX" [class.ng-invalid]="missing('phoneNumber')" [class.ng-dirty]="missing('phoneNumber')"></p-inputMask>
+                    <small class="ol-field-error" *ngIf="missing('phoneNumber')">Telefon numarasını yazın.</small>
+                </div>
 
-            <div class="field mb-4">
-                <label for="birthDate" class="font-semibold text-700">Doğum Tarihi <span class="text-red-500">*</span></label>
-                <p-calendar 
-                    id="birthDate" 
-                    [(ngModel)]="patientModel.birthDate" 
-                    [showIcon]="true" 
-                    dateFormat="dd.mm.yy" 
-                    placeholder="Gün.Ay.Yıl" 
-                    [maxDate]="today"
-                    [monthNavigator]="true" 
-                    [yearNavigator]="true" 
-                    yearRange="1900:2030"
-                    [showButtonBar]="true"
-                    styleClass="w-full">
-                </p-calendar>
+                <div class="ol-field">
+                    <label for="supervisor">Danışman hoca</label>
+                    <p-dropdown inputId="supervisor" name="supervisor" [options]="supervisors" [(ngModel)]="patientModel.supervisorId"
+                                optionLabel="fullName" optionValue="id" placeholder="Seçin" [showClear]="true" appendTo="body"></p-dropdown>
+                </div>
             </div>
+        </section>
 
-            <div class="field mb-4">
-                <label for="phone" class="font-semibold text-700">Telefon Numarası <span class="text-red-500">*</span></label>
-                <p-inputMask id="phone" mask="(999) 999 99 99" [(ngModel)]="patientModel.phoneNumber" placeholder="(5XX) XXX XX XX"></p-inputMask>
-            </div>
+        <section class="ol-form-section" aria-labelledby="pf-treatment">
+            <h2 id="pf-treatment">Tedavi</h2>
+            <div class="ol-form-grid">
+                <div class="ol-field ol-span-2">
+                    <label for="categories">Etiketler</label>
+                    <p-multiSelect inputId="categories" name="categories" [options]="groupedCategories" [(ngModel)]="patientModel.selectedCategoryIds"
+                                   [group]="true" optionGroupLabel="groupName" optionGroupChildren="items" optionLabel="name" optionValue="id"
+                                   placeholder="Tedavi türü, durum veya rahatsızlık seçin" scrollHeight="250px" display="chip"
+                                   [filter]="true" filterPlaceholder="Etiket ara" [disabled]="categoriesLoading" appendTo="body">
+                        <ng-template let-group pTemplate="group">
+                            <span class="font-semibold">{{ group.groupName }}</span>
+                        </ng-template>
+                    </p-multiSelect>
+                </div>
 
-            <div class="field mb-4">
-                <label for="supervisor" class="font-semibold text-700">Danışman Hoca</label>
-                <p-dropdown 
-                    id="supervisor" 
-                    [options]="supervisors" 
-                    [(ngModel)]="patientModel.supervisorId" 
-                    optionLabel="fullName" 
-                    optionValue="id" 
-                    placeholder="Danışman Hoca Seçiniz..." 
-                    [showClear]="true" 
-                    styleClass="w-full">
-                </p-dropdown>
+                <div class="ol-field ol-span-2">
+                    <label for="patientNotes">Hasta notu</label>
+                    <textarea id="patientNotes" name="patientNotes" pInputTextarea [(ngModel)]="patientModel.patientNotes" rows="4" [autoResize]="true"
+                              placeholder="Alerji, özel istekler veya dikkat edilmesi gerekenler"></textarea>
+                </div>
             </div>
-            
-            <div class="field mb-4">
-                <label for="patientNotes" class="font-semibold text-700">Hasta Özel Notu</label>
-                <textarea 
-                    id="patientNotes" 
-                    pInputTextarea 
-                    [(ngModel)]="patientModel.patientNotes" 
-                    name="patientNotes"
-                    rows="4" 
-                    [autoResize]="true"
-                    class="w-full text-base text-color surface-overlay p-2 border-1 border-solid surface-border border-round appearance-none outline-none focus:border-primary" 
-                    placeholder="Hastanın alerji durumu, özel istekleri veya dikkat edilmesi gereken notları buraya girebilirsiniz...">
-                </textarea>
-            </div>
+        </section>
 
-            <div class="field mb-5">
-                <label for="categories" class="font-semibold text-700">Hasta Durumu / Etiketleri</label>
-                <p-multiSelect 
-                    id="categories"
-                    [options]="groupedCategories" 
-                    
-                    [(ngModel)]="patientModel.selectedCategoryIds" 
-                    [group]="true" 
-                    
-                    optionGroupLabel="groupName" 
-                    optionGroupChildren="items" 
-                    optionLabel="name"
-                    optionValue="id"
-
-                    defaultLabel="Etiket veya rahatsızlık seçiniz..." 
-                    scrollHeight="250px" 
-                    display="chip"
-                    [filter]="true"
-                    filterPlaceholder="Kategori ara..."
-                    [disabled]="categoriesLoading"
-                    styleClass="w-full">
-                    
-                    <ng-template let-group pTemplate="group">
-                        <div class="flex align-items-center">
-                            <span class="font-bold text-900">{{ group.groupName }}</span>
-                        </div>
-                    </ng-template>
-                    
-                </p-multiSelect>
-            </div>
-
-            <div class="flex justify-content-end border-top-1 surface-border pt-4 mt-2">
-                <button pButton pRipple label="İptal Et" icon="pi pi-times" class="p-button-text p-button-secondary w-auto mr-2" routerLink="/patients"></button>
-                <button pButton pRipple [label]="isEditMode ? 'Değişiklikleri Kaydet' : 'Hastayı Kaydet'" icon="pi pi-save" class="p-button-primary w-auto" [loading]="loading" [disabled]="patientLoading" (click)="save()"></button>
-            </div>
-            
+        <div class="ol-form-actions">
+            <button pButton type="button" label="Vazgeç" class="p-button-text p-button-secondary" routerLink="/patients"></button>
+            <button pButton type="submit" icon="pi pi-check" [label]="isEditMode ? 'Değişiklikleri kaydet' : 'Hastayı kaydet'"
+                    [loading]="loading" [disabled]="patientLoading"></button>
         </div>
-    </div>
+    </form>
 </div>

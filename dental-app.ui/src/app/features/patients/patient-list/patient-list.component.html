@@ -1,246 +1,181 @@
-<div class="grid">
-    <div class="col-12">
-        <div class="card">
-            <h5>Hasta Listesi</h5>
-            
-            <p-table 
-                #dt 
-                [value]="patients" 
-                [rows]="10" 
-                [loading]="loading" 
-                [paginator]="true" 
-                [globalFilterFields]="['fullName','phoneNumber']" 
-                responsiveLayout="scroll"
-                [rowHover]="true"
-                dataKey="id"
-                currentPageReportTemplate="{totalRecords} kayıttan {first} ile {last} arası gösteriliyor"
-                [showCurrentPageReport]="true">
+<ol-page-header title="Hastalar" [subtitle]="loading ? null : patients.length + ' kayıtlı hasta'">
+    <button actions pButton type="button" icon="pi pi-plus" label="Yeni hasta" routerLink="/patients/create"></button>
+</ol-page-header>
 
-                <ng-template pTemplate="caption">
-                    <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
-                        <span class="block mt-2 md:mt-0 p-input-icon-left">
-                            <i class="pi pi-search"></i>
-                            <input pInputText type="text" (input)="dt.filterGlobal($any($event.target).value, 'contains')" placeholder="Ara..." />
-                        </span>
-                        <button pButton pRipple label="Yeni Hasta" icon="pi pi-plus" class="p-button-success mr-2" routerLink="/patients/create"></button>
-                    </div>
-                </ng-template>
-
-                <ng-template pTemplate="header">
-                    <tr>
-                        <th pSortableColumn="fullName">Ad Soyad <p-sortIcon field="fullName"></p-sortIcon></th>
-                        <th pSortableColumn="supervisorFullName">Danışman Hoca <p-sortIcon field="supervisorFullName"></p-sortIcon></th>
-                        <th>Durum / Etiket</th>
-                        <th pSortableColumn="birthDate">Yaş <p-sortIcon field="birthDate"></p-sortIcon></th>                        
-                        <th>İşlemler</th>
-                    </tr>
-                </ng-template>
-
-                <ng-template pTemplate="body" let-patient>
-                    <tr>
-                        <td style="width:18%; min-width:9rem;">
-                            <span class="p-column-title">Ad Soyad</span>
-                            {{patient.fullName}}
-                        </td>
-                        <td style="width:18%; min-width:9rem;">
-                            <span class="p-column-title">Danışman Hoca</span>
-                            {{patient.supervisorFullName}}
-                        </td>
-                        <td style="width:16%; min-width:8rem;">
-                            <span class="p-column-title">Durum / Etiket</span>
-                            <div class="flex flex-wrap gap-1">
-                                <ng-container *ngFor="let cat of patient.categories | slice:0:2">
-                                    <p-tag [value]="cat.name || cat" severity="info" [rounded]="false"></p-tag>
-                                </ng-container>
-                                
-                                <p-tag *ngIf="patient.categories?.length > 2"
-                                       [value]="'+' + (patient.categories.length - 2)"
-                                       severity="secondary"
-                                       [pTooltip]="getCategoryNames(patient.categories)"
-                                       tooltipPosition="top"
-                                       [rounded]="false">
-                                </p-tag>
-                                <span *ngIf="!patient.categories || patient.categories.length === 0" class="text-500 text-sm">-</span>
-                            </div>
-                        </td>
-                        <td style="width:12%; min-width:6rem;">
-                            <span class="p-column-title">Yaş</span>
-                            {{ patient.birthDate | ageFormat }}
-                        </td>                  
-                        <td style="width:24%; min-width:19rem;">
-                            <div class="flex flex-nowrap gap-2">
-                                <button pButton pRipple icon="pi pi-eye" class="p-button-rounded p-button-sm p-button-success" pTooltip="Profili Görüntüle" (click)="openDetailDialog(patient.id)"></button>
-                                
-                                <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-sm p-button-help" pTooltip="Bilgileri Düzenle" [routerLink]="['/patients/edit', patient.id]"></button>
-                                <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-sm p-button-warning" pTooltip="Sil" (click)="deletePatient(patient)"></button>
-                                <button pButton pRipple icon="pi pi-images" class="p-button-rounded p-button-sm p-button-info" pTooltip="Before/After Sunumu" [routerLink]="['/patients/presentation', patient.id]"></button>
-                                <button pButton pRipple icon="pi pi-camera" class="p-button-rounded p-button-sm p-button-primary" pTooltip="Fotoğraf Yükle" (click)="openUploadDialog(patient.id)"></button>
-                                
-                            </div>
-                        </td>
-                    </tr>
-                </ng-template>
-
-                <ng-template pTemplate="emptymessage">
-                    <tr>
-                        <td colspan="7" class="text-center p-4">Hiç hasta kaydı bulunamadı.</td>
-                    </tr>
-                </ng-template>
-            </p-table>
-        </div>
-    </div>
+<div class="ol-toolbar" *ngIf="patients.length || query">
+    <span class="ol-search">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input pInputText type="search" [(ngModel)]="query" (ngModelChange)="applyFilter()" placeholder="Ad, telefon veya TC kimlik no"
+               aria-label="Hasta ara" autocomplete="off" enterkeyhint="search" />
+    </span>
+    <span class="ol-muted" *ngIf="query" aria-live="polite">{{ filtered.length }} hasta bulundu</span>
 </div>
 
-<!-- FOTOĞRAF YÜKLEME PENCERESİ -->
-<p-dialog header="Hastaya Yeni Fotoğraf Yükle" [(visible)]="uploadDialogVisible" [modal]="true" [style]="{width: '50vw'}" [breakpoints]="{'960px': '75vw', '640px': '95vw'}" [draggable]="false" [resizable]="false">
-    <app-image-upload *ngIf="uploadDialogVisible" [patientId]="selectedPatientIdForUpload" (onUploadSuccess)="handleUploadSuccess()"></app-image-upload>
+<!-- Masaüstü ve iPad: tablo -->
+<div class="ol-panel" *ngIf="!isPhone()">
+    <p-table [value]="filtered" [loading]="loading" dataKey="id" [rowHover]="true" sortField="fullName" [sortOrder]="1"
+             [rows]="15" [paginator]="filtered.length > 15" [showCurrentPageReport]="true"
+             currentPageReportTemplate="{totalRecords} hastadan {first}–{last}">
+        <ng-template pTemplate="header">
+            <tr>
+                <th pSortableColumn="fullName">Hasta <p-sortIcon field="fullName"></p-sortIcon></th>
+                <th pSortableColumn="supervisorFullName">Danışman <p-sortIcon field="supervisorFullName"></p-sortIcon></th>
+                <th>Etiketler</th>
+                <th pSortableColumn="birthDate">Yaş <p-sortIcon field="birthDate"></p-sortIcon></th>
+                <th><span class="p-hidden-accessible">İşlemler</span></th>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-patient>
+            <tr>
+                <td>
+                    <button type="button" class="ol-patient-cell" (click)="openDetailDialog(patient.id)">
+                        <span class="ol-avatar" aria-hidden="true">{{ initials(patient.fullName) }}</span>
+                        <span class="ol-patient-cell-text">
+                            <strong>{{ patient.fullName }}</strong>
+                            <span class="ol-muted ol-tabular">{{ patient.phoneNumber }}</span>
+                        </span>
+                    </button>
+                </td>
+                <td>{{ patient.supervisorFullName || '—' }}</td>
+                <td>
+                    <div class="ol-chips" *ngIf="patient.categories?.length; else noTags">
+                        <span class="ol-chip" *ngFor="let cat of patient.categories | slice:0:2">{{ cat.name }}</span>
+                        <span class="ol-chip" *ngIf="patient.categories.length > 2" [pTooltip]="categoryNames(patient.categories)" tooltipPosition="top"
+                              [attr.aria-label]="'Diğer etiketler: ' + categoryNames(patient.categories)" tabindex="0">+{{ patient.categories.length - 2 }}</span>
+                    </div>
+                    <ng-template #noTags><span class="ol-muted">—</span></ng-template>
+                </td>
+                <td class="ol-tabular white-space-nowrap">{{ patient.birthDate | ageFormat }}</td>
+                <td class="text-right">
+                    <ol-row-actions [actions]="rowActions.get(patient.id) ?? []"></ol-row-actions>
+                </td>
+            </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+            <tr>
+                <td colspan="5">
+                    <ol-empty-state *ngIf="query; else noPatients" [compact]="true" title="Bu aramayla eşleşen hasta yok"
+                                    message="Adı, telefonu veya TC kimlik numarasını farklı yazmayı deneyin."></ol-empty-state>
+                    <ng-template #noPatients>
+                        <ol-empty-state title="Henüz kayıtlı hasta yok" message="İlk hastayı kaydettiğinizde burada listelenir.">
+                            <button pButton type="button" icon="pi pi-plus" label="Yeni hasta" routerLink="/patients/create"></button>
+                        </ol-empty-state>
+                    </ng-template>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<!-- Telefon: kart listesi -->
+<ng-container *ngIf="isPhone()">
+    <div *ngIf="loading" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Hastalar yükleniyor</div>
+
+    <ul class="ol-card-list" *ngIf="!loading && filtered.length">
+        <li class="ol-list-card" *ngFor="let patient of filtered | slice:0:phoneLimit">
+            <button type="button" class="ol-list-card-main" (click)="openDetailDialog(patient.id)">
+                <span class="ol-avatar" aria-hidden="true">{{ initials(patient.fullName) }}</span>
+                <span class="ol-list-card-text">
+                    <strong>{{ patient.fullName }}</strong>
+                    <span>{{ patient.birthDate | ageFormat }}<ng-container *ngIf="patient.supervisorFullName">, {{ patient.supervisorFullName }}</ng-container></span>
+                    <span class="ol-chips" *ngIf="patient.categories?.length">
+                        <span class="ol-chip" *ngFor="let cat of patient.categories | slice:0:3">{{ cat.name }}</span>
+                        <span class="ol-chip" *ngIf="patient.categories.length > 3">+{{ patient.categories.length - 3 }}</span>
+                    </span>
+                </span>
+            </button>
+            <ol-row-actions [actions]="rowActions.get(patient.id) ?? []" [inline]="0"></ol-row-actions>
+        </li>
+    </ul>
+
+    <button *ngIf="filtered.length > phoneLimit" pButton type="button" class="p-button-text w-full mt-2"
+            [label]="'Daha fazla göster (' + (filtered.length - phoneLimit) + ' hasta daha)'" (click)="phoneLimit = phoneLimit + 25"></button>
+
+    <ng-container *ngIf="!loading && !filtered.length">
+        <ol-empty-state *ngIf="query; else noPatientsPhone" title="Bu aramayla eşleşen hasta yok"
+                        message="Adı, telefonu veya TC kimlik numarasını farklı yazmayı deneyin."></ol-empty-state>
+        <ng-template #noPatientsPhone>
+            <ol-empty-state title="Henüz kayıtlı hasta yok" message="İlk hastayı kaydettiğinizde burada listelenir."></ol-empty-state>
+        </ng-template>
+    </ng-container>
+</ng-container>
+
+<!-- FOTOĞRAF YÜKLEME -->
+<p-dialog [header]="'Fotoğraf yükle: ' + uploadPatientName" [(visible)]="uploadDialogVisible" [modal]="true" [style]="{ width: '40rem' }"
+          [breakpoints]="{ '960px': '90vw' }" [draggable]="false" [resizable]="false">
+    <app-image-upload *ngIf="uploadDialogVisible" [patientId]="selectedPatientIdForUpload"></app-image-upload>
 </p-dialog>
 
-<!-- HASTA PROFİLİ VE İŞLEM GEÇMİŞİ -->
-<p-dialog 
-    header="Hasta Profili ve İşlem Geçmişi" 
-    [(visible)]="detailDialogVisible" 
-    [modal]="true" 
-    [style]="{width: '850px'}" 
-    [breakpoints]="{'960px': '75vw', '640px': '95vw'}" 
-    [draggable]="false" 
-    [resizable]="false"
-    styleClass="p-fluid">
-    
-    <!-- YÜKLENİYOR SPINNERI -->
-    <div class="flex justify-content-center align-items-center p-5" *ngIf="detailLoading">
-        <i class="pi pi-spin pi-spinner text-primary" style="font-size: 3rem;"></i>
+<!-- HASTA KARTI -->
+<p-dialog header="Hasta kartı" [(visible)]="detailDialogVisible" [modal]="true" [style]="{ width: '52rem' }" [breakpoints]="{ '960px': '92vw' }"
+          [draggable]="false" [resizable]="false" [dismissableMask]="true" styleClass="ol-patient-dialog">
+
+    <div class="flex justify-content-center p-5" *ngIf="detailLoading">
+        <i class="pi pi-spin pi-spinner text-primary" style="font-size: 2rem;" aria-label="Yükleniyor"></i>
     </div>
-    
-    <div *ngIf="!detailLoading && selectedPatientDetail">
-        <!-- Kişisel bilgiler -->
-        <div class="flex flex-column md:flex-row gap-5 align-items-center md:align-items-start p-3">
-            
-            <!-- Fotoğraf -->
-            <div class="flex flex-column align-items-center">
-                <div *ngIf="!selectedPatientDetail.profilePhotoUrl" 
-                     class="flex align-items-center justify-content-center surface-200 border-circle mb-3 shadow-2" 
-                     style="width: 130px; height: 130px;">
-                    <i class="pi pi-user text-500" style="font-size: 4.5rem;"></i>
+
+    <ng-container *ngIf="!detailLoading && selectedPatientDetail as p">
+        <div class="ol-patient-head">
+            <span class="ol-avatar ol-avatar-lg">
+                <img *ngIf="p.profilePhotoUrl; else noPhoto" [src]="p.profilePhotoUrl" alt="Profil fotoğrafı" />
+                <ng-template #noPhoto><span aria-hidden="true">{{ initials(p.firstName + ' ' + p.lastName) }}</span></ng-template>
+            </span>
+            <div class="ol-patient-head-text">
+                <h2>{{ p.firstName }} {{ p.lastName }}</h2>
+                <span class="ol-muted">{{ p.birthDate | ageFormat }}, TC {{ p.tckn }}</span>
+                <button *ngIf="p.profilePhotoId" pButton type="button" icon="pi pi-trash" label="Profil fotoğrafını sil"
+                        class="p-button-text p-button-danger p-button-sm ol-photo-delete" (click)="deleteProfilePhoto()"></button>
+            </div>
+        </div>
+
+        <div class="ol-patient-grid">
+            <section aria-labelledby="pd-info">
+                <h3 id="pd-info">Bilgiler</h3>
+                <dl class="ol-facts">
+                    <div><dt>Telefon</dt><dd><a [href]="'tel:' + p.phoneNumber" class="ol-tabular">{{ p.phoneNumber }}</a></dd></div>
+                    <div><dt>Doğum tarihi</dt><dd class="ol-tabular">{{ p.birthDate | date:'d MMMM y':undefined:'tr' }}</dd></div>
+                    <div><dt>Danışman</dt><dd>{{ p.supervisorFullName || 'Atanmamış' }}</dd></div>
+                    <div><dt>Tamamlanan işlem</dt><dd class="ol-tabular">{{ appointmentsLoading ? '…' : historyRecords.length }}</dd></div>
+                    <div *ngIf="historyRecords.length"><dt>Son işlem</dt><dd class="ol-tabular">{{ historyRecords[0].date | date:'d MMMM y':undefined:'tr' }}</dd></div>
+                </dl>
+
+                <h4>Etiketler</h4>
+                <div class="ol-chips" *ngIf="p.categories?.length; else noCats">
+                    <span class="ol-chip" *ngFor="let cat of p.categories">{{ cat.name }}</span>
                 </div>
-                
-                <img *ngIf="selectedPatientDetail.profilePhotoUrl" 
-                     [src]="selectedPatientDetail.profilePhotoUrl" 
-                     alt="Hasta Fotoğrafı" 
-                     class="border-circle mb-3 shadow-2" 
-                     style="width: 130px; height: 130px; object-fit: cover;" />
-                <button *ngIf="selectedPatientDetail.profilePhotoId" pButton pRipple type="button" icon="pi pi-trash" label="Fotoğrafı Sil"
-                        class="p-button-danger p-button-text p-button-sm mb-2" style="width: auto;" (click)="deleteProfilePhoto()"></button>
-                
-                <span class="font-bold text-2xl text-900 text-center">{{selectedPatientDetail.firstName}} {{selectedPatientDetail.lastName}}</span>
-                <span class="text-500 font-medium mt-1">{{selectedPatientDetail.tckn}}</span>
-            </div>
+                <ng-template #noCats><p class="ol-muted">Etiket eklenmemiş.</p></ng-template>
 
-            <!-- Bilgiler -->
-            <div class="flex-1 w-full">
-                <ul class="list-none p-0 m-0">
-                    <li class="flex align-items-center py-3 px-2 border-bottom-1 surface-border flex-wrap">
-                        <div class="text-500 w-6 md:w-4 font-medium"><i class="pi pi-calendar mr-2"></i>Doğum Tarihi ve Yaş</div>
-                        <div class="text-900 w-full md:w-8 md:flex-order-0 flex-order-1 font-semibold">
-                            {{selectedPatientDetail.birthDate | date:'dd.MM.yyyy'}}
-                            <span class="text-600 font-normal ml-1">({{selectedPatientDetail.birthDate | ageFormat}})</span>
-                        </div>
+                <h4>Hasta notu</h4>
+                <p class="ol-patient-note" *ngIf="p.patientNotes; else noNote">{{ p.patientNotes }}</p>
+                <ng-template #noNote><p class="ol-muted">Not yazılmamış.</p></ng-template>
+            </section>
+
+            <section aria-labelledby="pd-history">
+                <h3 id="pd-history">Tamamlanan işlemler</h3>
+                <div *ngIf="appointmentsLoading" class="ol-muted"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Yükleniyor</div>
+                <ol class="ol-wire-list" *ngIf="!appointmentsLoading && historyRecords.length">
+                    <li *ngFor="let record of historyRecords">
+                        <span class="ol-wire-date">{{ record.date | date:'d MMM y':undefined:'tr' }}<small>{{ record.date | date:'HH:mm' }}</small></span>
+                        <ol-status-badge [status]="completedStatus" [markerOnly]="true"></ol-status-badge>
+                        <span class="ol-wire-note" [class.ol-muted]="!record.completionNotes">{{ record.completionNotes || 'Not yazılmamış' }}</span>
                     </li>
-                    <li class="flex align-items-center py-3 px-2 border-bottom-1 surface-border flex-wrap">
-                        <div class="text-500 w-6 md:w-4 font-medium"><i class="pi pi-phone mr-2"></i>Telefon</div>
-                        <div class="text-900 w-full md:w-8 md:flex-order-0 flex-order-1 font-semibold">
-                            {{selectedPatientDetail.phoneNumber}}
-                        </div>
-                    </li>
-                    <li class="flex align-items-center py-3 px-2 border-bottom-1 surface-border flex-wrap">
-                        <div class="text-500 w-6 md:w-4 font-medium"><i class="pi pi-users mr-2"></i>Danışman Hoca</div>
-                        <div class="text-900 w-full md:w-8 md:flex-order-0 flex-order-1 font-semibold">
-                            {{selectedPatientDetail.supervisorFullName || 'Atanmamış'}}
-                        </div>
-                    </li>
-                    <li class="flex align-items-center py-3 px-2 flex-wrap">
-                        <div class="text-500 w-12 font-medium mb-2"><i class="pi pi-tags mr-2"></i>Durum / Etiketler</div>
-                        <div class="text-900 w-full flex-order-1">
-                            <div class="flex flex-wrap gap-2">
-                                <p-tag *ngFor="let cat of selectedPatientDetail.categories" [value]="cat.name" severity="info"></p-tag>
-                                <span *ngIf="!selectedPatientDetail.categories || selectedPatientDetail.categories.length === 0" class="text-500 text-sm">
-                                    Hastaya ait bir etiket bulunmuyor.
-                                </span>
-                            </div>
-                        </div>
-                    </li>
-                    <li class="flex align-items-start py-3 px-2 border-top-1 surface-border flex-wrap">
-    <div class="text-500 w-12 font-medium mb-2">
-        <i class="pi pi-align-left mr-2"></i>Hasta Özel Notu
-    </div>
-    <div class="text-900 w-full flex-order-1 p-3 surface-100 border-round">
-        <span class="text-700 line-height-3" style="white-space: pre-wrap;">
-            {{ selectedPatientDetail.patientNotes || 'Bu hasta için girilmiş özel bir not bulunmamaktadır.' }}
-        </span>
-    </div>
-</li>
-                </ul>
-            </div>
+                </ol>
+                <ol-empty-state *ngIf="!appointmentsLoading && !historyRecords.length" [compact]="true" title="Henüz tamamlanan işlem yok"
+                                message="Randevular tamamlandıkça notlarıyla birlikte burada sıralanır."></ol-empty-state>
+            </section>
         </div>
+    </ng-container>
 
-        <!-- Tamamlanmış randevular -->
-        <div class="mt-4 pt-4 border-top-1 surface-border">
-            <h5 class="text-900 font-semibold mb-3 ml-2">
-                <i class="pi pi-history mr-2 text-primary"></i>Tamamlanmış İşlemler
-            </h5>
-
-            <p-table 
-                [value]="historyRecords" 
-                responsiveLayout="scroll" 
-                [loading]="appointmentsLoading" 
-                [rowHover]="true"
-                [sortField]="'date'" 
-                [sortOrder]="-1" 
-                styleClass="p-datatable-striped p-datatable-sm border-1 surface-border border-round mx-2 mb-2">
-                
-                <ng-template pTemplate="header">
-                    <tr>
-                        <th style="width:5%" class="text-center">#</th>
-                        <th style="width:20%" pSortableColumn="date">İşlem Tarihi <p-sortIcon field="date"></p-sortIcon></th>
-                        <th style="width:15%">İşlem Saati</th>
-                        <th style="width:60%">İşlem / Tamamlanma Notu</th>
-                    </tr>
-                </ng-template>
-                
-                <ng-template pTemplate="body" let-record let-i="rowIndex">
-                    <tr>
-                        <td class="text-center font-bold text-500"><span class="p-column-title">#</span>{{ i + 1 }}</td>
-                        <td>
-                            <span class="p-column-title">Tarih</span>
-                            <span class="font-semibold text-600">
-                                <i class="pi pi-calendar mr-2 text-primary"></i>{{ record.date | date:'dd.MM.yyyy' }}
-                            </span>
-                        </td>
-                        <td>
-                            <span class="p-column-title">Saat</span>
-                            <span class="font-semibold text-600">
-                                <i class="pi pi-clock mr-2 text-orange-500"></i>{{ record.date | date:'HH:mm' }}
-                            </span>
-                        </td>
-                        <td>
-                            <span class="p-column-title">Notlar</span>
-                            <span class="text-700 line-height-3">{{ record.completionNotes }}</span>
-                        </td>
-                    </tr>
-                </ng-template>
-
-                <ng-template pTemplate="emptymessage">
-                    <tr>
-                        <td colspan="4" class="text-center p-4">
-                            <div class="text-500 font-medium">Bu hastaya ait tamamlanmış bir randevu kaydı bulunmamaktadır.</div>
-                        </td>
-                    </tr>
-                </ng-template>
-            </p-table>
-        </div>
-    </div>
-    
     <ng-template pTemplate="footer">
-        <button pButton pRipple label="Kapat" icon="pi pi-times" class="p-button-text p-button-secondary" (click)="detailDialogVisible = false"></button>
+        <div class="ol-dialog-actions" *ngIf="selectedPatientDetail as p">
+            <button pButton type="button" class="p-button-text p-button-secondary" icon="pi pi-images" label="Önce / sonra"
+                    [routerLink]="['/patients/presentation', p.id]"></button>
+            <button pButton type="button" class="ol-btn-ink p-button-outlined" icon="pi pi-camera" label="Fotoğraf yükle"
+                    (click)="detailDialogVisible = false; openUploadDialog(p.id, p.firstName + ' ' + p.lastName)"></button>
+            <button pButton type="button" class="ol-btn-ink" icon="pi pi-pencil" label="Bilgileri düzenle"
+                    [routerLink]="['/patients/edit', p.id]"></button>
+        </div>
     </ng-template>
 </p-dialog>

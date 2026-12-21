@@ -1,9 +1,8 @@
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 
-import { FileUpload, FileUploadModule } from 'primeng/fileupload';
 import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
 import { InputTextareaModule } from 'primeng/inputtextarea';
@@ -13,23 +12,31 @@ import { TreatmentImageService } from '../services/treatment-image.service';
 import { TreatmentImageType, UPLOAD_IMAGE_TYPES } from '../../../core/models/treatment-image';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { toLocalDate } from '../../../core/utils/date-time';
+import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
 @Component({
   selector: 'app-image-upload',
   standalone: true,
-  imports: [CommonModule, FormsModule, FileUploadModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule],
-  templateUrl: './image-upload.component.html'
+  imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule],
+  templateUrl: './image-upload.component.html',
+  styleUrl: './image-upload.component.scss'
 })
-export class ImageUploadComponent {
+export class ImageUploadComponent implements OnDestroy {
   
   @Input() patientId!: string; 
   /** Yüklemeden sonra seçili dosyayı temizlemek için */
-  @ViewChild('fileUploadControl') fileUploadControl!: FileUpload;
+  @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
 
   selectedAngle: TreatmentImageType = TreatmentImageType.Intraoral;
   recordDate: Date = new Date(); 
   notes: string = '';
   selectedFile: File | null = null;
+  previewUrl: string | null = null;
+  uploading = false;
+  readonly today = new Date();
+  readonly isPhone = mediaQuery(PHONE_QUERY);
 
   angleTypes = UPLOAD_IMAGE_TYPES;
 
@@ -38,13 +45,30 @@ export class ImageUploadComponent {
     private messageService: MessageService
   ) {}
 
-  onFileSelect(event: { files: File[] }) {
-    this.selectedFile = event.files[0];
+  onFileChange(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    if (file && file.size > MAX_FILE_BYTES) {
+      this.messageService.add({ severity: 'warn', summary: 'Fotoğraf çok büyük', detail: 'En fazla 20 MB olabilir. Daha küçük bir fotoğraf seçin.' });
+      (event.target as HTMLInputElement).value = '';
+      return;
+    }
+    this.setFile(file);
+  }
+
+  private setFile(file: File | null) {
+    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+    this.selectedFile = file;
+    this.previewUrl = file ? URL.createObjectURL(file) : null;
+  }
+
+  ngOnDestroy() {
+    if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
   }
 
   upload() {
+    if (this.uploading) return;
     if (!this.selectedFile || !this.patientId) {
-      this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Lütfen bir resim seçin.' });
+      this.messageService.add({ severity: 'warn', summary: 'Fotoğraf seçilmedi', detail: 'Yüklemek için önce bir fotoğraf seçin.' });
       return;
     }
 
@@ -60,21 +84,25 @@ export class ImageUploadComponent {
       formData.append('Notes', this.notes);
     }
 
+    this.uploading = true;
     this.imageService.uploadPatientImage(formData).subscribe({
       next: () => {
-        this.messageService.add({ severity: 'success', summary: 'Başarılı', detail: 'Fotoğraf başarıyla eklendi!' });
+        // Pencere açık kalır; aynı hastaya başka açıdan fotoğraf da yüklenebilir
+        this.messageService.add({ severity: 'success', summary: 'Fotoğraf yüklendi', detail: 'Başka bir fotoğraf da yükleyebilirsiniz.' });
+        this.uploading = false;
         this.resetForm();
       },
       error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail: getErrorMessage(err, 'Yükleme başarısız oldu.'), life: 6000 });
+        this.messageService.add({ severity: 'error', summary: 'Fotoğraf yüklenemedi', detail: getErrorMessage(err, 'Bir sorun oluştu, biraz sonra tekrar deneyin.'), life: 6000 });
+        this.uploading = false;
       }
     });
   }
 
   resetForm() {
-    this.selectedFile = null;
+    this.setFile(null);
     this.notes = '';
     this.recordDate = new Date();
-    this.fileUploadControl?.clear();
+    if (this.fileInput) this.fileInput.nativeElement.value = '';
   }
 }

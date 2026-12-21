@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterModule } from '@angular/router';
 
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DialogModule } from 'primeng/dialog';
-import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService, MessageService } from 'primeng/api';
 
@@ -17,31 +17,58 @@ import { ImageUploadComponent } from '../image-upload/image-upload.component';
 import { TreatmentImageService } from '../services/treatment-image.service';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { dangerConfirmation } from '../../../shared/confirm';
+import { AppointmentStatus } from '../../../core/models/appointment';
+import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { initialsOf, searchKey } from '../../../core/utils/text';
+import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
+import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-actions.component';
 
 @Component({
   selector: 'app-patient-list',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     RouterModule,
     TableModule,
     ButtonModule,
     InputTextModule,
     DialogModule,
-    ImageUploadComponent,
-    TagModule,
     TooltipModule,
-    AgeFormatPipe
+    ImageUploadComponent,
+    AgeFormatPipe,
+    PageHeaderComponent,
+    EmptyStateComponent,
+    StatusBadgeComponent,
+    RowActionsComponent
   ],
-  templateUrl: './patient-list.component.html'
+  templateUrl: './patient-list.component.html',
+  styleUrl: './patient-list.component.scss'
 })
 export class PatientListComponent implements OnInit {
 
   patients: PatientList[] = [];
   loading = true;
 
+  // Arama: ad, telefon veya TC kimlik numarası (Türkçe harf ve büyük/küçük farkı gözetilmez)
+  query = '';
+  filtered: PatientList[] = [];
+  private searchIndex = new Map<string, string>();
+
+  /** Satırdaki işlemler; her hasta için bir kez hazırlanır */
+  rowActions = new Map<string, RowAction[]>();
+
+  /** Telefonda tablo yerine kart listesi, en fazla bu kadar kart (sonra "Daha fazla göster") */
+  readonly isPhone = mediaQuery(PHONE_QUERY);
+  phoneLimit = 25;
+
+  readonly completedStatus = AppointmentStatus.Completed;
+
   uploadDialogVisible = false;
   selectedPatientIdForUpload = '';
+  uploadPatientName = '';
 
   // Hasta profili ve işlem geçmişi penceresi
   detailDialogVisible = false;
@@ -54,7 +81,8 @@ export class PatientListComponent implements OnInit {
     private patientService: PatientService,
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
-    private treatmentImageService: TreatmentImageService
+    private treatmentImageService: TreatmentImageService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -65,6 +93,9 @@ export class PatientListComponent implements OnInit {
     this.patientService.getAll().subscribe({
       next: patients => {
         this.patients = patients;
+        this.searchIndex = new Map(patients.map(p => [p.id, searchKey(`${p.fullName} ${p.phoneNumber} ${p.tckn}`) + ' ' + (p.phoneNumber || '').replace(/\D/g, '')]));
+        this.rowActions = new Map(patients.map(p => [p.id, this.buildActions(p)]));
+        this.applyFilter();
         this.loading = false;
       },
       error: () => {
@@ -72,6 +103,28 @@ export class PatientListComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  applyFilter() {
+    const words = searchKey(this.query).split(/\s+/).filter(Boolean);
+    this.filtered = words.length
+      ? this.patients.filter(p => words.every(w => this.searchIndex.get(p.id)!.includes(w)))
+      : this.patients;
+    this.phoneLimit = 25;
+  }
+
+  initials(fullName: string): string {
+    return initialsOf(fullName);
+  }
+
+  private buildActions(p: PatientList): RowAction[] {
+    return [
+      { label: 'Hasta kartı', icon: 'pi pi-id-card', command: () => this.openDetailDialog(p.id) },
+      { label: 'Bilgileri düzenle', icon: 'pi pi-pencil', command: () => this.router.navigate(['/patients/edit', p.id]) },
+      { label: 'Fotoğraf yükle', icon: 'pi pi-camera', command: () => this.openUploadDialog(p.id, p.fullName) },
+      { label: 'Önce / sonra', icon: 'pi pi-images', command: () => this.router.navigate(['/patients/presentation', p.id]) },
+      { label: 'Hastayı sil', icon: 'pi pi-trash', danger: true, command: () => this.deletePatient(p) }
+    ];
   }
 
   openDetailDialog(patientId: string) {
@@ -94,7 +147,8 @@ export class PatientListComponent implements OnInit {
 
     this.patientService.getCompletedAppointments(patientId).subscribe({
       next: records => {
-        this.historyRecords = records;
+        // En yeni işlem en üstte
+        this.historyRecords = [...records].sort((a, b) => b.date.localeCompare(a.date));
         this.appointmentsLoading = false;
       },
       error: () => {
@@ -103,13 +157,10 @@ export class PatientListComponent implements OnInit {
     });
   }
 
-  openUploadDialog(patientId: string) {
+  openUploadDialog(patientId: string, patientName: string) {
     this.selectedPatientIdForUpload = patientId;
+    this.uploadPatientName = patientName;
     this.uploadDialogVisible = true;
-  }
-
-  handleUploadSuccess() {
-    this.uploadDialogVisible = false;
   }
 
   deletePatient(patient: PatientList) {
@@ -120,15 +171,11 @@ export class PatientListComponent implements OnInit {
       accept: () => {
         this.patientService.delete(patient.id).subscribe({
           next: () => {
-            this.messageService.add({
-              severity: 'success',
-              summary: 'İşlem Başarılı',
-              detail: 'Hasta kaydı ve ilgili veriler kalıcı olarak silindi.'
-            });
+            this.messageService.add({ severity: 'success', summary: 'Hasta silindi', detail: `${patient.fullName} ve tüm kayıtları silindi.` });
             this.getPatients();
           },
           error: err => {
-            this.messageService.add({ severity: 'error', summary: 'Silme Hatası', detail: getErrorMessage(err, 'Beklenmeyen bir sorun oluştu.') });
+            this.messageService.add({ severity: 'error', summary: 'Hasta silinemedi', detail: getErrorMessage(err, 'Bir sorun oluştu, biraz sonra tekrar deneyin.') });
           }
         });
       }
@@ -157,7 +204,7 @@ export class PatientListComponent implements OnInit {
     }));
   }
 
-  getCategoryNames(categories: PatientCategory[]): string {
+  categoryNames(categories: PatientCategory[]): string {
     return (categories || []).map(c => c.name).join(', ');
   }
 }
