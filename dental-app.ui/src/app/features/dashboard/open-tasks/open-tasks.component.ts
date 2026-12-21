@@ -28,30 +28,34 @@ export class OpenTasksComponent implements OnInit {
 
   ngOnInit() {
     this.plannerService.getOpenTasks().subscribe({
-      next: tasks => { this.tasks = [...tasks].sort((a, b) => a.start.localeCompare(b.start)); this.tasksLoading = false; },
+      next: tasks => { this.tasks = [...tasks].sort((a, b) => a.end.localeCompare(b.end)); this.tasksLoading = false; },
       error: () => { this.tasksLoading = false; }
     });
   }
 
-  private daysFromToday(task: PlannerEvent): number {
-    const day = parseLocalDate(task.start.slice(0, 10));
+  /** Görevin son günü; tüm gün kayıtlarında bitiş ertesi gün 00:00 olduğu için bir gün geri alınır (planlayıcıdaki gibi) */
+  private dueDay(task: PlannerEvent): Date {
+    const day = parseLocalDate(task.end.slice(0, 10));
+    if (task.allDay) day.setDate(day.getDate() - 1);
+    return day;
+  }
+
+  /** Görevin son günü bugüne göre: "Bugün", "Yarın", "2 gün gecikti" ya da tarih */
+  dueLabel(task: PlannerEvent): string {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    return Math.round((day.getTime() - today.getTime()) / DAY_MS);
-  }
-
-  /** Görevin günü bugüne göre: "Bugün", "Yarın", "2 gün gecikti" ya da tarih */
-  dueLabel(task: PlannerEvent): string {
-    const diff = this.daysFromToday(task);
-    const time = task.allDay ? '' : ', ' + task.start.slice(11, 16);
-    if (diff < 0) return `${-diff} gün gecikti`;
+    const due = this.dueDay(task);
+    const diff = Math.round((due.getTime() - today.getTime()) / DAY_MS);
+    const time = task.allDay ? '' : ', ' + task.end.slice(11, 16);
+    if (this.isOverdue(task)) return diff < 0 ? `${-diff} gün gecikti` : 'Gecikti' + time;
     if (diff === 0) return 'Bugün' + time;
     if (diff === 1) return 'Yarın' + time;
-    return parseLocalDate(task.start.slice(0, 10)).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' }) + time;
+    return due.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' }) + time;
   }
 
+  /** Bitişi geçmiş görev gecikmiş sayılır */
   isOverdue(task: PlannerEvent): boolean {
-    return this.daysFromToday(task) < 0;
+    return new Date(task.end).getTime() < Date.now();
   }
 
   completeTask(task: PlannerEvent) {
