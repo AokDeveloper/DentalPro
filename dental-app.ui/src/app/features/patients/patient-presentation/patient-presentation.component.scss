@@ -1,77 +1,25 @@
-/* Slider Konteynerı */
-.before-after-container {
-    position: relative;
-    width: 100%;
-    height: 75vh;
-    overflow: hidden;
-    background-color: #000;
-}
+.ol-present { padding: 1rem 1.25rem 1.25rem; }
+.ol-present-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; }
+.ol-dates { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 1rem; margin: 1.25rem 0 1rem; }
+.ol-interval { padding-bottom: .7rem; color: var(--ol-text-secondary); font-weight: 600; white-space: nowrap; }
 
-/* Üst Üste Binen Resimler */
-.compare-image {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+.ol-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.ol-shot {
+  margin: 0; min-width: 0;
+  figcaption { display: flex; align-items: center; gap: .5rem; min-height: 40px; strong { font-weight: 650; } span { color: var(--ol-text-secondary); } }
 }
+.ol-shot-delete { margin-left: auto !important; }
+.ol-shot-frame {
+  display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--ol-radius); background: #0E1020;
+  ::ng-deep img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+  ::ng-deep .p-image { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
+}
+.ol-shot-empty { flex-direction: column; gap: 1rem; padding: 1.5rem; background: var(--ol-ground); border: 1.5px dashed var(--ol-bracket-border); text-align: center; color: var(--ol-text-secondary); p { margin: 0; } }
+.ol-shot-note { margin: .5rem 0 0; color: var(--ol-text-secondary); white-space: pre-wrap; }
 
-/* Görünmez ama tıklanabilir native slider */
-.slider-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: transparent;
-    appearance: none;
-    -webkit-appearance: none;
-    outline: none;
-    margin: 0;
-    z-index: 20;
-    cursor: ew-resize;
-}
-
-/* Standart Çubuğu Gizliyoruz */
-.slider-overlay::-webkit-slider-thumb {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 4px;
-    height: 100vh;
-    background: transparent;
-}
-.slider-overlay::-moz-range-thumb {
-    width: 4px;
-    height: 100vh;
-    background: transparent;
-    border: none;
-}
-
-/* Kendi Çizdiğimiz Dikey Çizgi ve Tutamak */
-.slider-line {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background-color: white;
-    box-shadow: 0 0 10px rgba(0,0,0,0.5);
-    z-index: 10;
-    pointer-events: none;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.slider-button {
-    width: 40px;
-    height: 40px;
-    background-color: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-    color: #333;
+@media (max-width: 767.98px) {
+  .ol-present { padding: .75rem; }
+  .ol-compare { grid-template-columns: minmax(0, 1fr); }
+  .ol-shot-frame:not(.ol-shot-empty) { aspect-ratio: auto; ::ng-deep img { max-height: 70vh; } }
+  .ol-dates { grid-template-columns: 1fr 1fr; .ol-interval { grid-column: 1 / -1; grid-row: 2; padding: 0; } }
 }

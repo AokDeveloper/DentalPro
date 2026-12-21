@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnDestroy, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -25,7 +25,9 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
 })
 export class ImageUploadComponent implements OnDestroy {
   
-  @Input() patientId!: string; 
+  @Input() patientId!: string;
+  /** Bir fotoğraf yüklendi (açan ekran listesini yenilesin) */
+  @Output() uploaded = new EventEmitter<TreatmentImageType>();
   /** Yüklemeden sonra seçili dosyayı temizlemek için */
   @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
 
@@ -90,6 +92,7 @@ export class ImageUploadComponent implements OnDestroy {
         // Pencere açık kalır; aynı hastaya başka açıdan fotoğraf da yüklenebilir
         this.messageService.add({ severity: 'success', summary: 'Fotoğraf yüklendi', detail: 'Başka bir fotoğraf da yükleyebilirsiniz.' });
         this.uploading = false;
+        this.uploaded.emit(this.selectedAngle);
         this.resetForm();
       },
       error: (err) => {
