@@ -28,26 +28,12 @@ export class AuthService {
           // Token'ı tarayıcı hafızasına kaydet
           localStorage.setItem('token', response.token);
           
-          // 2. JWT (JSON Web Token) Çözümleme İşlemi
-          try {
-            // Token 3 parçadan oluşur (Header.Payload.Signature). Bize ortadaki Payload lazım.
-            const payloadBase64 = response.token.split('.')[1]; 
-            const decodedJson = atob(payloadBase64); // Base64 şifresini çöz
-            const decodedToken = JSON.parse(decodedJson); // JSON formatına çevir
-            
-            // Geliştirici olarak token'ın içinde ne var ne yok görelim (F12 Console'da yazar)
-        
-
-            // 3. C# tarafında eklediğimiz 'DoctorId' Claim'ini okuyup kaydedelim
-            if (decodedToken.DoctorId) {
-              localStorage.setItem('doctorId', decodedToken.DoctorId);
-              console.log("Sisteme giriş yapan Doktor ID'si kaydedildi:", decodedToken.DoctorId);
-            } else {
-              console.warn("Token eşleşme hatası");
-            }
-            
-          } catch (error) {
-            console.error('Token çözümlenirken kritik bir hata oluştu:', error);
+          // 2. Token içindeki 'DoctorId' bilgisini kaydet
+          const payload = this.decodeTokenPayload(response.token);
+          if (payload?.DoctorId) {
+            localStorage.setItem('doctorId', payload.DoctorId);
+          } else {
+            console.warn('Token içinde doktor bilgisi bulunamadı.');
           }
         }
       })
@@ -67,14 +53,18 @@ export class AuthService {
   getFullName(): string {
     const token = localStorage.getItem('token');
     if (!token) return '';
+    return this.decodeTokenPayload(token)?.FullName || '';
+  }
+
+  // JWT base64url kodludur ve Türkçe karakterler için UTF-8 olarak çözülmelidir
+  // (düz atob '-' ve '_' karakterlerinde hata verir)
+  private decodeTokenPayload(token: string): any {
     try {
-      // JWT base64url kodludur ve Türkçe karakterler için UTF-8 olarak çözülmelidir
       const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
       const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
-      const payload = JSON.parse(new TextDecoder().decode(bytes));
-      return payload.FullName || '';
+      return JSON.parse(new TextDecoder().decode(bytes));
     } catch {
-      return '';
+      return null;
     }
   }
 
@@ -89,7 +79,16 @@ export class AuthService {
   }
 
   isAuthenticated(): boolean {
-    // İçeride bir token varsa true, yoksa false döner (AuthGuard için)
-    return !!localStorage.getItem('token');
+    // Token var ve süresi dolmamışsa true döner (AuthGuard için).
+    // Süresi dolmuş token ile ekranlar açılıp ardından girişe atılmasın diye burada kontrol edilir.
+    const token = localStorage.getItem('token');
+    if (!token) return false;
+    const exp = this.decodeTokenPayload(token)?.exp;
+    if (exp && Date.now() >= exp * 1000) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('doctorId');
+      return false;
+    }
+    return true;
   }
 }

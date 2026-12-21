@@ -45,6 +45,14 @@ namespace DentalApp.WebApi.Infrastructure
                 problemDetails.Detail = exception.Message; // <--- Mesajı burada açıyoruz
                 problemDetails.Status = StatusCodes.Status400BadRequest;
             }
+            else if (exception is UnauthorizedAccessException)
+            {
+                // Ornegin hesaba bagli bir doktor kaydi yoksa veya baskasinin kaydina erisilmek isteniyorsa
+                httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
+                problemDetails.Title = "Yetkisiz İşlem";
+                problemDetails.Detail = exception.Message;
+                problemDetails.Status = StatusCodes.Status403Forbidden;
+            }
             else
             {
                 // Beklenmeyen Hata (500)

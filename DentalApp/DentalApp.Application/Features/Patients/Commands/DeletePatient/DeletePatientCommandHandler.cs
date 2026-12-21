@@ -1,4 +1,5 @@
-﻿using DentalApp.Application.Common.Interfaces;
+﻿using DentalApp.Application.Common.Exceptions;
+using DentalApp.Application.Common.Interfaces;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -21,15 +22,11 @@ namespace DentalApp.Application.Features.Patients.Commands.DeletePatient
         }
         public async Task<bool> Handle(DeletePatientCommand request, CancellationToken cancellationToken)
         {
-           var patient = await _context.Patients.FirstOrDefaultAsync(p => p.Id == request.Id, cancellationToken);
-
-            if (patient == null) throw new Exception("Hasta bulunamadı.");
-
-            // Veri İzolasyonu: Başkasının hastasını silemez
-            if (patient.DoctorId != _currentUserService.DoctorId)
-            { 
-                throw new UnauthorizedAccessException("Sadece size zimmetli hastaları silebilirsiniz.");
-            }
+            // Veri izolasyonu: sadece kendi hastasini silebilir; baskasinin hastasi "bulunamadi" olarak doner
+            var doctorId = _currentUserService.GetRequiredDoctorId();
+            var patient = await _context.Patients
+                .FirstOrDefaultAsync(p => p.Id == request.Id && p.DoctorId == doctorId, cancellationToken)
+                ?? throw new NotFoundException("Hasta", request.Id);
 
             patient.MarkAsDeleted();
 

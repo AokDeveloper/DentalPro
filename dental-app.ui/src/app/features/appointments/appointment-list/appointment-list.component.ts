@@ -11,6 +11,10 @@ import { TabViewModule } from 'primeng/tabview';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
 import { TooltipModule } from 'primeng/tooltip'; // 🌟 Tooltip eklendi
+import { InputTextareaModule } from 'primeng/inputtextarea';
+import { CalendarModule } from 'primeng/calendar';
+import { ToastModule } from 'primeng/toast';
+import { MessageService } from 'primeng/api';
 import { Observable } from 'rxjs';
 import { AppointmentService } from '../services/appointment.service';
 import { Appointment } from '../../../core/models/appointment';
@@ -18,7 +22,8 @@ import { Appointment } from '../../../core/models/appointment';
 @Component({
   selector: 'app-appointment-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, InputTextModule, CardModule, TagModule, TabViewModule, DialogModule, DropdownModule, TooltipModule],
+  imports: [CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, InputTextModule, CardModule, TagModule, TabViewModule, DialogModule, DropdownModule, TooltipModule, InputTextareaModule, CalendarModule, ToastModule],
+  providers: [MessageService],
   templateUrl: './appointment-list.component.html'
 })
 export class AppointmentListComponent implements OnInit {
@@ -51,7 +56,20 @@ export class AppointmentListComponent implements OnInit {
     { label: 'Gelmedi', value: 4 }
   ];
 
-  constructor(private appointmentService: AppointmentService) {}
+  // Planlandı durumuna geri dönüş sunucuda desteklenmediği için seçim listesinde yok
+  statusChoices = this.statusOptions.filter(s => s.value !== 1);
+
+  // SAAT DÜZENLEME (randevuyu boş bir saate taşıma) DEĞİŞKENLERİ
+  rescheduleDialogVisible: boolean = false;
+  reschedulingAppointment: Appointment | null = null;
+  rescheduleDate: Date | null = null;
+  rescheduleSlots: { time: string, state: 'free' | 'booked' | 'past' | 'current' }[] = [];
+  rescheduleTime: string | null = null;
+  rescheduleSaving: boolean = false;
+  rescheduleError: string = '';
+  today: Date = new Date();
+
+  constructor(private appointmentService: AppointmentService, private messageService: MessageService) {}
 
   ngOnInit() {
     this.getAppointments();
@@ -72,48 +90,20 @@ export class AppointmentListComponent implements OnInit {
     });
   }
 
-/*  processAppointments() {
+  processAppointments() {
     const now = new Date();
-    
-    this.todayAppointments = this.appointments.filter(app => {
-        return this.isSameDay(new Date(app.date), now);
-    });
+
+    this.todayAppointments = this.appointments.filter(app => this.isSameDay(new Date(app.date), now));
 
     const startOfWeek = this.getStartOfWeek(new Date(now));
     const endOfWeek = this.getEndOfWeek(new Date(now));
-    
+
     this.weeklyAppointments = this.appointments.filter(app => {
       const appDate = new Date(app.date);
       return appDate >= startOfWeek && appDate <= endOfWeek;
     });
 
-    this.generateTodayTimeline(); 
-    this.generateWeeklyAgenda(startOfWeek);
-  }
- */
-// TEST AMAÇLI GÖRÜNÜM ***********************
-
-processAppointments() {
-    // 🌟 TEST MODU: Hedef tarihi "Önümüzdeki Pazartesi" olarak ayarlıyoruz
-    const testDate = new Date();
-    // Bugünden sonraki ilk Pazartesi gününü bulur
-    testDate.setDate(testDate.getDate() + ((1 + 7 - testDate.getDay()) % 7 || 7)); 
-
-    // 1. Bugünün randevuları artık "Gelecek Pazartesi"nin randevuları oldu
-    this.todayAppointments = this.appointments.filter(app => {
-        return this.isSameDay(new Date(app.date), testDate);
-    });
-
-    // 2. Haftalık görünüm de bu test tarihini baz alacak
-    const startOfWeek = this.getStartOfWeek(new Date(testDate));
-    const endOfWeek = this.getEndOfWeek(new Date(testDate));
-    
-    this.weeklyAppointments = this.appointments.filter(app => {
-      const appDate = new Date(app.date);
-      return appDate >= startOfWeek && appDate <= endOfWeek;
-    });
-
-    this.generateTodayTimeline(); 
+    this.generateTodayTimeline();
     this.generateWeeklyAgenda(startOfWeek);
   }
 
@@ -163,8 +153,17 @@ generateWeeklyAgenda(startOfWeek: Date) {
         });
 
         const hourlySlots: { hourLabel: string, appointments: Appointment[] }[] = [];
-        
-        timeSlotsTemplate.forEach(timeLabel => {
+
+        // Izgara dışındaki saatlerde (ör. 08:00, 17:30, 10:15) başlayan randevular da görünsün
+        const daySlots = [...timeSlotsTemplate];
+        dailyApps.forEach(app => {
+            const d = new Date(app.date);
+            const t = `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
+            if (!daySlots.includes(t)) daySlots.push(t);
+        });
+        daySlots.sort();
+
+        daySlots.forEach(timeLabel => {
             // 🌟 ARTIK EŞİTLİĞE DEĞİL, ZAMAN ARALIĞINA BAKIYORUZ
             const appsInThisSlot = dailyApps.filter(app => this.isSlotOccupied(timeLabel, app, currentDate));
             hourlySlots.push({ hourLabel: timeLabel, appointments: appsInThisSlot });
@@ -178,64 +177,19 @@ generateWeeklyAgenda(startOfWeek: Date) {
     }
   }
 
-/* generateTodayTimeline() {
-    this.todayTimeline = [];
-    const now = new Date();
-    const todayStr = now.toDateString();
-    
-    const timeSlotsTemplate: string[] = [];
-    for (let h = 8; h < 17; h++) {
-        for (let m = 0; m < 60; m += 30) {
-            if (h === 8 && m === 0) continue; 
-            timeSlotsTemplate.push(`${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`);
-        }
-    }
-
-    this.todayAppointments.forEach(app => {
-        const appDate = new Date(app.date);
-        const timeStr = `${appDate.getHours().toString().padStart(2, '0')}:${appDate.getMinutes().toString().padStart(2, '0')}`;
-        if (!timeSlotsTemplate.includes(timeStr)) timeSlotsTemplate.push(timeStr);
-    });
-
-    timeSlotsTemplate.sort();
-
-    timeSlotsTemplate.forEach(timeLabel => {
-        // 🌟 ARTIK EŞİTLİĞE DEĞİL, ZAMAN ARALIĞINA BAKIYORUZ
-        const appsInThisSlot = this.todayAppointments.filter(app => this.isSlotOccupied(timeLabel, app, now));
-
-        const [hStr, mStr] = timeLabel.split(':');
-        const h = parseInt(hStr, 10);
-        const m = parseInt(mStr, 10);
-        const isPast = (h < now.getHours()) || (h === now.getHours() && m <= now.getMinutes());
-
-        this.todayTimeline.push({
-            timeLabel: timeLabel,
-            appointments: appsInThisSlot,
-            isPast: isPast
-        });
-    });
-  } */
-
-
-// ************************  TEST TEST  TEST  TEST *******************%
-
-// 🌟 GÜNCEL BUGÜN TİMELİNE'I (TEST MODU)
   generateTodayTimeline() {
     this.todayTimeline = [];
-    
-    // 🌟 TEST MODU: 'now' değişkenini gerçek zaman yerine gelecek Pazartesi saat 10:30 olarak eziyoruz!
     const now = new Date();
-    now.setDate(now.getDate() + ((1 + 7 - now.getDay()) % 7 || 7)); // Önümüzdeki Pazartesi
-    now.setHours(10, 30, 0, 0); // Saat sabah 10:30'da sisteme girmişsiniz gibi davranacak
 
     const timeSlotsTemplate: string[] = [];
     for (let h = 8; h < 17; h++) {
         for (let m = 0; m < 60; m += 30) {
-            if (h === 8 && m === 0) continue; 
+            if (h === 8 && m === 0) continue;
             timeSlotsTemplate.push(`${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`);
         }
     }
 
+    // Mesai saatleri dışındaki randevuların da çizelgede görünmesi için saatlerini ekle
     this.todayAppointments.forEach(app => {
         const appDate = new Date(app.date);
         const timeStr = `${appDate.getHours().toString().padStart(2, '0')}:${appDate.getMinutes().toString().padStart(2, '0')}`;
@@ -245,14 +199,9 @@ generateWeeklyAgenda(startOfWeek: Date) {
     timeSlotsTemplate.sort();
 
     timeSlotsTemplate.forEach(timeLabel => {
-        // ARTIK EŞİTLİĞE DEĞİL, ZAMAN ARALIĞINA BAKIYORUZ
         const appsInThisSlot = this.todayAppointments.filter(app => this.isSlotOccupied(timeLabel, app, now));
 
-        const [hStr, mStr] = timeLabel.split(':');
-        const h = parseInt(hStr, 10);
-        const m = parseInt(mStr, 10);
-        
-        // Geçmiş saat hesaplaması (Test saati olan 10:30'a göre çalışacak)
+        const [h, m] = timeLabel.split(':').map(Number);
         const isPast = (h < now.getHours()) || (h === now.getHours() && m <= now.getMinutes());
 
         this.todayTimeline.push({
@@ -263,10 +212,123 @@ generateWeeklyAgenda(startOfWeek: Date) {
     });
   }
 
-
-
-
   // 🌟 YENİ: Kanban kartlarının rengini belirleyen metot
+  // Sadece planlanan randevuların saati değiştirilebilir (tamamlanan/iptal/gelmedi geçmiş kayıttır)
+  canReschedule(app: Appointment): boolean {
+    return Number(app.status || 1) === 1;
+  }
+
+  openRescheduleDialog(app: Appointment) {
+    if (!this.canReschedule(app)) return;
+    this.reschedulingAppointment = app;
+    this.rescheduleTime = null;
+    this.rescheduleError = '';
+    this.today = new Date();
+
+    // Takvim randevunun kendi gününde açılır (o gün geçmişte kaldıysa bugünde)
+    const appDay = new Date(app.date);
+    appDay.setHours(0, 0, 0, 0);
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    this.rescheduleDate = appDay < todayStart ? todayStart : appDay;
+
+    this.generateRescheduleSlots();
+    this.rescheduleDialogVisible = true;
+  }
+
+  onRescheduleDateSelect(date: Date) {
+    this.rescheduleDate = date;
+    this.rescheduleTime = null;
+    this.rescheduleError = '';
+    this.generateRescheduleSlots();
+  }
+
+  // Seçilen günün saatlerini; randevunun süresi boyunca boş olup olmamasına göre işaretler
+  generateRescheduleSlots() {
+    this.rescheduleSlots = [];
+    const app = this.reschedulingAppointment;
+    if (!app || !this.rescheduleDate) return;
+
+    const duration = app.duration || 30;
+    const now = new Date();
+    const currentStart = new Date(app.date).getTime();
+    const dayEnd = new Date(this.rescheduleDate);
+    dayEnd.setHours(17, 0, 0, 0);
+
+    // Çakışma kontrolünde iptal edilenler ve randevunun kendisi sayılmaz
+    const others = this.appointments
+      .filter(a => a.id !== app.id && Number(a.status) !== 3)
+      .map(a => {
+        const start = new Date(a.date).getTime();
+        return { start, end: start + (a.duration || 30) * 60000 };
+      });
+
+    for (let h = 8; h < 17; h++) {
+      for (let m = 0; m < 60; m += 30) {
+        if (h === 8 && m === 0) continue;
+        const time = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+        const start = new Date(this.rescheduleDate);
+        start.setHours(h, m, 0, 0);
+        const startMs = start.getTime();
+        const endMs = startMs + duration * 60000;
+
+        let state: 'free' | 'booked' | 'past' | 'current';
+        if (startMs === currentStart) state = 'current';
+        else if (start <= now) state = 'past';
+        else if (endMs > dayEnd.getTime() || others.some(o => o.start < endMs && o.end > startMs)) state = 'booked';
+        else state = 'free';
+
+        this.rescheduleSlots.push({ time, state });
+      }
+    }
+  }
+
+  selectRescheduleTime(slot: { time: string, state: string }) {
+    if (slot.state !== 'free') return;
+    this.rescheduleTime = slot.time;
+    this.rescheduleError = '';
+  }
+
+  saveReschedule() {
+    const app = this.reschedulingAppointment;
+    if (!app || !this.rescheduleDate || !this.rescheduleTime) return;
+
+    const d = this.rescheduleDate;
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    const newDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${this.rescheduleTime}:00`;
+
+    this.rescheduleSaving = true;
+    this.appointmentService.rescheduleAppointment(app.id, newDate).subscribe({
+      next: () => {
+        // Randevu yeni saatine taşınır; eski saati listelerde artık boş görünür
+        app.date = newDate;
+        this.processAppointments();
+        this.rescheduleSaving = false;
+        this.rescheduleDialogVisible = false;
+        const label = new Date(newDate).toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', weekday: 'long' });
+        this.messageService.add({ severity: 'success', summary: 'Randevu Taşındı', detail: `${app.patientName}: ${label} ${this.rescheduleTime}` });
+      },
+      error: (err) => {
+        const body = err?.error;
+        const fieldErrors: any[] = body?.errors ? Object.values(body.errors).flat() : [];
+        this.rescheduleError = fieldErrors.length > 0 ? String(fieldErrors[0])
+          : (body?.detail && err.status !== 500 ? body.detail : 'Randevu saati değiştirilemedi.');
+        this.rescheduleSaving = false;
+        // Başka bir ekrandan alınmış olabilecek saatleri görmek için listeyi tazele
+        this.appointmentService.getList().subscribe({
+          next: (response: any) => {
+            this.appointments = response.data || response.appointments || [];
+            this.processAppointments();
+            const fresh = this.appointments.find(a => a.id === app.id);
+            if (fresh) this.reschedulingAppointment = fresh;
+            this.rescheduleTime = null;
+            this.generateRescheduleSlots();
+          }
+        });
+      }
+    });
+  }
+
   getCardColor(status: number | string | undefined): string {
     const statusNum = Number(status || 1);
     switch (statusNum) {
@@ -285,7 +347,8 @@ generateWeeklyAgenda(startOfWeek: Date) {
 
   openStatusDialog(appointment: Appointment) {
     this.selectedAppointment = appointment;
-    this.newStatus = appointment.status ? Number(appointment.status) : 1; 
+    const current = appointment.status ? Number(appointment.status) : 1;
+    this.newStatus = current === 1 ? 2 : current;
     this.appointmentNote = ''; // Pop-up açılınca eski notu temizle
     this.statusDialogVisible = true;
   }

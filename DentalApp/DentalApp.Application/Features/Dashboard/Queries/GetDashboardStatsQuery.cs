@@ -1,4 +1,5 @@
 using DentalApp.Application.Common.Interfaces;
+using DentalApp.Application.Common.Time;
 using DentalApp.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -16,8 +17,6 @@ namespace DentalApp.Application.Features.Dashboard.Queries
 
     public class GetDashboardStatsQueryHandler : IRequestHandler<GetDashboardStatsQuery, DashboardStatsResponse>
     {
-        private static readonly TimeZoneInfo Istanbul = FindIstanbulTimeZone();
-
         private readonly IApplicationDbContext _context;
         private readonly ICurrentUserService _currentUserService;
 
@@ -33,14 +32,15 @@ namespace DentalApp.Application.Features.Dashboard.Queries
             var doctorId = _currentUserService.GetRequiredDoctorId();
 
             // Randevu saatleri Turkiye yerel saatiyle kaydediliyor; "bugun" de Turkiye saatine gore hesaplanir
-            var todayStart = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Istanbul).Date;
+            var todayStart = TurkeyTime.Today;
             var tomorrowStart = todayStart.AddDays(1);
 
             var patientCount = await _context.Patients
                 .CountAsync(p => p.DoctorId == doctorId, cancellationToken);
 
+            // Silinen hastalarin randevulari randevu listesinde gorunmedigi icin sayima da katilmaz
             var appointments = _context.Appointments
-                .Where(a => a.DoctorId == doctorId && a.Status != AppointmentStatus.Iptal);
+                .Where(a => a.DoctorId == doctorId && a.Status != AppointmentStatus.Iptal && !a.Patient.IsDeleted);
 
             var totalAppointmentCount = await appointments.CountAsync(cancellationToken);
             var completedCount = await appointments
@@ -51,11 +51,5 @@ namespace DentalApp.Application.Features.Dashboard.Queries
             return new DashboardStatsResponse(patientCount, totalAppointmentCount, completedCount, todayCount);
         }
 
-        private static TimeZoneInfo FindIstanbulTimeZone()
-        {
-            // Linux/Docker ve Windows (.NET 6+ ICU) IANA adini tanir; bulunamazsa sabit UTC+3 kullanilir
-            try { return TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul"); }
-            catch (TimeZoneNotFoundException) { return TimeZoneInfo.CreateCustomTimeZone("TR", TimeSpan.FromHours(3), "Türkiye", "Türkiye"); }
-        }
     }
 }
