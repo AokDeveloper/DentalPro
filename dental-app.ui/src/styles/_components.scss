@@ -294,7 +294,8 @@
     gap: 0.4rem;
     min-width: 0;
 
-    > label {
+    > label,
+    .ol-field-label {
         font-weight: 600;
         color: var(--ol-text);
     }
@@ -377,4 +378,510 @@
 .ol-form-page {
     max-width: 52rem;
     margin: 0 auto;
+}
+
+// ---------- Bölümlü seçim (ör. Bugün / Bu hafta / Tümü) ----------
+.ol-segmented {
+    display: inline-flex;
+    overflow: hidden;
+    border: 1.5px solid var(--ol-ink);
+    border-radius: var(--ol-radius);
+
+    > button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        min-height: 42px;
+        margin: 0;
+        padding: 0 1.1rem;
+        border: 0;
+        background: var(--ol-surface);
+        color: var(--ol-ink);
+        font: inherit;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+
+        + button {
+            border-left: 1.5px solid var(--ol-ink);
+        }
+
+        &:hover {
+            background: color-mix(in srgb, var(--ol-ink) 6%, var(--ol-surface));
+        }
+
+        &[aria-pressed='true'] {
+            background: var(--ol-ink);
+            color: var(--ol-on-ink);
+            font-weight: 650;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ol-primary);
+            outline-offset: -4px;
+        }
+    }
+}
+
+.ol-count {
+    font-size: 0.86rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.75;
+}
+
+// ---------- Saat seçimi (yeni randevu, saat değiştirme) ----------
+.ol-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
+    gap: 0.5rem;
+}
+
+.ol-slot {
+    height: var(--ol-touch);
+    margin: 0;
+    padding: 0;
+    border: 1.5px solid var(--ol-bracket-border);
+    border-radius: var(--ol-radius-sm);
+    background: var(--ol-surface);
+    color: var(--ol-text);
+    font: inherit;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        border-color: var(--ol-primary);
+        color: var(--ol-primary);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ol-primary);
+        outline-offset: 2px;
+    }
+
+    &[aria-pressed='true'],
+    &[aria-pressed='true']:hover {
+        background: var(--ol-primary);
+        border-color: var(--ol-primary);
+        color: var(--ol-on-primary);
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+    }
+
+    // Dolu: braket zemininde, üstü çizili
+    &.ol-slot-booked:disabled {
+        background: var(--ol-bracket-bg);
+        border-style: dashed;
+        color: var(--ol-text-secondary);
+        text-decoration: line-through;
+    }
+
+    // Geçmiş saat: soluk
+    &.ol-slot-past:disabled {
+        border-color: var(--ol-line);
+        color: var(--ol-text-secondary);
+        opacity: 0.55;
+    }
+
+    // Randevunun şu anki saati
+    &.ol-slot-current:disabled {
+        background: var(--ol-primary-strong);
+        border: 2px solid var(--ol-ink);
+        color: var(--ol-ink);
+        opacity: 1;
+    }
+}
+
+.ol-slot-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.93rem;
+    color: var(--ol-text-secondary);
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    i {
+        width: 18px;
+        height: 14px;
+        border-radius: 4px;
+        border: 1.5px solid var(--ol-bracket-border);
+        background: var(--ol-surface);
+    }
+
+    .ol-legend-selected { background: var(--ol-primary); border-color: var(--ol-primary); }
+    .ol-legend-booked { background: var(--ol-bracket-bg); border-style: dashed; }
+    .ol-legend-current { background: var(--ol-primary-strong); border: 2px solid var(--ol-ink); }
+}
+
+// ---------- Randevu satırları (tel üzerinde) ----------
+// Saat | braket | hasta ve not | durum. Braketlerin arkasından dikey tel geçer.
+.ol-appt-rows {
+    --time-col: 3.4rem;
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: calc(1rem + var(--time-col) + 0.75rem + 9.5px);
+        width: 3px;
+        background: var(--ol-wire);
+    }
+
+    > li {
+        position: relative;
+    }
+}
+
+.ol-appt-row {
+    display: grid;
+    grid-template-columns: var(--time-col) 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 58px;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--ol-line-soft);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background: color-mix(in srgb, var(--ol-primary-soft) 60%, transparent);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--ol-primary);
+        outline-offset: -2px;
+    }
+
+    &.ol-selected {
+        background: var(--ol-primary-soft);
+    }
+
+    > ol-status-badge {
+        position: relative;
+        z-index: 1;
+    }
+}
+
+.ol-appt-time {
+    display: flex;
+    flex-direction: column;
+    font-size: 1.07rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+
+    small {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--ol-text-secondary);
+    }
+
+    &.ol-past {
+        color: var(--ol-text-secondary);
+    }
+}
+
+.ol-appt-who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 650;
+    }
+
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.93rem;
+        color: var(--ol-text-secondary);
+    }
+}
+
+.ol-appt-side {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+// Önemli randevu: pembe işaret
+.ol-important {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    height: 22px;
+    padding: 0 0.45rem;
+    border-radius: var(--ol-radius-sm);
+    background: color-mix(in srgb, var(--ol-important) 14%, transparent);
+    color: var(--ol-status-cancelled-text);
+    font-size: 0.86rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+// Şu an çizgisi: listede geçmiş ve gelecek randevuların arasında
+.ol-now-row {
+    display: grid;
+    grid-template-columns: var(--time-col) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.2rem 1rem;
+
+    span {
+        padding: 1px 0;
+        border-radius: 4px;
+        background: var(--ol-now);
+        color: var(--ol-on-now);
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &::after {
+        content: '';
+        height: 2px;
+        background: var(--ol-now);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .ol-segmented {
+        display: flex;
+        width: 100%;
+
+        > button {
+            flex: 1 1 0;
+            padding: 0 0.5rem;
+        }
+    }
+
+    .ol-appt-rows {
+        --time-col: 3rem;
+    }
+
+    .ol-appt-row {
+        gap: 0.6rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .ol-now-row {
+        padding: 0.2rem 0.75rem;
+    }
+
+    .ol-appt-rows::before {
+        left: calc(0.75rem + var(--time-col) + 0.6rem + 9.5px);
+    }
+}
+
+// Pencere içindeki hata mesajı
+.ol-inline-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--ol-radius);
+    background: color-mix(in srgb, var(--ol-status-cancelled) 10%, transparent);
+    color: var(--ol-status-cancelled-text);
+    font-weight: 600;
+}
+
+// Randevunun zamanı ve işi: durum halkası, saat aralığı, not
+.ol-appt-when {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.8rem 0.9rem;
+    border-radius: var(--ol-radius);
+    background: var(--ol-ground);
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+    }
+
+    strong {
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+    }
+
+    span {
+        color: var(--ol-text-secondary);
+        overflow-wrap: anywhere;
+    }
+}
+
+// Alt alta dizilen bölümler (pencere içleri, kartlar)
+.ol-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+// Pencere altındaki düğmeler; telefonda eşit genişlikte yan yana
+.ol-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+
+    .p-button {
+        margin: 0;
+    }
+}
+
+// Tek seçim: yuvarlak düğme ve yanında durum
+.ol-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+        margin-bottom: 0.5rem;
+        padding: 0;
+        font-weight: 600;
+    }
+}
+
+.ol-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: var(--ol-touch);
+    padding: 0 0.9rem;
+    border: 1.5px solid var(--ol-line);
+    border-radius: var(--ol-radius);
+    cursor: pointer;
+
+    input {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--ol-ink);
+    }
+
+    &:hover {
+        border-color: var(--ol-bracket-border);
+    }
+
+    &:has(input:checked) {
+        border-color: var(--ol-ink);
+        background: var(--ol-ground);
+    }
+
+    &:has(input:focus-visible) {
+        outline: 2px solid var(--ol-primary);
+        outline-offset: 2px;
+    }
+}
+
+// Anahtar ve etiketi
+.ol-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: var(--ol-touch);
+
+    label {
+        font-weight: 600;
+        cursor: pointer;
+    }
+}
+
+// Randevu kartı (yan panel ve pencere)
+.ol-appt-card {
+    gap: 1rem;
+
+    .ol-facts {
+        margin: 0;
+    }
+
+    .ol-hint {
+        margin: 0;
+    }
+}
+
+.ol-appt-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+    }
+
+    h2 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+}
+
+.ol-appt-card-note {
+    h3 {
+        margin: 0 0 0.35rem;
+        font-size: 1rem;
+        font-weight: 650;
+    }
+
+    p {
+        margin: 0;
+        padding: 0.75rem 0.9rem;
+        border-radius: var(--ol-radius);
+        background: var(--ol-ground);
+        white-space: pre-wrap;
+        line-height: 1.5;
+    }
+}
+
+.ol-list-card-text .ol-important {
+    color: var(--ol-status-cancelled-text);
+}
+
+@media (max-width: 767.98px) {
+    .ol-dialog-actions {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+
+        .p-button {
+            justify-content: center;
+        }
+    }
 }

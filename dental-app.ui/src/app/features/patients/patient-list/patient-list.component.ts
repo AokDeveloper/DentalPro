@@ -121,6 +121,7 @@ export class PatientListComponent implements OnInit {
     return [
       { label: 'Hasta kartı', icon: 'pi pi-id-card', command: () => this.openDetailDialog(p.id) },
       { label: 'Bilgileri düzenle', icon: 'pi pi-pencil', command: () => this.router.navigate(['/patients/edit', p.id]) },
+      { label: 'Randevu ver', icon: 'pi pi-calendar-plus', command: () => this.router.navigate(['/appointments/create'], { queryParams: { patientId: p.id } }) },
       { label: 'Fotoğraf yükle', icon: 'pi pi-camera', command: () => this.openUploadDialog(p.id, p.fullName) },
       { label: 'Önce / sonra', icon: 'pi pi-images', command: () => this.router.navigate(['/patients/presentation', p.id]) },
       { label: 'Hastayı sil', icon: 'pi pi-trash', danger: true, command: () => this.deletePatient(p) }

@@ -1,0 +1,26 @@
+:host { display: block; --c: var(--ol-status-planned); }
+.legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem 1rem; font-size: 12px; font-weight: 600; color: var(--ol-text-secondary);
+  span { display: flex; align-items: center; gap: .4rem; }
+  i { width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid var(--c); }
+}
+.track { position: relative; height: 72px; margin: 1.5rem 1.25rem 0; }
+.wire { position: absolute; top: 22px; left: -1rem; right: -1rem; height: 3px; border-radius: 2px; background: var(--ol-wire); }
+.bracket {
+  position: absolute; top: 11px; height: 26px; min-width: 18px; margin: 0; padding: 0; border-radius: var(--ol-radius-sm);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--ol-bracket-bg); border: 1.5px solid var(--ol-bracket-border); box-shadow: 0 0 0 1.5px var(--ol-surface);
+  &:hover { border-color: var(--ol-ink); }
+  &:focus-visible { outline: 2px solid var(--ol-primary); outline-offset: 2px; }
+}
+.bracket.active { top: 10px; height: 28px; background: var(--ol-primary-strong); border: 2px solid var(--ol-ink); z-index: 1; }
+.bracket.cancelled { border-style: dashed; }
+.ring { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--c); background: var(--ol-bracket-ring-bg); }
+.completed { --c: var(--ol-status-completed); }
+.noshow { --c: var(--ol-status-noshow); }
+.cancelled { --c: var(--ol-status-cancelled); }
+.now { position: absolute; top: 0; height: 48px; width: 2px; margin-left: -1px; background: var(--ol-now); z-index: 2; pointer-events: none;
+  span { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); padding: 1px 6px; border-radius: 4px;
+    background: var(--ol-now); color: var(--ol-on-now); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+}
+.tick { position: absolute; top: 52px; transform: translateX(-50%); font-size: 13px; color: var(--ol-text-secondary); font-variant-numeric: tabular-nums; }
+@media (max-width: 575.98px) { .tick:nth-of-type(even) { display: none; } }

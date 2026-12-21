@@ -18,7 +18,7 @@ const STATUS_KEYS: Record<AppointmentStatus, string> = {
   standalone: true,
   imports: [NgIf],
   template: `
-    <span class="bracket" aria-hidden="true"><span class="ring"></span></span>
+    <span class="bracket" aria-hidden="true" *ngIf="!labelOnly"><span class="ring"></span></span>
     <span class="label" *ngIf="!markerOnly">{{ label }}</span>
   `,
   styles: [`
@@ -47,6 +47,8 @@ export class StatusBadgeComponent {
   @Input() status?: AppointmentStatus | null;
   /** Sadece braket (satır başındaki işaret); durum adı title ile okunur */
   @Input() markerOnly = false;
+  /** Sadece renkli durum adı (braket başka yerde çizildiyse) */
+  @Input() labelOnly = false;
   /** Seçili veya sıradaki randevu: braket koyu çerçeveli */
   @Input() active = false;
 
