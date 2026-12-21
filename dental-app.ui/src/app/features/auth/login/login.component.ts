@@ -1,59 +1,78 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
-import { CheckboxModule } from 'primeng/checkbox';
 import { AuthService } from '../../../core/auth/auth.service';
+import { ArchWireComponent } from './arch-wire.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [
-    CommonModule, 
-    FormsModule, 
-    InputTextModule, 
-    PasswordModule, 
-    ButtonModule, 
-    CheckboxModule
-  ],
-  templateUrl: './login.component.html'
+  imports: [CommonModule, FormsModule, InputTextModule, PasswordModule, ButtonModule, ArchWireComponent],
+  templateUrl: './login.component.html',
+  styleUrl: './login.component.scss'
 })
-export class LoginComponent {
-  
-  // Backend'in beklediği giriş modeli (email mi username mi olduğunu backendinize göre değiştirin)
-  loginModel = {
-    email: '',
-    password: ''
-  };
+export class LoginComponent implements OnInit {
+  loginModel = { email: '', password: '' };
 
-  loading: boolean = false;
+  loading = false;
+  submitted = false;
+  /** Sunucudan dönen hata (yanlış bilgi, bağlantı yok) */
+  error = '';
+  /** Oturum süresi dolduğu için giriş ekranına dönüldüyse */
+  expired = false;
+
+  private returnUrl = '/';
+  private destroyRef = inject(DestroyRef);
 
   constructor(
     private authService: AuthService,
-    private messageService: MessageService,
-    private router: Router
+    private route: ActivatedRoute,
+    private router: Router,
+    private messageService: MessageService
   ) {}
 
+  ngOnInit() {
+    // Oturum düşünce açık sayfanın "yüklenemedi" uyarıları giriş ekranında kalmasın
+    this.messageService.clear();
+    // Giriş ekranı açıkken adres değişirse (ör. başka bir sayfa bağlantısı) bileşen yeniden kurulmaz; bu yüzden izlenir
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      this.expired = params.has('expired');
+      const returnUrl = params.get('returnUrl');
+      // Yalnızca uygulama içi adreslere dönülür
+      this.returnUrl = returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && !returnUrl.startsWith('/login') ? returnUrl : '/';
+    });
+    if (this.authService.isAuthenticated()) this.router.navigateByUrl(this.returnUrl);
+  }
+
+  missing(field: 'email' | 'password') {
+    return this.submitted && !this.loginModel[field].trim();
+  }
+
   onLogin() {
-    if (!this.loginModel.email || !this.loginModel.password) {
-      this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Lütfen tüm alanları doldurun.' });
+    this.submitted = true;
+    this.error = '';
+    if (this.missing('email') || this.missing('password')) {
+      setTimeout(() => document.querySelector<HTMLElement>(this.missing('email') ? '#email' : '#password')?.focus());
       return;
     }
 
     this.loading = true;
-
-    this.authService.login(this.loginModel).subscribe({
-      next: () => {
-        this.router.navigate(['/']);
-      },
-      error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'Giriş Başarısız', detail: 'E-posta veya şifre hatalı.' });
+    this.authService.login({ email: this.loginModel.email.trim(), password: this.loginModel.password }).subscribe({
+      next: () => this.router.navigateByUrl(this.returnUrl),
+      error: (err: HttpErrorResponse) => {
         this.loading = false;
+        this.expired = false;
+        this.error = err.status === 0 || err.status >= 502
+          ? 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.'
+          : 'E-posta veya şifre hatalı.';
       }
     });
   }

@@ -12,7 +12,6 @@ export const authGuard: CanActivateFn = (route, state) => {
     return true; 
   }
 
-  // Giriş yapmamışsa Login sayfasına yönlendir ve kapıyı kapat
-  router.navigate(['/login']);
-  return false;
+  // Giriş yapmamışsa giriş ekranına gönder; girişten sonra açmak istediği sayfaya dönülür
+  return router.createUrlTree(['/login'], state.url && state.url !== '/' ? { queryParams: { returnUrl: state.url } } : {});
 };
