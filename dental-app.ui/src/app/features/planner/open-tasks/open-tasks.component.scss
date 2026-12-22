@@ -16,3 +16,18 @@
 }
 .ol-add-task { margin: -.5rem -.5rem -.5rem auto; }
 .ol-task-open { flex: 1; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; &:hover strong { color: var(--ol-primary); } }
+
+// Ana sayfada başlık ve satır çizgileri yandaki mesaj listeleriyle aynı hizada durur
+@media (min-width: 768px) {
+  :host(.on-home) {
+    padding-top: 0; padding-bottom: .5rem;
+    .ol-card-head { align-items: center; min-height: 52px; margin: 0; }
+    .ol-tasks li { align-items: center; min-height: 56px; padding: .5rem 0; border: 0; border-top: 1px solid var(--ol-line-soft); }
+    .ol-more { margin: .25rem 0 .5rem; }
+  }
+  .ol-tasks-none { margin: 0; padding-bottom: .5rem; color: var(--ol-text-secondary); text-wrap: pretty; }
+}
+// Tablette kart tam genişlikte, görevler iki sütun
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  :host(.on-home) .ol-tasks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.25rem; }
+}

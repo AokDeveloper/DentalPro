@@ -40,9 +40,9 @@ export class MessageListsComponent implements OnInit, OnDestroy {
   loading = true;
   error = false;
 
-  private readonly isPhone = mediaQuery(PHONE_QUERY);
-  /** Telefonda listeler başlık olarak durur, dokununca açılır; diğer ekranlarda açık gelir. Seçim hatırlanır. */
-  private readonly open = new Set<string>((sessionStorage.getItem(OPEN_KEY) ?? (this.isPhone() ? '' : 'first,tomorrow')).split(','));
+  /** Telefonda listeler başlık olarak durur, dokununca açılır ve seçim hatırlanır; diğer ekranlarda hep açıktır */
+  readonly isPhone = mediaQuery(PHONE_QUERY);
+  private readonly open = new Set<string>((sessionStorage.getItem(OPEN_KEY) ?? '').split(','));
 
   private loadedAt = new Date();
   private clock?: ReturnType<typeof setInterval>;
@@ -81,7 +81,7 @@ export class MessageListsComponent implements OnInit, OnDestroy {
   }
 
   isOpen(list: MessageList): boolean {
-    return this.open.has(list.key);
+    return !this.isPhone() || this.open.has(list.key);
   }
 
   toggle(list: MessageList) {

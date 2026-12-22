@@ -9,17 +9,16 @@
     <button type="button" class="ol-link-btn" (click)="loadStats()">Tekrar dene</button>
 </div>
 
-<nav class="ol-panel ol-stats" aria-label="Özet sayılar">
-    <a *ngFor="let cell of cells" class="ol-stat" [routerLink]="cell.link">
-        <span class="ol-stat-title">{{ cell.title }}</span>
-        <p-skeleton *ngIf="statsLoading" width="3.5rem" height="2.25rem"></p-skeleton>
-        <strong *ngIf="!statsLoading" class="ol-stat-value">{{ stats ? (stats[cell.key] | number:'1.0-0':'tr') : '–' }}</strong>
-        <span class="ol-stat-hint">{{ cell.hint }}</span>
-    </a>
-</nav>
-
 <div class="ol-dash">
-    <app-message-lists></app-message-lists>
+    <nav class="ol-panel ol-stats" aria-label="Özet sayılar">
+        <a *ngFor="let cell of cells" class="ol-stat" [routerLink]="cell.link">
+            <span class="ol-stat-title">{{ cell.title }}</span>
+            <p-skeleton *ngIf="statsLoading" width="3.5rem" height="2.25rem"></p-skeleton>
+            <strong *ngIf="!statsLoading" class="ol-stat-value">{{ stats ? (stats[cell.key] | number:'1.0-0':'tr') : '–' }}</strong>
+            <span class="ol-stat-hint">{{ cell.hint }}</span>
+        </a>
+    </nav>
     <app-today-card></app-today-card>
+    <app-message-lists></app-message-lists>
     <app-open-tasks></app-open-tasks>
 </div>

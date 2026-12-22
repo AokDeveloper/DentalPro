@@ -5,6 +5,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 
 import { parseLocalDate } from '../../../core/utils/date-time';
+import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
 import { PlannerEvent, PlannerService } from '../services/planner.service';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 
@@ -20,7 +21,7 @@ const DAY_MS = 86400000;
   imports: [CommonModule, RouterModule, ButtonModule, EmptyStateComponent],
   templateUrl: './open-tasks.component.html',
   styleUrl: './open-tasks.component.scss',
-  host: { class: 'ol-panel', role: 'region', '[attr.aria-labelledby]': 'headingId' }
+  host: { class: 'ol-panel', role: 'region', '[attr.aria-labelledby]': 'headingId', '[class.on-home]': '!inPlanner' }
 })
 export class OpenTasksComponent implements OnInit {
 
@@ -32,6 +33,8 @@ export class OpenTasksComponent implements OnInit {
   @Output() completed = new EventEmitter<PlannerEvent>();
 
   readonly headingId = 'open-tasks-' + Math.random().toString(36).slice(2, 8);
+  readonly emptyText = 'Planlayıcıya eklediğiniz görevler tamamlanana kadar burada durur.';
+  readonly isPhone = mediaQuery(PHONE_QUERY);
   tasks: PlannerEvent[] = [];
   tasksLoading = true;
   completing = new Set<string>();
