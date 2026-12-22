@@ -6,6 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { Appointment, AppointmentStatus } from '../../../core/models/appointment';
 import { appointmentRange } from '../../../core/utils/appointment-slots';
 import { isSameDay } from '../../../core/utils/date-time';
+import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
 import { AppointmentService } from '../../appointments/services/appointment.service';
 import { DayWireComponent } from '../../appointments/day-wire/day-wire.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
@@ -29,6 +30,8 @@ export class TodayCardComponent implements OnInit, OnDestroy {
   next: Appointment | null = null;
   later: Appointment[] = [];
   appointmentsLoading = true;
+
+  readonly isPhone = mediaQuery(PHONE_QUERY);
 
   constructor(private appointmentService: AppointmentService, private router: Router) {}
 
@@ -55,6 +58,11 @@ export class TodayCardComponent implements OnInit, OnDestroy {
     const upcoming = this.today.filter(a => (a.status ?? AppointmentStatus.Planned) === AppointmentStatus.Planned && appointmentRange(a).end > nowMs);
     this.next = upcoming[0] ?? null;
     this.later = upcoming.slice(1);
+  }
+
+  /** Sonraki randevulardan kaçı yazılır; geniş ekranda liste sıradaki randevunun yanında en çok dört satır tutar */
+  get laterLimit(): number {
+    return !this.isPhone() && this.later.length > 4 ? 3 : 4;
   }
 
   /** "8 dakika sonra", "1 saat 20 dakika sonra" ya da "Şu an sürüyor" */

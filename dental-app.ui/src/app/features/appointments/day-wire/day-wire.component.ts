@@ -29,7 +29,7 @@ const STATUS_CLASS: Record<AppointmentStatus, string> = {
   standalone: true,
   imports: [NgFor, NgIf],
   template: `
-    <div class="legend" aria-hidden="true">
+    <div class="legend" [class.empty]="!appointments.length" aria-hidden="true">
       <span class="completed"><i></i>Tamamlandı</span>
       <span class="planned"><i></i>Planlandı</span>
       <span class="noshow"><i></i>Gelmedi</span>

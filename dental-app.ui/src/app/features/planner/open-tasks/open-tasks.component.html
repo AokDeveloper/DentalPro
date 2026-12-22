@@ -27,5 +27,7 @@
 </ul>
 <a *ngIf="tasks.length > limit" class="ol-more" routerLink="/planner">{{ tasks.length - limit }} görev daha planlayıcıda</a>
 
-<ol-empty-state *ngIf="!tasksLoading && !tasks.length" [compact]="true" title="Açık görev yok"
-                message="Planlayıcıya eklediğiniz görevler tamamlanana kadar burada durur."></ol-empty-state>
+<ng-container *ngIf="!tasksLoading && !tasks.length">
+    <p *ngIf="!inPlanner && !isPhone(); else drawing" class="ol-tasks-none">Açık görev yok. {{ emptyText }}</p>
+    <ng-template #drawing><ol-empty-state [compact]="true" title="Açık görev yok" [message]="emptyText"></ol-empty-state></ng-template>
+</ng-container>

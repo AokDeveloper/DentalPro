@@ -1,5 +1,23 @@
-// Özet sayılar: tek panelde dört hücre; telefonda 2x2
-.ol-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 1rem; }
+// Ana sayfa ızgarası. Aynı sıradaki kartlar eşit boyda durur, altları hizalı biter.
+// Telefon: tek sütun. Tablet: sayılar, bugün, yan yana iki mesaj listesi, görevler.
+// Bilgisayar ve yatay tablet: üç eşit sütun; bugün iki sütun kaplar, mesaj listeleri tam altındaki sütunlara oturur.
+.ol-dash {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem;
+  grid-template-areas: "stats" "messages" "today" "tasks";
+}
+.ol-stats { grid-area: stats; }
+app-today-card { grid-area: today; }
+app-message-lists { grid-area: messages; }
+app-open-tasks { grid-area: tasks; }
+
+@media (min-width: 768px) { .ol-dash { grid-template-areas: "stats" "today" "messages" "tasks"; } }
+@media (min-width: 1100px) {
+  .ol-dash { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "today today stats" "messages messages tasks"; }
+  .ol-stat { justify-content: center; }
+}
+
+// Özet sayılar: tablette yan yana dört hücre, telefonda ve bilgisayarda 2x2
+.ol-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ol-stat {
   display: flex; flex-direction: column; gap: .3rem; padding: 1.1rem 1.25rem; color: inherit; text-decoration: none;
   + .ol-stat { border-left: 1px solid var(--ol-line-soft); }
@@ -12,19 +30,14 @@
 .ol-stats-error { align-items: center; margin-bottom: 1rem; }
 .ol-link-btn { margin-left: auto; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 
-// Solda bugün, sağda mesaj listeleri ve açık görevler; iPad dikeyde ve telefonda alt alta (önce mesajlar)
-.ol-dash { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
-
-@media (min-width: 1100px) {
-  .ol-dash { grid-template: auto 1fr / minmax(0, 1fr) 24rem; }
-  app-today-card { grid-area: 1 / 1 / span 2; }
-  app-message-lists, app-open-tasks { grid-column: 2; }
-}
-@media (max-width: 767.98px) {
+@media (max-width: 767.98px), (min-width: 1100px) {
   .ol-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ol-stat { padding: .9rem 1rem; }
-  .ol-stat:nth-child(odd) { border-left: 0; }
+  .ol-stat + .ol-stat:nth-child(odd) { border-left: 0; }
   .ol-stat:nth-child(n + 3) { border-top: 1px solid var(--ol-line-soft); }
+}
+@media (min-width: 1100px) and (max-width: 1279.98px) { .ol-stat { padding: 1rem; } .ol-stat-title { font-size: .95rem; } .ol-stat-hint { display: none; } }
+@media (max-width: 767.98px) {
+  .ol-stat { padding: .9rem 1rem; }
   .ol-stat-value { font-size: 1.85rem; }
   .ol-stat-hint { display: none; }
 }

@@ -1,10 +1,13 @@
 <section *ngFor="let list of lists" class="ol-panel" [attr.aria-labelledby]="'msg-' + list.key">
     <h2>
-        <button type="button" [attr.aria-expanded]="isOpen(list)" [attr.aria-controls]="'msg-list-' + list.key" (click)="toggle(list)">
-            <span class="title" [id]="'msg-' + list.key">{{ list.title }}</span>
-            <span class="count" [class.waiting]="!loading && !error && waiting(list)">{{ countLabel(list) }}</span>
+        <button *ngIf="isPhone(); else heading" type="button" class="head" [attr.aria-expanded]="isOpen(list)" [attr.aria-controls]="'msg-list-' + list.key" (click)="toggle(list)">
+            <ng-container *ngTemplateOutlet="heading"></ng-container>
             <i class="pi" [ngClass]="isOpen(list) ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></i>
         </button>
+        <ng-template #heading>
+            <span class="title" [id]="'msg-' + list.key">{{ list.title }}</span>
+            <span class="count" [class.waiting]="!loading && !error && waiting(list)">{{ countLabel(list) }}</span>
+        </ng-template>
     </h2>
 
     <div class="body" [id]="'msg-list-' + list.key" *ngIf="isOpen(list)">
