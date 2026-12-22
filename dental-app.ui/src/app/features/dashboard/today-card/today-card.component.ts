@@ -10,13 +10,14 @@ import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
 import { AppointmentService } from '../../appointments/services/appointment.service';
 import { DayWireComponent } from '../../appointments/day-wire/day-wire.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
 
 /** Ana sayfadaki "Bugün" kartı: günün teli, sıradaki randevu ve ardından gelenler */
 @Component({
   selector: 'app-today-card',
   standalone: true,
-  imports: [CommonModule, RouterModule, ButtonModule, DayWireComponent, EmptyStateComponent, StatusBadgeComponent],
+  imports: [CommonModule, RouterModule, ButtonModule, DayWireComponent, EmptyStateComponent, LoadErrorComponent, StatusBadgeComponent],
   templateUrl: './today-card.component.html',
   styleUrl: './today-card.component.scss',
   host: { class: 'ol-panel', role: 'region', 'aria-labelledby': 'dash-today' }
@@ -30,26 +31,33 @@ export class TodayCardComponent implements OnInit, OnDestroy {
   next: Appointment | null = null;
   later: Appointment[] = [];
   appointmentsLoading = true;
+  error = false;
 
   readonly isPhone = mediaQuery(PHONE_QUERY);
 
   constructor(private appointmentService: AppointmentService, private router: Router) {}
 
   ngOnInit() {
-    this.appointmentService.getAll().subscribe({
-      next: appointments => {
-        this.today = appointments.filter(a => isSameDay(new Date(a.date), this.now)).sort((a, b) => a.date.localeCompare(b.date));
-        this.pickNext();
-        this.appointmentsLoading = false;
-      },
-      error: () => { this.appointmentsLoading = false; }
-    });
+    this.load();
     // Sıradaki randevu ve şu an çizgisi dakikada bir güncellenir
     this.clock = setInterval(() => { this.now = new Date(); this.pickNext(); }, 60000);
   }
 
   ngOnDestroy() {
     if (this.clock) clearInterval(this.clock);
+  }
+
+  load() {
+    this.appointmentsLoading = true;
+    this.error = false;
+    this.appointmentService.getAll().subscribe({
+      next: appointments => {
+        this.today = appointments.filter(a => isSameDay(new Date(a.date), this.now)).sort((a, b) => a.date.localeCompare(b.date));
+        this.pickNext();
+        this.appointmentsLoading = false;
+      },
+      error: () => { this.error = true; this.appointmentsLoading = false; }
+    });
   }
 
   /** Sıradaki: şu an süren ya da henüz başlamamış ilk planlı randevu; ardından gelen planlılar "sonra" listesinde */

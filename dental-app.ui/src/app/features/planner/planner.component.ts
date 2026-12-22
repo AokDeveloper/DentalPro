@@ -19,7 +19,7 @@ import { CalendarModule } from 'primeng/calendar';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ConfirmationService, MessageService } from 'primeng/api';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 
 import { AppointmentService } from '../appointments/services/appointment.service';
 import { APPOINTMENT_STATUS_LABELS, Appointment, AppointmentStatus } from '../../core/models/appointment';
@@ -31,6 +31,7 @@ import { PlannerEvent, PlannerEventPayload, PlannerEventType, PlannerService } f
 import { mediaQuery, PHONE_QUERY } from '../../core/utils/media';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../shared/status-badge/status-badge.component';
+import { LoadErrorComponent } from '../../shared/load-error/load-error.component';
 import { OpenTasksComponent } from './open-tasks/open-tasks.component';
 
 interface EventForm {
@@ -73,7 +74,7 @@ const DESKTOP_VIEWS: ViewName[] = ['dayGridMonth', 'timeGridWeek', 'timeGridDay'
   imports: [
     CommonModule, FormsModule, RouterModule, FullCalendarModule,
     ButtonModule, DialogModule, InputTextModule, InputTextareaModule, CalendarModule, InputSwitchModule, CheckboxModule,
-    PageHeaderComponent, StatusBadgeComponent, OpenTasksComponent
+    PageHeaderComponent, LoadErrorComponent, StatusBadgeComponent, OpenTasksComponent
   ],
   // Stiller (FullCalendar tema uyumu ve ekranın kendisi) global: app/features/planner/planner.styles.scss
   templateUrl: './planner.component.html'
@@ -101,6 +102,11 @@ export class PlannerComponent {
 
   // Randevular bir kez yüklenir; filtre değişince tekrar istenmez
   private appointmentsCache: Appointment[] | null = null;
+  calendarLoading = true;
+  /** Yüklenemeyen kaynaklar; takvim eksik kalınca nedeni üstünde yazar */
+  readonly failedSources = new Set<'appointments' | 'planner'>();
+  private appointmentsRequest?: Subscription;
+  private eventsRequest?: Subscription;
 
   // Kayıt ekleme/düzenleme penceresi
   eventDialogVisible = false;
@@ -138,6 +144,7 @@ export class PlannerComponent {
       { id: 'appointments', events: (info, success, failure) => this.loadAppointmentEvents(info, success, failure) },
       { id: 'planner', events: (info, success, failure) => this.loadPlannerEvents(info, success, failure) }
     ],
+    loading: loading => queueMicrotask(() => this.calendarLoading = loading),
     select: arg => this.onSelect(arg),
     eventClick: arg => this.onEventClick(arg),
     eventDrop: arg => this.onEventMoved(arg),
@@ -187,26 +194,25 @@ export class PlannerComponent {
   // ---------- Takvim veri kaynakları ----------
 
   private loadAppointmentEvents(_info: EventSourceFuncArg, success: (e: EventInput[]) => void, failure: (e: Error) => void) {
+    // Takvim yalnızca son isteğin yanıtını kullanır; tarih ya da filtre değişince öncekinin yeniden denenmesine gerek kalmaz
+    this.appointmentsRequest?.unsubscribe();
+    this.failedSources.delete('appointments');
     if (!this.activeFilters.has('appointments')) { success([]); return; }
     const emit = () => success((this.appointmentsCache || []).map(a => this.appointmentToEvent(a)));
     if (this.appointmentsCache) { emit(); return; }
 
-    this.appointmentService.getAll().subscribe({
+    this.appointmentsRequest = this.appointmentService.getAll().subscribe({
       next: appointments => { this.appointmentsCache = appointments; emit(); },
-      error: err => {
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Randevular yüklenemedi.' });
-        failure(err);
-      }
+      error: err => { this.failedSources.add('appointments'); failure(err); }
     });
   }
 
   private loadPlannerEvents(info: EventSourceFuncArg, success: (e: EventInput[]) => void, failure: (e: Error) => void) {
-    this.plannerService.getEvents(toLocalIso(info.start), toLocalIso(info.end)).subscribe({
+    this.eventsRequest?.unsubscribe();
+    this.failedSources.delete('planner');
+    this.eventsRequest = this.plannerService.getEvents(toLocalIso(info.start), toLocalIso(info.end)).subscribe({
       next: events => success(events.filter(e => this.activeFilters.has(String(e.type))).map(e => this.plannerToEvent(e))),
-      error: err => {
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Planlayıcı kayıtları yüklenemedi.' });
-        failure(err);
-      }
+      error: err => { this.failedSources.add('planner'); failure(err); }
     });
   }
 
@@ -246,6 +252,15 @@ export class PlannerComponent {
   toggleFilter(key: string) {
     if (this.activeFilters.has(key)) this.activeFilters.delete(key);
     else this.activeFilters.add(key);
+    this.refetchAll();
+  }
+
+  get failedText(): string {
+    if (this.failedSources.size > 1) return 'Takvim yüklenemedi';
+    return this.failedSources.has('appointments') ? 'Randevular yüklenemedi' : 'Planlayıcı kayıtları yüklenemedi';
+  }
+
+  refetchAll() {
     this.calendarComponent?.getApi().refetchEvents();
   }
 

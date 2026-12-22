@@ -6,7 +6,9 @@
 
 <div *ngIf="loading" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Fotoğraflar yükleniyor</div>
 
-<ng-container *ngIf="!loading">
+<ol-load-error *ngIf="loadError" look="page" text="Fotoğraflar yüklenemedi" (retry)="load()"></ol-load-error>
+
+<ng-container *ngIf="!loading && !loadError">
     <div class="ol-panel" *ngIf="!presentationCount; else stage">
         <ol-empty-state title="Karşılaştırılacak fotoğraf yok"
                         message="Ağız içi, ağız dışı, röntgen veya sefalometrik fotoğraf yüklediğinizde tarihlerine göre burada yan yana görünür.">

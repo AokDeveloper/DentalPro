@@ -10,6 +10,7 @@ import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '../../../core/auth/auth.service';
+import { isUnreachable } from '../../../core/utils/http-error';
 import { ArchWireComponent } from './arch-wire.component';
 import { LogoComponent } from '../../../shared/logo/logo.component';
 
@@ -71,7 +72,7 @@ export class LoginComponent implements OnInit {
       error: (err: HttpErrorResponse) => {
         this.loading = false;
         this.expired = false;
-        this.error = err.status === 0 || err.status >= 502
+        this.error = isUnreachable(err)
           ? 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.'
           : 'E-posta veya şifre hatalı.';
       }

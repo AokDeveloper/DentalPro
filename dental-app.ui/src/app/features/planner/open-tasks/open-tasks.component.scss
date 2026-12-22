@@ -24,6 +24,7 @@
     .ol-card-head { align-items: center; min-height: 52px; margin: 0; }
     .ol-tasks li { align-items: center; min-height: 56px; padding: .5rem 0; border: 0; border-top: 1px solid var(--ol-line-soft); }
     .ol-more { margin: .25rem 0 .5rem; }
+    ol-load-error { padding-bottom: .5rem; }
   }
   .ol-tasks-none { margin: 0; padding-bottom: .5rem; color: var(--ol-text-secondary); text-wrap: pretty; }
 }

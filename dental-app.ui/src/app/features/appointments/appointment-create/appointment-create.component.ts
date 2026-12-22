@@ -18,6 +18,7 @@ import { getErrorMessage } from '../../../core/utils/http-error';
 import { atTime, parseLocalDate, toLocalIso, toTimeLabel } from '../../../core/utils/date-time';
 import { SLOT_MINUTES, WORKDAY_SLOTS, blocksTime, coversMoment } from '../../../core/utils/appointment-slots';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
+import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
 import { MessageDialogComponent } from '../message-dialog/message-dialog.component';
 
@@ -28,7 +29,7 @@ type Slot = { time: string; state: 'free' | 'booked' | 'past' };
   standalone: true,
   imports: [
     CommonModule, FormsModule, RouterModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule, InputSwitchModule,
-    PageHeaderComponent, StatusBadgeComponent, MessageDialogComponent
+    PageHeaderComponent, LoadErrorComponent, StatusBadgeComponent, MessageDialogComponent
   ],
   templateUrl: './appointment-create.component.html',
   styleUrl: './appointment-create.component.scss'
@@ -42,6 +43,7 @@ export class AppointmentCreateComponent implements OnInit {
   patients: PatientList[] = [];
   existingAppointments: Appointment[] = [];
   dataLoading = true;
+  loadError = false;
   saving = false;
   submitted = false;
   /** Kaydedilen randevu: hastaya bildirme penceresi bununla açılır, pencere kapanınca randevulara geçilir */
@@ -63,17 +65,20 @@ export class AppointmentCreateComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.load();
+  }
+
+  load() {
+    this.dataLoading = true;
+    this.loadError = false;
     forkJoin({ patients: this.patientService.getAll(), appointments: this.appointmentService.getAll() }).subscribe({
       next: ({ patients, appointments }) => {
         this.patients = [...patients].sort((a, b) => a.fullName.localeCompare(b.fullName, 'tr'));
-        this.existingAppointments = appointments;
+        this.refreshTimeSlots(appointments);
         this.dataLoading = false;
         this.applyQueryParams();
       },
-      error: () => {
-        this.dataLoading = false;
-        this.messageService.add({ severity: 'error', summary: 'Bilgiler yüklenemedi', detail: 'Hastalar ve dolu saatler alınamadı. Sayfayı yenileyip tekrar deneyin.' });
-      }
+      error: () => { this.loadError = true; this.dataLoading = false; }
     });
   }
 
@@ -113,6 +118,14 @@ export class AppointmentCreateComponent implements OnInit {
         : 'free';
       return { time, state };
     });
+  }
+
+  /** Dolu saatler sonradan gelince seçilen günün saatlerini yeniler; seçim hâlâ boşsa korunur */
+  private refreshTimeSlots(appointments: Appointment[]) {
+    this.existingAppointments = appointments;
+    const keep = this.selectedTimes;
+    this.generateTimeSlots();
+    this.selectedTimes = keep.every(t => this.timeSlots.find(s => s.time === t)?.state === 'free') ? keep : [];
   }
 
   /**
@@ -207,13 +220,8 @@ export class AppointmentCreateComponent implements OnInit {
       error: err => {
         this.saving = false;
         this.messageService.add({ severity: 'error', summary: 'Randevu kaydedilemedi', detail: getErrorMessage(err, 'Bir sorun oluştu, biraz sonra tekrar deneyin.'), life: 6000 });
-        // Saat bu arada başka bir ekrandan alınmış olabilir: dolu saatleri tazele, seçim hâlâ boşsa koru
-        this.appointmentService.getAll().subscribe(appointments => {
-          this.existingAppointments = appointments;
-          const keep = this.selectedTimes;
-          this.generateTimeSlots();
-          this.selectedTimes = keep.every(t => this.timeSlots.find(s => s.time === t)?.state === 'free') ? keep : [];
-        });
+        // Saat bu arada başka bir ekrandan alınmış olabilir
+        this.appointmentService.getAll().subscribe(appointments => this.refreshTimeSlots(appointments));
       }
     });
   }

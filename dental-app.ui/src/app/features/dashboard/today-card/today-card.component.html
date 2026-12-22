@@ -6,7 +6,9 @@
 
 <div *ngIf="appointmentsLoading" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Bugünkü randevular yükleniyor</div>
 
-<ng-container *ngIf="!appointmentsLoading">
+<ol-load-error *ngIf="error" text="Bugünkü randevular yüklenemedi" (retry)="load()"></ol-load-error>
+
+<ng-container *ngIf="!appointmentsLoading && !error">
     <ng-container *ngIf="today.length; else noToday">
         <app-day-wire [appointments]="today" [now]="now" [selectedId]="next?.id ?? null" (pick)="goToAppointments()"></app-day-wire>
 

@@ -16,6 +16,7 @@ import { getErrorMessage } from '../../../core/utils/http-error';
 import { dangerConfirmation } from '../../../shared/confirm';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { ImageUploadComponent } from '../image-upload/image-upload.component';
 import { CompareSliderComponent } from '../compare-slider/compare-slider.component';
 
@@ -34,7 +35,7 @@ const SHORT_LABELS: Record<number, string> = {
   standalone: true,
   imports: [
     CommonModule, FormsModule, RouterModule, DropdownModule, ImageModule, ButtonModule, DialogModule,
-    PageHeaderComponent, EmptyStateComponent, ImageUploadComponent, CompareSliderComponent
+    PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, ImageUploadComponent, CompareSliderComponent
   ],
   templateUrl: './patient-presentation.component.html',
   styleUrl: './patient-presentation.component.scss'
@@ -44,6 +45,7 @@ export class PatientPresentationComponent implements OnInit {
   patientId = '';
   patientName = '';
   loading = true;
+  loadError = false;
 
   allImages: TreatmentImage[] = [];
 
@@ -72,16 +74,21 @@ export class PatientPresentationComponent implements OnInit {
   ngOnInit(): void {
     this.route.params.subscribe(params => {
       this.patientId = params['id'];
-      if (!this.patientId) return;
-      this.patientService.getDetail(this.patientId).subscribe({
-        next: p => this.patientName = `${p.firstName} ${p.lastName}`,
-        error: () => this.patientName = ''
-      });
-      this.fetchImages();
+      if (this.patientId) this.load();
     });
   }
 
+  load() {
+    this.patientService.getDetail(this.patientId).subscribe({
+      next: p => this.patientName = `${p.firstName} ${p.lastName}`,
+      error: () => this.patientName = ''
+    });
+    this.fetchImages();
+  }
+
   fetchImages(focusAngle?: TreatmentImageType) {
+    this.loading ||= this.loadError;
+    this.loadError = false;
     this.imageService.getPatientImages(this.patientId).subscribe({
       next: images => {
         this.allImages = images;
@@ -96,10 +103,7 @@ export class PatientPresentationComponent implements OnInit {
         this.loading = false;
         this.selectAngle(this.selectedAngle);
       },
-      error: () => {
-        this.loading = false;
-        this.messageService.add({ severity: 'error', summary: 'Fotoğraflar yüklenemedi', detail: 'Sayfayı yenileyip tekrar deneyin.' });
-      }
+      error: () => { this.loadError = true; this.loading = false; }
     });
   }
 
