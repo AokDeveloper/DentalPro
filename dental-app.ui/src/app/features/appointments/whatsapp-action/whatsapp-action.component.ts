@@ -6,7 +6,7 @@ import { MessageService } from 'primeng/api';
 
 import { AppointmentService } from '../services/appointment.service';
 import { Appointment, AppointmentMessageType } from '../../../core/models/appointment';
-import { messageOpenedAt, whatsAppLink } from '../../../core/utils/appointment-messages';
+import { OPENS_DESKTOP_APP, messageOpenedAt, whatsAppLink } from '../../../core/utils/appointment-messages';
 import { toLocalIso } from '../../../core/utils/date-time';
 import { getErrorMessage } from '../../../core/utils/http-error';
 
@@ -29,7 +29,7 @@ import { getErrorMessage } from '../../../core/utils/http-error';
     </ng-container>
     <ng-template #notOpened>
       <a *ngIf="link; else notMobile" pButton icon="pi pi-whatsapp" [label]="label" [class.p-button-outlined]="!primary" [class.p-button-sm]="!primary"
-         [href]="link" target="_blank" rel="noopener noreferrer" [attr.aria-label]="appointment.patientName + ': ' + label" (click)="onOpen()"></a>
+         [href]="link" [attr.target]="target" rel="noopener noreferrer" [attr.aria-label]="appointment.patientName + ': ' + label" (click)="onOpen()"></a>
     </ng-template>
     <ng-template #notMobile>
       <a *ngIf="primary; else fixLink" pButton class="ol-btn-ink" icon="pi pi-pencil" label="Numarayı düzelt" [routerLink]="['/patients/edit', appointment.patientId]"></a>
@@ -50,6 +50,9 @@ export class WhatsAppActionComponent {
   @Input() primary = false;
   /** WhatsApp'ın ne zaman açıldığı da yazılsın (randevu kartında) */
   @Input() showDate = false;
+
+  /** Uygulama adresi yeni sekmede açılırsa geride boş sekme kalır */
+  readonly target = OPENS_DESKTOP_APP ? null : '_blank';
 
   saving = false;
 
