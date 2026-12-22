@@ -1,0 +1,33 @@
+<p-dialog [header]="header" [visible]="visible" (visibleChange)="visibleChange.emit($event)" [modal]="true" [style]="{ width: '34rem' }"
+          [breakpoints]="{ '960px': '92vw' }" [draggable]="false" [resizable]="false">
+    <div class="ol-stack" *ngIf="appointment as a">
+        <div class="ol-appt-when">
+            <ol-status-badge [status]="a.status" [markerOnly]="true" [active]="true" aria-hidden="true"></ol-status-badge>
+            <div>
+                <strong>{{ a.patientName }}</strong>
+                <span class="ol-tabular">{{ a.date | date:'d MMMM EEEE, HH:mm':undefined:'tr' }}, {{ a.duration || 30 }} dk</span>
+            </div>
+        </div>
+
+        <div class="ol-appt-card-note" *ngIf="hasMobile; else notMobile">
+            <h3>Hastaya gidecek mesaj</h3>
+            <p>{{ text }}</p>
+        </div>
+        <ng-template #notMobile>
+            <div class="ol-inline-error" role="alert">
+                <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+                <span>Kayıtlı numara {{ a.phoneNumber }} cep numarası değil, bu hastaya WhatsApp'tan yazılamaz.</span>
+            </div>
+        </ng-template>
+
+        <p class="ol-hint">{{ hint }}</p>
+    </div>
+
+    <ng-template pTemplate="footer">
+        <div class="ol-dialog-actions" *ngIf="appointment as a" [class.opened]="opened">
+            <button pButton type="button" [class]="opened ? 'ol-btn-ink' : 'p-button-text p-button-secondary'" [label]="opened ? 'Tamam' : 'Sonra'"
+                    (click)="visibleChange.emit(false)"></button>
+            <app-whatsapp-action [appointment]="a" [type]="type" label="WhatsApp'tan bildir" [primary]="true"></app-whatsapp-action>
+        </div>
+    </ng-template>
+</p-dialog>

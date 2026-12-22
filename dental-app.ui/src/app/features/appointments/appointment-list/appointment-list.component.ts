@@ -11,7 +11,8 @@ import { CalendarModule } from 'primeng/calendar';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { MessageService } from 'primeng/api';
 import { AppointmentService } from '../services/appointment.service';
-import { APPOINTMENT_STATUS_LABELS, Appointment, AppointmentStatus } from '../../../core/models/appointment';
+import { APPOINTMENT_STATUS_LABELS, Appointment, AppointmentMessageType, AppointmentStatus } from '../../../core/models/appointment';
+import { dayBeforeMessage, reminderDay } from '../../../core/utils/appointment-messages';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { atTime, endOfWeek, isSameDay, startOfWeek, toLocalIso, toTimeLabel } from '../../../core/utils/date-time';
 import { DAY_END, WORKDAY_SLOTS, appointmentRange, blocksTime, coversMoment } from '../../../core/utils/appointment-slots';
@@ -23,6 +24,8 @@ import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.
 import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-actions.component';
 import { DayWireComponent } from '../day-wire/day-wire.component';
 import { WeekBoardComponent, WeekDay, WeekEntry } from '../week-board/week-board.component';
+import { MessageDialogComponent } from '../message-dialog/message-dialog.component';
+import { WhatsAppActionComponent } from '../whatsapp-action/whatsapp-action.component';
 
 type View = 'today' | 'week' | 'all';
 type ClosingStatus = AppointmentStatus.Completed | AppointmentStatus.Cancelled | AppointmentStatus.NoShow;
@@ -37,7 +40,7 @@ const VIEW_KEY = 'appointmentsView';
   imports: [
     CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, InputTextModule, DialogModule, InputTextareaModule,
     CalendarModule, InputSwitchModule, PageHeaderComponent, EmptyStateComponent, StatusBadgeComponent, RowActionsComponent, DayWireComponent,
-    WeekBoardComponent
+    WeekBoardComponent, MessageDialogComponent, WhatsAppActionComponent
   ],
   templateUrl: './appointment-list.component.html',
   styleUrl: './appointment-list.component.scss'
@@ -100,6 +103,12 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   rescheduleSaving = false;
   rescheduleError = '';
   today: Date = new Date();
+
+  // Hastaya WhatsApp'tan bildirme: randevu kartındaki iki mesaj ve saat değişince açılan pencere
+  readonly messageType = AppointmentMessageType;
+  readonly reminderDay = reminderDay;
+  messageDialogVisible = false;
+  movedAppointment: Appointment | null = null;
 
   constructor(private appointmentService: AppointmentService, private messageService: MessageService) {}
 
@@ -312,6 +321,25 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
     return (app.status ?? AppointmentStatus.Planned) === AppointmentStatus.Planned;
   }
 
+  // ---------- Hastaya mesaj ----------
+
+  /** Mesaj yalnızca henüz başlamamış planlı randevu için gönderilir */
+  canMessage(app: Appointment): boolean {
+    return this.canReschedule(app) && appointmentRange(app).start > this.now.getTime();
+  }
+
+  /** Randevuya bir gün kala tek mesaj gider: hatırlatma gidecekse (ya da gittiyse) ilk mesaj artık önerilmez */
+  firstMessageCovered(app: Appointment): boolean {
+    return !app.firstMessageOpenedAt && reminderDay(app) <= this.now && dayBeforeMessage(app) === AppointmentMessageType.Reminder;
+  }
+
+  /** Hatırlatma satırı: günü gelmediyse 'later', ilk mesaj yetiyorsa 'covered', aksi halde düğme */
+  reminderState(app: Appointment): 'later' | 'covered' | 'due' {
+    if (app.reminderOpenedAt) return 'due';
+    if (reminderDay(app) > this.now) return 'later';
+    return dayBeforeMessage(app) === AppointmentMessageType.First ? 'covered' : 'due';
+  }
+
   // ---------- Durum güncelleme ----------
 
   openStatusDialog(appointment: Appointment) {
@@ -431,8 +459,19 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
         this.processAppointments();
         this.rescheduleSaving = false;
         this.rescheduleDialogVisible = false;
-        const label = new Date(newDate).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
-        this.messageService.add({ severity: 'success', summary: 'Randevu taşındı', detail: `${app.patientName}: ${label}, ${newTime}` });
+        // Sunucu eski saatin mesaj işaretlerini sıfırladı: taze haliyle yeni saat hastaya bildirilir
+        this.appointmentService.getAll().subscribe({
+          next: appointments => {
+            this.appointments = appointments;
+            this.processAppointments();
+            this.movedAppointment = appointments.find(a => a.id === app.id) ?? null;
+            this.messageDialogVisible = !!this.movedAppointment;
+          },
+          error: () => {
+            const label = new Date(newDate).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+            this.messageService.add({ severity: 'success', summary: 'Randevu taşındı', detail: `${app.patientName}: ${label}, ${newTime}` });
+          }
+        });
       },
       error: err => {
         this.rescheduleError = getErrorMessage(err, 'Randevu saati değiştirilemedi.');

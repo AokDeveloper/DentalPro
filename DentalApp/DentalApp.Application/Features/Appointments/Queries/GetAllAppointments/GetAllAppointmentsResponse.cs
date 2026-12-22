@@ -19,7 +19,11 @@ namespace DentalApp.Application.Features.Appointments.Queries.GetAllAppointments
      string? Notes,
      string? CompletionNotes,
      int Duration,
-     bool IsImportant
+     bool IsImportant,
+     string PhoneNumber,
+     FirstMessageReason FirstMessageReason,
+     DateTime? FirstMessageOpenedAt,
+     DateTime? ReminderOpenedAt
 
  );
     public record GetAllAppointmentsResponse

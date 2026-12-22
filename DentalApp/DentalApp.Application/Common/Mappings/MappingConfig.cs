@@ -41,6 +41,7 @@ namespace DentalApp.Application.Common.Mappings
             config.NewConfig<Appointment, AppointmentDto>()
                 .Map(dest => dest.PatientName, src => $"{src.Patient.FirstName} {src.Patient.LastName}") // Ad Soyad Birleştirme
                 .Map(dest => dest.DoctorName, src => $"{src.Doctor.FirstName} {src.Doctor.LastName}")
+                .Map(dest => dest.PhoneNumber, src => src.Patient.PhoneNumber)
                 .Map(dest => dest.Status, src => src.Status.ToString()); // Enum'ı string'e çevirme
             config.NewConfig<Supervisor, SupervisorDto>()
         .ConstructUsing(src => new SupervisorDto(

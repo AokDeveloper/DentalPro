@@ -20,9 +20,11 @@ namespace DentalApp.Domain.Entities
         public string? CompletionNotes { get; private set; }
         public bool IsImportant { get; set; } = false;
 
-
-
-
+        // WhatsApp mesajlarının takibi. Uygulama yalnızca WhatsApp'ın açıldığını bilir, mesajın gönderildiğini göremez.
+        // Saatler randevu saati gibi Türkiye yerel saatiyle tutulur; boşsa mesaj için henüz WhatsApp açılmamıştır.
+        public FirstMessageReason FirstMessageReason { get; private set; }
+        public DateTime? FirstMessageOpenedAt { get; private set; }
+        public DateTime? ReminderOpenedAt { get; private set; }
 
         // EF Core için Navigation Property
         public Doctor Doctor { get; set; }
@@ -47,6 +49,7 @@ namespace DentalApp.Domain.Entities
             DoctorId = doctorId;
             Duration = duration;
             IsImportant = isImportant;
+            FirstMessageReason = FirstMessageReason.YeniRandevu;
 
         }
         // Randevu saatini değiştirme: sadece henüz gerçekleşmemiş (planlanan) randevular taşınabilir
@@ -54,8 +57,29 @@ namespace DentalApp.Domain.Entities
         {
             if (Status != AppointmentStatus.Planlandı)
                 throw new InvalidActionException("Sadece planlanan randevuların saati değiştirilebilir.");
+            if (newDate == Date) return;
+
+            // Eski saat için açılan mesajlar geçersiz kalır, hastaya yeni saat bildirilir.
+            // Henüz hiç mesaj almamış hasta için bu hâlâ yeni bir randevudur.
+            var neverMessaged = FirstMessageReason == FirstMessageReason.YeniRandevu
+                && FirstMessageOpenedAt == null && ReminderOpenedAt == null;
+            if (!neverMessaged) FirstMessageReason = FirstMessageReason.SaatDegisti;
+            FirstMessageOpenedAt = null;
+            ReminderOpenedAt = null;
 
             Date = newDate;
+        }
+
+        // Mesaj için WhatsApp açıldı işareti; openedAt boşsa işaret geri alınır
+        public void MarkMessage(AppointmentMessageType type, DateTime? openedAt)
+        {
+            if (Status != AppointmentStatus.Planlandı)
+                throw new InvalidActionException("Sadece planlanan randevular için mesaj gönderilebilir.");
+
+            if (type == AppointmentMessageType.Hatirlatma)
+                ReminderOpenedAt = openedAt;
+            else
+                FirstMessageOpenedAt = openedAt;
         }
 
         // Randevu İptal Mantığı

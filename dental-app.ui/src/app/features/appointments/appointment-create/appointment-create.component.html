@@ -85,3 +85,5 @@
         </div>
     </form>
 </div>
+
+<app-message-dialog header="Randevu kaydedildi" [visible]="!!saved" (visibleChange)="goToAppointments()" [appointment]="saved"></app-message-dialog>

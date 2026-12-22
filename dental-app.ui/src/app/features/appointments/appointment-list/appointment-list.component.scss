@@ -4,6 +4,9 @@
 .ol-appt-aside { position: sticky; top: calc(var(--ol-topbar-height) + 1rem); padding: 1.25rem; }
 .ol-aside-actions { display: flex; flex-direction: column; gap: .5rem; margin-top: 1.25rem; .p-button { justify-content: center; margin: 0; } }
 
+// Randevu kartında WhatsApp mesajları: düğmeli satır, yazısıyla ortadan hizalı
+.ol-facts > .ol-message-fact { align-items: center; min-height: 3.4rem; padding: .35rem 0; .ol-muted { color: var(--ol-text-secondary); font-weight: 500; } }
+
 // Tümü: tablo hücreleri
 .ol-date-cell {
   display: flex; flex-direction: column; align-items: flex-start; margin: 0; padding: .25rem; border: 0; border-radius: var(--ol-radius);

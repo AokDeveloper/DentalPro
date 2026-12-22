@@ -13,10 +13,25 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
     [AppointmentStatus.NoShow]: 'Gelmedi'
 };
 
+/** İlk WhatsApp mesajının nedeni; sunucudaki FirstMessageReason ile birebir aynı değerler */
+export enum FirstMessageReason {
+    /** İstenmiyor: mesaj takibinden önce açılmış randevu */
+    None = 0,
+    Created = 1,
+    Moved = 2
+}
+
+/** Hastaya gönderilen iki mesaj; sunucudaki AppointmentMessageType ile birebir aynı değerler */
+export enum AppointmentMessageType {
+    First = 1,
+    Reminder = 2
+}
+
 export interface Appointment {
     id: string;
     patientId: string;
     patientName: string;
+    phoneNumber?: string | null;
     doctorName?: string;
     /** Türkiye yerel saati, ör. "2026-12-22T10:30:00" */
     date: string;
@@ -28,6 +43,18 @@ export interface Appointment {
     /** Dakika (30'un katları) */
     duration?: number;
     isImportant?: boolean;
+    firstMessageReason?: FirstMessageReason;
+    /** Mesaj için WhatsApp'ın açıldığı an (Türkiye yerel saati); boşsa henüz açılmadı */
+    firstMessageOpenedAt?: string | null;
+    reminderOpenedAt?: string | null;
+}
+
+/** Hastalara gönderilecek mesajların iki takip listesi */
+export interface AppointmentMessages {
+    /** Randevusu oluşturulmuş, ilk mesajı henüz gönderilmemiş */
+    firstMessages: Appointment[];
+    /** Randevusuna bir gün kalanlar (hatırlatması açılanlar dahil) */
+    tomorrow: Appointment[];
 }
 
 export interface AppointmentCreate {
