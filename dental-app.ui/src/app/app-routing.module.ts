@@ -31,6 +31,11 @@ const routes: Routes = [
                 loadComponent: () => import('./features/patients/patient-create/patient-create.component').then(m => m.PatientCreateComponent)
             },
             {
+                // Hasta etiketlerinin yönetimi: kategoriler ve alt kategoriler
+                path: 'patients/categories',
+                loadComponent: () => import('./features/categories/category-list/category-list.component').then(m => m.CategoryListComponent)
+            },
+            {
                 path: 'patients/presentation/:id',
                 loadComponent: () => import('./features/patients/patient-presentation/patient-presentation.component').then(m => m.PatientPresentationComponent)
             },

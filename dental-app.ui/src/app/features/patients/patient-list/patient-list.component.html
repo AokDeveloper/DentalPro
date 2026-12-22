@@ -1,4 +1,5 @@
 <ol-page-header title="Hastalar" [subtitle]="loading || loadError ? null : patients.length + ' kayıtlı hasta'">
+    <button actions pButton type="button" class="ol-btn-ink p-button-outlined" icon="pi pi-tags" label="Etiketleri yönet" routerLink="/patients/categories"></button>
     <button actions pButton type="button" icon="pi pi-plus" label="Yeni hasta" routerLink="/patients/create"></button>
 </ol-page-header>
 
