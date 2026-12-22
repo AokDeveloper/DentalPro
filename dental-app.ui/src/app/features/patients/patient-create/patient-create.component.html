@@ -2,9 +2,12 @@
     <a class="ol-back" routerLink="/patients"><i class="pi pi-arrow-left" aria-hidden="true"></i>Hastalar</a>
 
     <ol-page-header [title]="isEditMode ? 'Hasta bilgilerini düzenle' : 'Yeni hasta'"
-                    [subtitle]="patientLoading ? 'Bilgiler yükleniyor' : 'Yıldızlı alanlar zorunlu.'"></ol-page-header>
+                    [subtitle]="patientError ? null : patientLoading ? 'Bilgiler yükleniyor' : 'Yıldızlı alanlar zorunlu.'"></ol-page-header>
 
-    <form class="card" (ngSubmit)="save()" novalidate>
+    <ol-load-error *ngIf="patientError" look="page" text="Hasta bilgileri yüklenemedi" (retry)="load()"></ol-load-error>
+    <ol-load-error *ngIf="listsError && !patientError" look="banner" text="Danışman ve etiket listeleri yüklenemedi" (retry)="loadLists()"></ol-load-error>
+
+    <form *ngIf="!patientError" class="card" (ngSubmit)="save()" novalidate>
         <section class="ol-form-section" aria-labelledby="pf-identity">
             <h2 id="pf-identity">Kimlik</h2>
             <div class="ol-form-grid">
@@ -66,7 +69,7 @@
                     <p-multiSelect inputId="categories" name="categories" [options]="groupedCategories" [(ngModel)]="patientModel.selectedCategoryIds"
                                    [group]="true" optionGroupLabel="groupName" optionGroupChildren="items" optionLabel="name" optionValue="id"
                                    placeholder="Tedavi türü, durum veya rahatsızlık seçin" scrollHeight="250px" display="chip"
-                                   [filter]="true" filterPlaceholder="Etiket ara" [disabled]="categoriesLoading" appendTo="body">
+                                   [filter]="true" filterPlaceholder="Etiket ara" [disabled]="listsLoading" appendTo="body">
                         <ng-template let-group pTemplate="group">
                             <span class="font-semibold">{{ group.groupName }}</span>
                         </ng-template>

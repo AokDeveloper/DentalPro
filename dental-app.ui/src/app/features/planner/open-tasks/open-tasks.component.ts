@@ -8,6 +8,7 @@ import { parseLocalDate } from '../../../core/utils/date-time';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
 import { PlannerEvent, PlannerService } from '../services/planner.service';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 
 const DAY_MS = 86400000;
 
@@ -18,7 +19,7 @@ const DAY_MS = 86400000;
 @Component({
   selector: 'app-open-tasks',
   standalone: true,
-  imports: [CommonModule, RouterModule, ButtonModule, EmptyStateComponent],
+  imports: [CommonModule, RouterModule, ButtonModule, EmptyStateComponent, LoadErrorComponent],
   templateUrl: './open-tasks.component.html',
   styleUrl: './open-tasks.component.scss',
   host: { class: 'ol-panel', role: 'region', '[attr.aria-labelledby]': 'headingId', '[class.on-home]': '!inPlanner' }
@@ -37,6 +38,7 @@ export class OpenTasksComponent implements OnInit {
   readonly isPhone = mediaQuery(PHONE_QUERY);
   tasks: PlannerEvent[] = [];
   tasksLoading = true;
+  error = false;
   completing = new Set<string>();
 
   constructor(private plannerService: PlannerService, private messageService: MessageService) {}
@@ -50,9 +52,11 @@ export class OpenTasksComponent implements OnInit {
   }
 
   reload() {
+    this.tasksLoading ||= this.error;
+    this.error = false;
     this.plannerService.getOpenTasks().subscribe({
       next: tasks => { this.tasks = [...tasks].sort((a, b) => a.end.localeCompare(b.end)); this.tasksLoading = false; },
-      error: () => { this.tasksLoading = false; }
+      error: () => { this.error = true; this.tasksLoading = false; }
     });
   }
 

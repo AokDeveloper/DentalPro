@@ -7,7 +7,9 @@
 
 <div *ngIf="tasksLoading" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Görevler yükleniyor</div>
 
-<ul class="ol-tasks" *ngIf="!tasksLoading && tasks.length">
+<ol-load-error *ngIf="error" text="Görevler yüklenemedi" (retry)="reload()"></ol-load-error>
+
+<ul class="ol-tasks" *ngIf="!tasksLoading && !error && tasks.length">
     <li *ngFor="let task of tasks | slice:0:limit">
         <button type="button" class="ol-task-check" [disabled]="completing.has(task.id)" (click)="completeTask(task)"
                 [attr.aria-label]="task.title + ' görevini tamamlandı işaretle'" [title]="'Tamamlandı işaretle'">
@@ -25,9 +27,9 @@
         </ng-template>
     </li>
 </ul>
-<a *ngIf="tasks.length > limit" class="ol-more" routerLink="/planner">{{ tasks.length - limit }} görev daha planlayıcıda</a>
+<a *ngIf="!error && tasks.length > limit" class="ol-more" routerLink="/planner">{{ tasks.length - limit }} görev daha planlayıcıda</a>
 
-<ng-container *ngIf="!tasksLoading && !tasks.length">
+<ng-container *ngIf="!tasksLoading && !error && !tasks.length">
     <p *ngIf="!inPlanner && !isPhone(); else drawing" class="ol-tasks-none">Açık görev yok. {{ emptyText }}</p>
     <ng-template #drawing><ol-empty-state [compact]="true" title="Açık görev yok" [message]="emptyText"></ol-empty-state></ng-template>
 </ng-container>

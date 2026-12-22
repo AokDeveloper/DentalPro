@@ -1,9 +1,11 @@
 <div class="ol-form-page">
     <a class="ol-back" routerLink="/appointments"><i class="pi pi-arrow-left" aria-hidden="true"></i>Randevular</a>
 
-    <ol-page-header title="Yeni randevu" [subtitle]="dataLoading ? 'Hastalar ve dolu saatler yükleniyor' : 'Hastayı, günü ve saati seçin.'"></ol-page-header>
+    <ol-page-header title="Yeni randevu" [subtitle]="loadError ? null : dataLoading ? 'Hastalar ve dolu saatler yükleniyor' : 'Hastayı, günü ve saati seçin.'"></ol-page-header>
 
-    <form class="card" (ngSubmit)="save()" novalidate>
+    <ol-load-error *ngIf="loadError" look="page" text="Hastalar ve dolu saatler yüklenemedi" (retry)="load()"></ol-load-error>
+
+    <form *ngIf="!loadError" class="card" (ngSubmit)="save()" novalidate>
         <section class="ol-form-section" aria-labelledby="af-patient">
             <h2 id="af-patient">Hasta</h2>
             <div class="ol-field">

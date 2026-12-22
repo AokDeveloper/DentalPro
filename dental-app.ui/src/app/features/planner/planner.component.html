@@ -4,14 +4,14 @@
     </ol-page-header>
 
     <div class="ol-planner-layout">
-        <section class="ol-panel ol-planner-main" aria-label="Takvim">
+        <section class="ol-panel ol-planner-main" [class.ol-cal-pending]="calendarLoading || failedSources.size" aria-label="Takvim">
             <div class="ol-cal-toolbar">
                 <div class="ol-cal-nav">
                     <button pButton type="button" class="p-button-outlined p-button-secondary ol-icon-btn" icon="pi pi-chevron-left" aria-label="Önceki" (click)="prev()"></button>
                     <button pButton type="button" class="p-button-outlined p-button-secondary ol-icon-btn" icon="pi pi-chevron-right" aria-label="Sonraki" (click)="next()"></button>
                     <button pButton type="button" class="p-button-outlined p-button-secondary" label="Bugün" [disabled]="todayInView" (click)="goToday()"></button>
                 </div>
-                <h2 class="ol-cal-title" aria-live="polite">{{ title }}</h2>
+                <h2 class="ol-cal-title" aria-live="polite"><span *ngIf="calendarLoading" class="ol-cal-wait"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i></span>{{ title }}</h2>
                 <div class="ol-segmented" role="group" aria-label="Görünüm">
                     <button *ngFor="let v of views()" type="button" [attr.aria-pressed]="currentView === v.name" (click)="changeView(v.name)">{{ v.label }}</button>
                 </div>
@@ -23,6 +23,8 @@
                     <span class="ol-filter-dot" aria-hidden="true"></span>{{ f.label }}
                 </button>
             </div>
+
+            <ol-load-error *ngIf="failedSources.size" look="banner" [text]="failedText" (retry)="refetchAll()"></ol-load-error>
 
             <full-calendar #calendar [options]="calendarOptions"></full-calendar>
             <p class="ol-hint ol-cal-hint" *ngIf="!isPhone()">Boş bir alana tıklayıp sürükleyerek kayıt ekleyebilir, kendi kayıtlarınızı sürükleyerek taşıyabilirsiniz.</p>

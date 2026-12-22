@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { forkJoin } from 'rxjs';
 
 import { InputTextModule } from 'primeng/inputtext';
 import { InputMaskModule } from 'primeng/inputmask';
@@ -22,6 +23,7 @@ import { getErrorMessage } from '../../../core/utils/http-error';
 import { parseLocalDate, toLocalDate } from '../../../core/utils/date-time';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
+import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 
 type RequiredField = 'firstName' | 'lastName' | 'tckn' | 'birthDate' | 'phoneNumber';
 
@@ -40,7 +42,8 @@ type RequiredField = 'firstName' | 'lastName' | 'tckn' | 'birthDate' | 'phoneNum
     DropdownModule,
     MultiSelectModule,
     InputTextareaModule,
-    PageHeaderComponent
+    PageHeaderComponent,
+    LoadErrorComponent
   ],
   templateUrl: './patient-create.component.html'
 })
@@ -65,12 +68,14 @@ export class PatientCreateComponent implements OnInit {
   // Düzenleme modu: /patients/edit/:id adresinden açılınca dolu gelir
   editPatientId: string | null = null;
   patientLoading: boolean = false;
+  patientError = false;
   get isEditMode(): boolean { return !!this.editPatientId; }
   today: Date = new Date();
   supervisors: Supervisor[] = [];
 
   groupedCategories: PatientCategoryGroup[] = [];
-  categoriesLoading: boolean = true;
+  listsLoading = true;
+  listsError = false;
 
   constructor(
     private patientService: PatientService,
@@ -81,18 +86,19 @@ export class PatientCreateComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.loadSupervisors();
-    this.loadCategories(); 
-
     this.editPatientId = this.route.snapshot.paramMap.get('id');
-    if (this.editPatientId) {
-      this.loadPatientForEdit(this.editPatientId);
-    }
+    this.load();
+  }
+
+  load() {
+    this.loadLists();
+    if (this.editPatientId) this.loadPatientForEdit(this.editPatientId);
   }
 
   // Mevcut bilgileri forma doldurur
   loadPatientForEdit(patientId: string) {
     this.patientLoading = true;
+    this.patientError = false;
     this.patientService.getDetail(patientId).subscribe({
       next: p => {
         const birthDate = p.birthDate ? parseLocalDate(p.birthDate) : null;
@@ -108,43 +114,21 @@ export class PatientCreateComponent implements OnInit {
         };
         this.patientLoading = false;
       },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Hasta bilgileri yüklenemedi.' });
-        this.patientLoading = false;
-      }
+      error: () => { this.patientError = true; this.patientLoading = false; }
     });
   }
 
-  loadCategories() {
-    this.categoriesLoading = true;
-    this.patientService.getGroupedCategories().subscribe({
-      next: groups => {
-        this.groupedCategories = groups;
-        this.categoriesLoading = false;
-      },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Hata',
-          detail: 'Kategori listesi yüklenirken bir sorun oluştu.'
-        });
-        this.categoriesLoading = false;
-      }
-    });
-  }
-
-  loadSupervisors() {
-    this.supervisorService.getAll().subscribe({
-      next: supervisors => {
+  // Danışman ve etiket seçenekleri
+  loadLists() {
+    this.listsLoading = true;
+    this.listsError = false;
+    forkJoin({ supervisors: this.supervisorService.getAll(), categories: this.patientService.getGroupedCategories() }).subscribe({
+      next: ({ supervisors, categories }) => {
         this.supervisors = supervisors;
+        this.groupedCategories = categories;
+        this.listsLoading = false;
       },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Hata',
-          detail: 'Danışman hoca listesi yüklenirken bir sorun oluştu.'
-        });
-      }
+      error: () => { this.listsError = true; this.listsLoading = false; }
     });
   }
 

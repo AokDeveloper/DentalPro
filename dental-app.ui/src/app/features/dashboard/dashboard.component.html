@@ -3,11 +3,7 @@
 </ol-page-header>
 
 <!-- Sayılar -->
-<div class="ol-inline-error ol-stats-error" *ngIf="statsError" role="alert">
-    <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
-    <span>Sayılar yüklenemedi.</span>
-    <button type="button" class="ol-link-btn" (click)="loadStats()">Tekrar dene</button>
-</div>
+<ol-load-error *ngIf="statsError" look="banner" text="Sayılar yüklenemedi" (retry)="loadStats()"></ol-load-error>
 
 <div class="ol-dash">
     <nav class="ol-panel ol-stats" aria-label="Özet sayılar">

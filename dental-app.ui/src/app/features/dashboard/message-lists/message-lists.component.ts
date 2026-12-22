@@ -7,6 +7,7 @@ import { isSameDay, toTimeLabel } from '../../../core/utils/date-time';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
 import { AppointmentService } from '../../appointments/services/appointment.service';
 import { WhatsAppActionComponent } from '../../appointments/whatsapp-action/whatsapp-action.component';
+import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 
 type ListKey = 'first' | 'tomorrow';
 
@@ -27,7 +28,7 @@ const OPEN_KEY = 'messageListsOpen';
 @Component({
   selector: 'app-message-lists',
   standalone: true,
-  imports: [CommonModule, WhatsAppActionComponent],
+  imports: [CommonModule, LoadErrorComponent, WhatsAppActionComponent],
   templateUrl: './message-lists.component.html',
   styleUrl: './message-lists.component.scss'
 })
@@ -60,6 +61,7 @@ export class MessageListsComponent implements OnInit, OnDestroy {
 
   load() {
     this.loadedAt = new Date();
+    this.loading ||= this.error;
     this.error = false;
     this.appointmentService.getMessages().subscribe({
       next: ({ firstMessages, tomorrow }) => {
@@ -74,14 +76,20 @@ export class MessageListsComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Hata iki listede birden yazar, ikisi için tek istek yeter */
+  retry() {
+    if (this.error) this.load();
+  }
+
   /** Uygulama gece boyunca açık kaldıysa "yarın" değişmiştir. Aynı gün içinde liste yerinde kalır, işaret geri alınabilsin. */
   @HostListener('document:visibilitychange')
   reloadOnNewDay() {
     if (document.visibilityState === 'visible' && !isSameDay(this.loadedAt, new Date())) this.load();
   }
 
+  /** Yüklenemediyse kapalı liste de açık durur ki hata görünsün */
   isOpen(list: MessageList): boolean {
-    return !this.isPhone() || this.open.has(list.key);
+    return this.error || !this.isPhone() || this.open.has(list.key);
   }
 
   toggle(list: MessageList) {

@@ -7,6 +7,7 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppLayoutModule } from './layout/app.layout.module';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { connectionInterceptor } from './core/interceptors/connection.interceptor';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -35,8 +36,8 @@ registerLocaleData(localeTr);
         { provide: LocationStrategy, useClass: HashLocationStrategy },
         MessageService,
         ConfirmationService,
-        // Her API isteğine oturum anahtarını ekler, oturum düşerse girişe yönlendirir
-        provideHttpClient(withInterceptors([authInterceptor]))
+        // Kopan okuma isteklerini yeniden dener; her API isteğine oturum anahtarını ekler, oturum düşerse girişe yönlendirir
+        provideHttpClient(withInterceptors([connectionInterceptor, authInterceptor]))
     ],
     bootstrap: [AppComponent]
 })

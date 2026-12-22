@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -22,6 +23,7 @@ import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
 import { initialsOf, searchKey } from '../../../core/utils/text';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
 import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-actions.component';
 
@@ -41,6 +43,7 @@ import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-
     AgeFormatPipe,
     PageHeaderComponent,
     EmptyStateComponent,
+    LoadErrorComponent,
     StatusBadgeComponent,
     RowActionsComponent
   ],
@@ -51,6 +54,7 @@ export class PatientListComponent implements OnInit {
 
   patients: PatientList[] = [];
   loading = true;
+  loadError = false;
 
   // Arama: ad, telefon veya TC kimlik numarası (Türkçe harf ve büyük/küçük farkı gözetilmez)
   query = '';
@@ -72,10 +76,14 @@ export class PatientListComponent implements OnInit {
 
   // Hasta profili ve işlem geçmişi penceresi
   detailDialogVisible = false;
+  detailPatientId = '';
+  private detailRequests = new Subscription();
   detailLoading = false;
+  detailError = false;
   selectedPatientDetail: PatientDetail | null = null;
   historyRecords: CompletedAppointment[] = [];
   appointmentsLoading = false;
+  historyError = false;
 
   constructor(
     private patientService: PatientService,
@@ -90,6 +98,8 @@ export class PatientListComponent implements OnInit {
   }
 
   getPatients() {
+    this.loading ||= this.loadError;
+    this.loadError = false;
     this.patientService.getAll().subscribe({
       next: patients => {
         this.patients = patients;
@@ -98,10 +108,7 @@ export class PatientListComponent implements OnInit {
         this.applyFilter();
         this.loading = false;
       },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Hasta listesi yüklenemedi.' });
-        this.loading = false;
-      }
+      error: () => { this.loadError = true; this.loading = false; }
     });
   }
 
@@ -129,33 +136,39 @@ export class PatientListComponent implements OnInit {
   }
 
   openDetailDialog(patientId: string) {
+    // Önceki hastanın geç gelen yanıtı bu karta yazılmasın
+    this.detailRequests.unsubscribe();
+    this.detailRequests = new Subscription();
+    this.detailPatientId = patientId;
     this.detailDialogVisible = true;
     this.detailLoading = true;
-    this.appointmentsLoading = true;
+    this.detailError = false;
     this.selectedPatientDetail = null;
-    this.historyRecords = [];
 
-    this.patientService.getDetail(patientId).subscribe({
+    this.detailRequests.add(this.patientService.getDetail(patientId).subscribe({
       next: patient => {
         this.selectedPatientDetail = patient;
         this.detailLoading = false;
       },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Hata', detail: 'Hasta detayları yüklenemedi.' });
-        this.detailLoading = false;
-      }
-    });
+      error: () => { this.detailError = true; this.detailLoading = false; }
+    }));
 
-    this.patientService.getCompletedAppointments(patientId).subscribe({
+    this.loadHistory();
+  }
+
+  loadHistory() {
+    this.appointmentsLoading = true;
+    this.historyError = false;
+    this.historyRecords = [];
+
+    this.detailRequests.add(this.patientService.getCompletedAppointments(this.detailPatientId).subscribe({
       next: records => {
         // En yeni işlem en üstte
         this.historyRecords = [...records].sort((a, b) => b.date.localeCompare(a.date));
         this.appointmentsLoading = false;
       },
-      error: () => {
-        this.appointmentsLoading = false;
-      }
-    });
+      error: () => { this.historyError = true; this.appointmentsLoading = false; }
+    }));
   }
 
   openUploadDialog(patientId: string, patientName: string) {

@@ -8,6 +8,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth/auth.service';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
+import { LoadErrorComponent } from '../../shared/load-error/load-error.component';
 import { MessageListsComponent } from './message-lists/message-lists.component';
 import { TodayCardComponent } from './today-card/today-card.component';
 import { OpenTasksComponent } from '../planner/open-tasks/open-tasks.component';
@@ -29,7 +30,7 @@ interface StatCell {
 @Component({
     selector: 'app-dashboard',
     standalone: true,
-    imports: [CommonModule, RouterModule, ButtonModule, SkeletonModule, PageHeaderComponent, MessageListsComponent, TodayCardComponent, OpenTasksComponent],
+    imports: [CommonModule, RouterModule, ButtonModule, SkeletonModule, PageHeaderComponent, LoadErrorComponent, MessageListsComponent, TodayCardComponent, OpenTasksComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.scss'
 })

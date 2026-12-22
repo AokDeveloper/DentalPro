@@ -23,6 +23,11 @@
     padding: 1rem 1.25rem 1.25rem;
 }
 
+// Kayıtlar gelmeden ya da yüklenemediğinde ajanda "Bu aralıkta kayıt yok" demesin
+.ol-cal-pending .fc-list-empty {
+    visibility: hidden;
+}
+
 // Üst satır: önceki/sonraki/bugün, tarih aralığı, görünüm
 .ol-cal-toolbar {
     display: grid;
@@ -50,6 +55,17 @@
     font-weight: 650;
     text-align: center;
     font-variant-numeric: tabular-nums;
+}
+
+// Kayıtlar gecikirse başlığın önünde döner; başlığı kaydırmaz, kısa beklemede hiç görünmez
+.ol-cal-wait {
+    position: absolute;
+    margin-left: -1.75rem;
+    animation: ol-cal-wait 0.4s;
+}
+
+@keyframes ol-cal-wait {
+    from, to { visibility: hidden; }
 }
 
 // Filtreler: hangi kayıtlar takvimde görünsün

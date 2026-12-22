@@ -20,6 +20,7 @@ import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
 import { initialsOf, searchKey } from '../../../core/utils/text';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
 import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-actions.component';
 import { DayWireComponent } from '../day-wire/day-wire.component';
@@ -39,7 +40,7 @@ const VIEW_KEY = 'appointmentsView';
   standalone: true,
   imports: [
     CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, InputTextModule, DialogModule, InputTextareaModule,
-    CalendarModule, InputSwitchModule, PageHeaderComponent, EmptyStateComponent, StatusBadgeComponent, RowActionsComponent, DayWireComponent,
+    CalendarModule, InputSwitchModule, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, StatusBadgeComponent, RowActionsComponent, DayWireComponent,
     WeekBoardComponent, MessageDialogComponent, WhatsAppActionComponent
   ],
   templateUrl: './appointment-list.component.html',
@@ -51,6 +52,7 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   todayAppointments: Appointment[] = [];
   weeklyAppointments: Appointment[] = [];
   loading = true;
+  loadError = false;
 
   /** Bugün, bu hafta veya tüm randevular; seçim tarayıcıda hatırlanır */
   view: View = (sessionStorage.getItem(VIEW_KEY) as View) || 'today';
@@ -129,16 +131,14 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
 
   getAppointments() {
     this.loading = true;
+    this.loadError = false;
     this.appointmentService.getAll().subscribe({
       next: appointments => {
         this.appointments = appointments;
         this.processAppointments();
         this.loading = false;
       },
-      error: () => {
-        this.messageService.add({ severity: 'error', summary: 'Randevular yüklenemedi', detail: 'Sayfayı yenileyip tekrar deneyin.' });
-        this.loading = false;
-      }
+      error: () => { this.loadError = true; this.loading = false; }
     });
   }
 
@@ -190,7 +190,7 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   }
 
   get headerSubtitle(): string | null {
-    if (this.loading) return null;
+    if (this.loading || this.loadError) return null;
     if (this.view === 'today') {
       return `${this.now.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${this.countLabel(this.todayAppointments.length)}`;
     }
@@ -481,6 +481,8 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
           next: appointments => {
             this.appointments = appointments;
             this.processAppointments();
+            // Yanıt gelene kadar pencere başka bir randevu için açılmış olabilir
+            if (this.reschedulingAppointment !== app) return;
             const fresh = this.appointments.find(a => a.id === app.id);
             if (fresh) this.reschedulingAppointment = fresh;
             this.rescheduleTime = null;

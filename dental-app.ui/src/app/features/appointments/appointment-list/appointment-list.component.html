@@ -1,7 +1,7 @@
 <ol-page-header [title]="headerTitle" [subtitle]="headerSubtitle">
     <div actions class="ol-segmented" role="group" aria-label="Görünüm">
         <button type="button" [attr.aria-pressed]="view === 'today'" (click)="setView('today')">
-            Bugün <span class="ol-count" *ngIf="!loading">{{ todayAppointments.length }}</span>
+            Bugün <span class="ol-count" *ngIf="!loading && !loadError">{{ todayAppointments.length }}</span>
         </button>
         <button type="button" [attr.aria-pressed]="view === 'week'" (click)="setView('week')">Bu hafta</button>
         <button type="button" [attr.aria-pressed]="view === 'all'" (click)="setView('all')">Tümü</button>
@@ -11,8 +11,10 @@
 
 <div *ngIf="loading && view !== 'all'" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Randevular yükleniyor</div>
 
+<ol-load-error *ngIf="loadError" look="page" text="Randevular yüklenemedi" (retry)="getAppointments()"></ol-load-error>
+
 <!-- BUGÜN: günün teli, saat sırasıyla liste ve seçili randevunun kartı -->
-<ng-container *ngIf="view === 'today' && !loading">
+<ng-container *ngIf="view === 'today' && !loading && !loadError">
     <ng-container *ngIf="todayAppointments.length; else noToday">
         <div class="ol-panel ol-today-wire">
             <app-day-wire [appointments]="todayAppointments" [now]="now" [selectedId]="isWide() ? selected?.id : null"
@@ -67,7 +69,7 @@
 </ng-container>
 
 <!-- BU HAFTA: pazartesiden cumaya günler, istenirse boş saatler -->
-<ng-container *ngIf="view === 'week' && !loading">
+<ng-container *ngIf="view === 'week' && !loading && !loadError">
     <div class="ol-toolbar ol-week-toolbar">
         <span class="ol-switch">
             <p-inputSwitch inputId="freeSlots" [ngModel]="showFreeSlots" (ngModelChange)="toggleFreeSlots($event)"></p-inputSwitch>
@@ -80,7 +82,7 @@
 </ng-container>
 
 <!-- TÜMÜ: arama, masaüstünde tablo, telefonda kartlar -->
-<ng-container *ngIf="view === 'all'">
+<ng-container *ngIf="view === 'all' && !loadError">
     <div class="ol-toolbar" *ngIf="appointments.length || query">
         <span class="ol-search">
             <i class="pi pi-search" aria-hidden="true"></i>

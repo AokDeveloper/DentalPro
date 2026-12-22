@@ -12,7 +12,7 @@
 
     <div class="body" [id]="'msg-list-' + list.key" *ngIf="isOpen(list)">
         <p *ngIf="loading"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Yükleniyor</p>
-        <p *ngIf="error" role="alert">Liste yüklenemedi. <button type="button" class="retry" (click)="load()">Tekrar dene</button></p>
+        <ol-load-error *ngIf="error" text="Liste yüklenemedi" (retry)="retry()"></ol-load-error>
         <p *ngIf="!loading && !error && !list.items.length">{{ list.empty }}</p>
 
         <ul *ngIf="!error && list.items.length">

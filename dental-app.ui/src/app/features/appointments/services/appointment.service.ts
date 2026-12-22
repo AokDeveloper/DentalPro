@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, retry, throwError, timer } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   Appointment, AppointmentCreate, AppointmentMessageType, AppointmentMessages, AppointmentStatus, AppointmentStatusChange
 } from '../../../core/models/appointment';
+import { retryUnreachable } from '../../../core/utils/http-error';
 
 @Injectable({ providedIn: 'root' })
 export class AppointmentService {
@@ -45,8 +46,6 @@ export class AppointmentService {
    * Telefon WhatsApp'a geçerken bağlantı kesilebildiği için sunucuya ulaşamayan istek yeniden denenir.
    */
   markMessage(id: string, type: AppointmentMessageType, opened: boolean): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/${id}/message`, { id, type, opened }).pipe(
-      retry({ count: 3, delay: (err, attempt) => err.status === 0 ? timer(attempt * 1000) : throwError(() => err) })
-    );
+    return this.http.put<void>(`${this.apiUrl}/${id}/message`, { id, type, opened }).pipe(retryUnreachable());
   }
 }
