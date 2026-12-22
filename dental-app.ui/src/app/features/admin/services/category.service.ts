@@ -7,7 +7,7 @@ import { Category } from '../../../core/models/patients/category';
 /** Etiket kategorilerinin yönetimi. Hasta formundaki seçenekler PatientService.getGroupedCategories'ten gelir. */
 @Injectable({ providedIn: 'root' })
 export class CategoryService {
-  private readonly apiUrl = environment.apiUrl + 'patient-categories';
+  private readonly apiUrl = environment.apiUrl + 'admin/patient-categories';
 
   constructor(private http: HttpClient) {}
 

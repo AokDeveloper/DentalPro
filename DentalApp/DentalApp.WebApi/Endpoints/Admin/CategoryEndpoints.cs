@@ -2,7 +2,7 @@ using DentalApp.Application.Features.Categories;
 using FastEndpoints;
 using MediatR;
 
-namespace DentalApp.WebApi.Endpoints.Categories
+namespace DentalApp.WebApi.Endpoints.Admin
 {
     public class GetCategories : EndpointWithoutRequest<GetCategoriesResponse>
     {
@@ -11,7 +11,8 @@ namespace DentalApp.WebApi.Endpoints.Categories
 
         public override void Configure()
         {
-            Get("/api/patient-categories");
+            Get("patient-categories");
+            Group<AdminGroup>();
             Summary(s => s.Summary = "Hasta kategorilerini pasifler dahil listele");
         }
 
@@ -26,7 +27,8 @@ namespace DentalApp.WebApi.Endpoints.Categories
 
         public override void Configure()
         {
-            Post("/api/patient-categories");
+            Post("patient-categories");
+            Group<AdminGroup>();
             Summary(s => s.Summary = "Kategori ya da alt kategori ekle");
         }
 
@@ -41,7 +43,8 @@ namespace DentalApp.WebApi.Endpoints.Categories
 
         public override void Configure()
         {
-            Put("/api/patient-categories/{id}");
+            Put("patient-categories/{id}");
+            Group<AdminGroup>();
             Summary(s => s.Summary = "Kategorinin adını değiştir");
         }
 
@@ -59,7 +62,8 @@ namespace DentalApp.WebApi.Endpoints.Categories
 
         public override void Configure()
         {
-            Delete("/api/patient-categories/{id}");
+            Delete("patient-categories/{id}");
+            Group<AdminGroup>();
             Summary(s =>
             {
                 s.Summary = "Kategoriyi pasife al";
@@ -81,7 +85,8 @@ namespace DentalApp.WebApi.Endpoints.Categories
 
         public override void Configure()
         {
-            Put("/api/patient-categories/{id}/activate");
+            Put("patient-categories/{id}/activate");
+            Group<AdminGroup>();
             Summary(s => s.Summary = "Pasif kategoriyi yeniden aktife al");
         }
 

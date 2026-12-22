@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -12,7 +11,6 @@ import { getErrorMessage } from '../../../core/utils/http-error';
 import { dangerConfirmation } from '../../../shared/confirm';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
-import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-actions.component';
 import { NameEditorComponent } from '../name-editor/name-editor.component';
 import { CategoryService } from '../services/category.service';
@@ -26,23 +24,22 @@ interface CategoryRow extends Omit<Category, 'items'> {
   actions: RowAction[];
 }
 
-/** Hasta etiketlerinin yönetimi: kategoriler ve altlarındaki, hastalara verilen alt kategoriler */
+/** Yönetici Paneli bölümü: etiket kategorileri ve altlarındaki, hastalara verilen alt kategoriler */
 @Component({
   selector: 'app-category-list',
   standalone: true,
   imports: [
     CommonModule,
     FormsModule,
-    RouterModule,
     ButtonModule,
     InputSwitchModule,
     EmptyStateComponent,
     LoadErrorComponent,
-    PageHeaderComponent,
     RowActionsComponent,
     NameEditorComponent
   ],
   templateUrl: './category-list.component.html',
+  host: { role: 'region', 'aria-labelledby': 'categories' },
   styleUrl: './category-list.component.scss'
 })
 export class CategoryListComponent implements OnInit {
