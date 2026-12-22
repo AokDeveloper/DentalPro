@@ -142,6 +142,12 @@ namespace DentalApp.Persistence.Migrations
                     b.Property<int>("Duration")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("FirstMessageOpenedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FirstMessageReason")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -154,6 +160,9 @@ namespace DentalApp.Persistence.Migrations
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ReminderOpenedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");

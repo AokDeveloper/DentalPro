@@ -1,0 +1,23 @@
+<section *ngFor="let list of lists" class="ol-panel" [attr.aria-labelledby]="'msg-' + list.key">
+    <h2>
+        <button type="button" [attr.aria-expanded]="isOpen(list)" [attr.aria-controls]="'msg-list-' + list.key" (click)="toggle(list)">
+            <span class="title" [id]="'msg-' + list.key">{{ list.title }}</span>
+            <span class="count" [class.waiting]="!loading && !error && waiting(list)">{{ countLabel(list) }}</span>
+            <i class="pi" [ngClass]="isOpen(list) ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></i>
+        </button>
+    </h2>
+
+    <div class="body" [id]="'msg-list-' + list.key" *ngIf="isOpen(list)">
+        <p *ngIf="loading"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Yükleniyor</p>
+        <p *ngIf="error" role="alert">Liste yüklenemedi. <button type="button" class="retry" (click)="load()">Tekrar dene</button></p>
+        <p *ngIf="!loading && !error && !list.items.length">{{ list.empty }}</p>
+
+        <ul *ngIf="!error && list.items.length">
+            <li *ngFor="let a of list.items; trackBy: byId">
+                <span class="time" *ngIf="list.key === 'tomorrow'">{{ timeOf(a) }}</span>
+                <span class="who"><strong>{{ a.patientName }}</strong><span *ngIf="detail(list, a) as text">{{ text }}</span></span>
+                <app-whatsapp-action [appointment]="a" [type]="typeOf(list, a)" [label]="actionLabel(list, a)"></app-whatsapp-action>
+            </li>
+        </ul>
+    </div>
+</section>

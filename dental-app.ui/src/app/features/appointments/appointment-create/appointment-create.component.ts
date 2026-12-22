@@ -12,13 +12,14 @@ import { InputSwitchModule } from 'primeng/inputswitch';
 import { MessageService } from 'primeng/api';
 import { AppointmentService } from '../services/appointment.service';
 import { PatientService } from '../../patients/services/patient.service';
-import { Appointment, AppointmentCreate } from '../../../core/models/appointment';
+import { Appointment, AppointmentCreate, AppointmentStatus, FirstMessageReason } from '../../../core/models/appointment';
 import { PatientList } from '../../../core/models/patients/patientList';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { atTime, parseLocalDate, toLocalIso, toTimeLabel } from '../../../core/utils/date-time';
 import { SLOT_MINUTES, WORKDAY_SLOTS, blocksTime, coversMoment } from '../../../core/utils/appointment-slots';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
+import { MessageDialogComponent } from '../message-dialog/message-dialog.component';
 
 type Slot = { time: string; state: 'free' | 'booked' | 'past' };
 
@@ -27,7 +28,7 @@ type Slot = { time: string; state: 'free' | 'booked' | 'past' };
   standalone: true,
   imports: [
     CommonModule, FormsModule, RouterModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule, InputSwitchModule,
-    PageHeaderComponent, StatusBadgeComponent
+    PageHeaderComponent, StatusBadgeComponent, MessageDialogComponent
   ],
   templateUrl: './appointment-create.component.html',
   styleUrl: './appointment-create.component.scss'
@@ -43,6 +44,8 @@ export class AppointmentCreateComponent implements OnInit {
   dataLoading = true;
   saving = false;
   submitted = false;
+  /** Kaydedilen randevu: hastaya bildirme penceresi bununla açılır, pencere kapanınca randevulara geçilir */
+  saved: Appointment | null = null;
 
   readonly today = new Date();
 
@@ -181,7 +184,7 @@ export class AppointmentCreateComponent implements OnInit {
       });
       return;
     }
-    if (this.saving) return;
+    if (this.saving || this.saved) return;
 
     const payload: AppointmentCreate = {
       patientId: this.patientId!,
@@ -193,11 +196,13 @@ export class AppointmentCreateComponent implements OnInit {
 
     this.saving = true;
     this.appointmentService.create(payload).subscribe({
-      next: () => {
-        const patient = this.patients.find(p => p.id === payload.patientId)?.fullName ?? '';
-        const day = this.selectedDate!.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
-        this.messageService.add({ severity: 'success', summary: 'Randevu kaydedildi', detail: `${patient}: ${day}, ${this.selectedRange}` });
-        this.router.navigate(['/appointments']);
+      next: id => {
+        const patient = this.patients.find(p => p.id === payload.patientId)!;
+        this.saving = false;
+        this.saved = {
+          ...payload, id, patientName: patient.fullName, phoneNumber: patient.phoneNumber,
+          status: AppointmentStatus.Planned, firstMessageReason: FirstMessageReason.Created
+        };
       },
       error: err => {
         this.saving = false;
@@ -211,5 +216,9 @@ export class AppointmentCreateComponent implements OnInit {
         });
       }
     });
+  }
+
+  goToAppointments() {
+    this.router.navigate(['/appointments']);
   }
 }

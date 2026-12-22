@@ -196,6 +196,21 @@
         <dl class="ol-facts">
             <div><dt>Durum</dt><dd><ol-status-badge [status]="a.status" [labelOnly]="true"></ol-status-badge></dd></div>
             <div><dt>Öncelik</dt><dd><span class="ol-important" *ngIf="a.isImportant; else normalPriority">Önemli</span><ng-template #normalPriority>Normal</ng-template></dd></div>
+            <ng-container *ngIf="canMessage(a)">
+                <div class="ol-message-fact">
+                    <dt>İlk mesaj</dt>
+                    <dd class="ol-muted" *ngIf="firstMessageCovered(a); else firstMessage">Hatırlatma yeterli</dd>
+                    <ng-template #firstMessage>
+                        <dd><app-whatsapp-action [appointment]="a" [type]="messageType.First" label="Bildir" [showDate]="true"></app-whatsapp-action></dd>
+                    </ng-template>
+                </div>
+                <div class="ol-message-fact" [ngSwitch]="reminderState(a)">
+                    <dt>Hatırlatma</dt>
+                    <dd *ngSwitchCase="'later'" class="ol-muted">{{ reminderDay(a) | date:'d MMMM EEEE':undefined:'tr' }}</dd>
+                    <dd *ngSwitchCase="'covered'" class="ol-muted">İlk mesaj yeterli</dd>
+                    <dd *ngSwitchDefault><app-whatsapp-action [appointment]="a" [type]="messageType.Reminder" label="Hatırlat" [showDate]="true"></app-whatsapp-action></dd>
+                </div>
+            </ng-container>
         </dl>
 
         <div class="ol-appt-card-note" *ngIf="a.completionNotes">
@@ -305,3 +320,6 @@
         </div>
     </ng-template>
 </p-dialog>
+
+<!-- YENİ SAATİ BİLDİRME -->
+<app-message-dialog header="Randevu taşındı" [(visible)]="messageDialogVisible" [appointment]="movedAppointment"></app-message-dialog>

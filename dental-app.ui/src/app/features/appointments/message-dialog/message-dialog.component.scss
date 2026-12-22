@@ -1,0 +1,8 @@
+.ol-hint { margin: 0; }
+.ol-dialog-actions { align-items: center; }
+// WhatsApp açılınca asıl düğme "Tamam" olur ve sağa geçer
+.opened app-whatsapp-action { order: -1; margin-right: auto; align-items: flex-start; text-align: left; }
+
+@media (max-width: 767.98px) {
+  .ol-dialog-actions { display: flex; flex-wrap: nowrap; justify-content: space-between; }
+}
