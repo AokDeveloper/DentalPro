@@ -31,24 +31,36 @@
     font-size: 22px;
 }
 
-// Hasta etiketi (kategori): braket zemini üstünde kısa yazı
+// Hasta etiketi (kategori): braket zemini üstünde kısa yazı, sığmayan uzun ad alt satıra geçer
 .ol-chip {
     display: inline-flex;
     align-items: center;
-    height: 24px;
-    padding: 0 0.55rem;
+    max-width: 100%;
+    min-height: 24px;
+    padding: 0.15rem 0.55rem;
     border-radius: var(--ol-radius-sm);
     background: var(--ol-bracket-bg);
     color: var(--ol-text);
     font-size: 0.9rem;
     font-weight: 600;
-    white-space: nowrap;
+    overflow-wrap: break-word;
 }
 
 .ol-chips {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
+}
+
+// Tabloda tek satır kalır, uzun ad diğer sütunları sıkıştırmasın diye kısaltılır (tamamı hasta kartında)
+.p-datatable .ol-chip {
+    display: block;
+    max-width: 16rem;
+    padding-block: 0;
+    line-height: 24px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .ol-muted {

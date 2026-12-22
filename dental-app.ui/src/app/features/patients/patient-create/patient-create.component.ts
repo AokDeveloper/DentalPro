@@ -17,7 +17,7 @@ import { MessageService } from 'primeng/api';
 import { PatientService } from '../services/patient.service';
 import { SupervisorService } from '../../supervisors/services/supervisor.service';
 import { PatientCreate } from '../../../core/models/patients/patientCreate';
-import { PatientCategoryGroup } from '../../../core/models/patients/patientList';
+import { PatientCategory, PatientCategoryGroup } from '../../../core/models/patients/patientList';
 import { Supervisor } from '../../../core/models/supervisor';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { parseLocalDate, toLocalDate } from '../../../core/utils/date-time';
@@ -74,6 +74,8 @@ export class PatientCreateComponent implements OnInit {
   supervisors: Supervisor[] = [];
 
   groupedCategories: PatientCategoryGroup[] = [];
+  private activeCategories: PatientCategoryGroup[] | null = null;
+  private patientCategories: PatientCategory[] = [];
   listsLoading = true;
   listsError = false;
 
@@ -112,6 +114,8 @@ export class PatientCreateComponent implements OnInit {
           selectedCategoryIds: (p.categories || []).map(c => c.id),
           patientNotes: p.patientNotes || ''
         };
+        this.patientCategories = p.categories || [];
+        this.setCategoryOptions();
         this.patientLoading = false;
       },
       error: () => { this.patientError = true; this.patientLoading = false; }
@@ -125,11 +129,22 @@ export class PatientCreateComponent implements OnInit {
     forkJoin({ supervisors: this.supervisorService.getAll(), categories: this.patientService.getGroupedCategories() }).subscribe({
       next: ({ supervisors, categories }) => {
         this.supervisors = supervisors;
-        this.groupedCategories = categories;
+        this.activeCategories = categories;
+        this.setCategoryOptions();
         this.listsLoading = false;
       },
       error: () => { this.listsError = true; this.listsLoading = false; }
     });
+  }
+
+  // Hastanın sonradan pasife alınmış etiketleri aktif listede yoktur; görünsün ve kaldırılabilsin diye ayrı grupta eklenir
+  private setCategoryOptions() {
+    if (!this.activeCategories) return;
+    const activeIds = new Set(this.activeCategories.flatMap(g => g.items.map(i => i.id)));
+    const passive = this.patientCategories.filter(c => !activeIds.has(c.id));
+    this.groupedCategories = passive.length
+      ? [...this.activeCategories, { groupId: 'passive', groupName: 'Pasif etiketler', items: passive }]
+      : this.activeCategories;
   }
 
   missing(field: RequiredField): boolean {

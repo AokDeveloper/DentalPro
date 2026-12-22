@@ -1,0 +1,45 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+
+  h2, p { margin: 0; }
+}
+
+header, li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-height: 56px;
+  padding: 0.35rem 0.6rem 0.35rem 1.1rem;
+}
+
+ul { margin: 0; padding: 0; list-style: none; }
+li { border-top: 1px solid var(--ol-line-soft); }
+
+h2 { font-size: 1.3rem; font-weight: 650; }
+h3 { min-width: 0; margin: 0; font-size: 1.15rem; font-weight: 650; overflow-wrap: anywhere; }
+
+// Etiket hastada göründüğü gibi, yanında kaç hastada olduğu
+.tag { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.75rem; min-width: 0; }
+.passive { background: none; outline: 1.5px dashed var(--ol-bracket-border); outline-offset: -1.5px; color: var(--ol-text-secondary); }
+
+ol-row-actions { flex: none; margin-left: auto; }
+app-name-editor { flex: 1; min-width: 0; padding: 0.35rem 0.5rem 0.35rem 0; }
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  padding: 0.35rem 0.6rem;
+  border-top: 1px solid var(--ol-line-soft);
+
+  app-name-editor { padding-left: 0.5rem; }
+  .ol-hint { margin: 0; padding: 0.5rem; }
+}
+
+.new { padding: 0.6rem 0.6rem 0.6rem 1.1rem; }

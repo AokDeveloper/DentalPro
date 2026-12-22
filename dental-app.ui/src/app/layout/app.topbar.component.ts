@@ -5,7 +5,7 @@ import { filter } from 'rxjs';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { LayoutService } from './service/app.layout.service';
 import { AuthService, MyProfile } from '../core/auth/auth.service';
-import { NAV_ITEMS } from './nav-items';
+import { TOP_NAV_ITEMS } from './nav-items';
 import { initialsOf } from '../core/utils/text';
 
 @Component({
@@ -14,7 +14,7 @@ import { initialsOf } from '../core/utils/text';
 })
 export class AppTopBarComponent {
 
-    readonly navItems = NAV_ITEMS;
+    readonly navItems = TOP_NAV_ITEMS;
 
     @ViewChild('profilePanel') profilePanel!: OverlayPanel;
     @ViewChild('profileButton') profileButton!: ElementRef;

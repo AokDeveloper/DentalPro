@@ -46,6 +46,11 @@ const routes: Routes = [
                 // Takvim: randevular + kişisel not, toplantı, görev ve hatırlatmalar
                 path: 'planner',
                 loadComponent: () => import('./features/planner/planner.component').then(m => m.PlannerComponent)
+            },
+            {
+                // Yönetici Paneli: bütün kullanıcıları etkileyen ayarlar. Sunucudaki karşılığı AdminGroup'tur.
+                path: 'admin',
+                loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent)
             }
         ]
     },

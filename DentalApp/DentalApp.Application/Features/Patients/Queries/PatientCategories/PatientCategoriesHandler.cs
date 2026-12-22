@@ -20,9 +20,11 @@ namespace DentalApp.Application.Features.Patients.Queries.PatientCategories
 
         public async Task<PatientCategoriesResponse> Handle(PatientCategoriesQuery request, CancellationToken cancellationToken)
         {
-            // Tüm kategorileri AsNoTracking ile hızlıca belleğe alıyoruz
+            // Aktif kategorileri AsNoTracking ile hızlıca belleğe alıyoruz; pasifler yeni seçimlerde çıkmaz
             var allCategories = await _context.PatientCategories
                 .AsNoTracking()
+                .Where(c => !c.IsDeleted)
+                .OrderBy(c => c.Name)
                 .ToListAsync(cancellationToken);
 
             // RAM üzerinde Angular'ın istediği hiyerarşiyi (Group -> Items) kuruyoruz
@@ -36,6 +38,7 @@ namespace DentalApp.Application.Features.Patients.Queries.PatientCategories
                         .Select(child => new PatientCategoryItemDto(child.Id, child.Name))
                         .ToList()
                 ))
+                .Where(group => group.Items.Count > 0) // Alt kategorisi olmayan başlık listede boş görünmesin
                 .ToList();
 
             // Senin Response formatına uygun olarak listeyi içine koyup dönüyoruz
