@@ -31,10 +31,19 @@ export function toWhatsAppNumber(phone: string | null | undefined): string | nul
     return mobile ? '90' + mobile[1] : null;
 }
 
+/**
+ * Telefon ve tablette wa.me bağlantısı WhatsApp uygulamasına geçer. Bilgisayarda ise araya "Uygulamayı aç" sayfası girer;
+ * bu yüzden orada uygulama kendi adresiyle (whatsapp://) doğrudan açılır. iPad kendini Mac olarak tanıttığı için dokunmatiğe de bakılır.
+ */
+export const OPENS_DESKTOP_APP = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
 /** WhatsApp'ı hastanın sohbetinde, metin hazır yazılmış olarak açan bağlantı. Kayıtlı numara cep numarası değilse null. */
 export function whatsAppLink(app: Appointment, type: AppointmentMessageType): string | null {
     const number = toWhatsAppNumber(app.phoneNumber);
-    return number ? `https://wa.me/${number}?text=${encodeURIComponent(messageText(app, type))}` : null;
+    if (!number) return null;
+    const text = encodeURIComponent(messageText(app, type));
+    return OPENS_DESKTOP_APP ? `whatsapp://send?phone=${number}&text=${text}` : `https://wa.me/${number}?text=${text}`;
 }
 
 /** Mesaj için WhatsApp'ın açıldığı an; açılmadıysa null */
