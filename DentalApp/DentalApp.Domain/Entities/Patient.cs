@@ -31,7 +31,7 @@ namespace DentalApp.Domain.Entities
         {
         }
 
-        public Patient(string firstName, string lastName, string tckn, string phoneNumber, DateOnly birthDate, Guid doctorId, Guid supervisorId, string? patientNotes)
+        public Patient(string firstName, string lastName, string tckn, string phoneNumber, DateOnly birthDate, Guid doctorId, Guid? supervisorId, string? patientNotes)
         {
             if (string.IsNullOrWhiteSpace(firstName)) throw new InvalidActionException("İsim boş olamaz.");
 

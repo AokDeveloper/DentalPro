@@ -1,3 +1,4 @@
+using DentalApp.Application.Common;
 using DentalApp.Application.Common.Exceptions;
 using DentalApp.Application.Common.Interfaces;
 using MediatR;
@@ -24,7 +25,9 @@ namespace DentalApp.Application.Features.Categories
                 ?? throw new NotFoundException("Kategori", request.Id);
 
             category.Rename(request.Name);
-            await _context.EnsureNameIsFreeAsync(category, cancellationToken);
+            await UniqueName.EnsureFreeAsync(category.Name, _context.PatientCategories
+                .Where(c => c.ParentId == category.ParentId && c.Id != category.Id)
+                .Select(c => new UniqueName.Entry(c.Name, c.IsDeleted)), cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
         }
     }

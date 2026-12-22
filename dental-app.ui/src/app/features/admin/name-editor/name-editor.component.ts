@@ -17,7 +17,7 @@ import { getErrorMessage } from '../../../core/utils/http-error';
   imports: [NgIf, FormsModule, ButtonModule, InputTextModule],
   template: `
     <form (ngSubmit)="submit()" (keydown.escape)="close()" novalidate>
-      <input #input pInputText type="text" name="name" [(ngModel)]="name" (ngModelChange)="error = null" [attr.aria-label]="label" [placeholder]="label"
+      <input #input pInputText type="text" name="name" [(ngModel)]="name" (ngModelChange)="error = null" [attr.aria-label]="label" [placeholder]="placeholder || label"
              maxlength="100" autocomplete="off" enterkeyhint="done" [class.ng-invalid]="error" [class.ng-dirty]="error" />
       <button pButton type="submit" class="ol-btn-ink" [label]="value ? 'Kaydet' : 'Ekle'" [loading]="saving"></button>
       <button pButton type="button" class="p-button-text p-button-secondary" [label]="added ? 'Bitti' : 'Vazgeç'" [disabled]="saving" (click)="close()"></button>
@@ -36,6 +36,8 @@ import { getErrorMessage } from '../../../core/utils/http-error';
 export class NameEditorComponent implements OnInit, AfterViewInit {
   /** Alanın adı, ör. "Yeni alt kategorinin adı" */
   @Input({ required: true }) label!: string;
+  /** Verilmezse alanın adı yazar */
+  @Input() placeholder = '';
   /** Ad değiştirirken şimdiki ad */
   @Input() value = '';
   @Input() keepOpen = false;

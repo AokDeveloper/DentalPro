@@ -50,7 +50,18 @@ const routes: Routes = [
             {
                 // Yönetici Paneli: bütün kullanıcıları etkileyen ayarlar. Sunucudaki karşılığı AdminGroup'tur.
                 path: 'admin',
-                loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent)
+                loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent),
+                children: [
+                    { path: '', pathMatch: 'full', redirectTo: 'supervisors' },
+                    {
+                        path: 'supervisors',
+                        loadComponent: () => import('./features/admin/supervisor-list/supervisor-list.component').then(m => m.SupervisorListComponent)
+                    },
+                    {
+                        path: 'categories',
+                        loadComponent: () => import('./features/admin/category-list/category-list.component').then(m => m.CategoryListComponent)
+                    }
+                ]
             }
         ]
     },

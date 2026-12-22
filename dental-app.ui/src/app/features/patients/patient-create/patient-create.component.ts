@@ -72,6 +72,8 @@ export class PatientCreateComponent implements OnInit {
   get isEditMode(): boolean { return !!this.editPatientId; }
   today: Date = new Date();
   supervisors: Supervisor[] = [];
+  private activeSupervisors: Supervisor[] = [];
+  private patientSupervisor: Supervisor | null = null;
 
   groupedCategories: PatientCategoryGroup[] = [];
   private activeCategories: PatientCategoryGroup[] | null = null;
@@ -115,7 +117,8 @@ export class PatientCreateComponent implements OnInit {
           patientNotes: p.patientNotes || ''
         };
         this.patientCategories = p.categories || [];
-        this.setCategoryOptions();
+        this.patientSupervisor = p.supervisorId ? { id: p.supervisorId, fullName: p.supervisorFullName.trim() } : null;
+        this.setOptions();
         this.patientLoading = false;
       },
       error: () => { this.patientError = true; this.patientLoading = false; }
@@ -128,18 +131,23 @@ export class PatientCreateComponent implements OnInit {
     this.listsError = false;
     forkJoin({ supervisors: this.supervisorService.getAll(), categories: this.patientService.getGroupedCategories() }).subscribe({
       next: ({ supervisors, categories }) => {
-        this.supervisors = supervisors;
+        this.activeSupervisors = supervisors;
         this.activeCategories = categories;
-        this.setCategoryOptions();
+        this.setOptions();
         this.listsLoading = false;
       },
       error: () => { this.listsError = true; this.listsLoading = false; }
     });
   }
 
-  // Hastanın sonradan pasife alınmış etiketleri aktif listede yoktur; görünsün ve kaldırılabilsin diye ayrı grupta eklenir
-  private setCategoryOptions() {
+  // Hastanın sonradan pasife alınmış danışmanı ve etiketleri aktif listelerde yoktur; görünsün ve değiştirilebilsin diye eklenir
+  private setOptions() {
     if (!this.activeCategories) return;
+    const supervisor = this.patientSupervisor;
+    this.supervisors = supervisor && !this.activeSupervisors.some(s => s.id === supervisor.id)
+      ? [...this.activeSupervisors, { id: supervisor.id, fullName: `${supervisor.fullName} (pasif)` }]
+      : this.activeSupervisors;
+
     const activeIds = new Set(this.activeCategories.flatMap(g => g.items.map(i => i.id)));
     const passive = this.patientCategories.filter(c => !activeIds.has(c.id));
     this.groupedCategories = passive.length
