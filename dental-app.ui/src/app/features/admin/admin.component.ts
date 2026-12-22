@@ -1,18 +1,34 @@
 import { Component } from '@angular/core';
+import { NgFor } from '@angular/common';
+import { RouterModule } from '@angular/router';
 
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
-import { CategoryListComponent } from './category-list/category-list.component';
 
-/** Yönetici Paneli: bütün kullanıcıları etkileyen ayarlar. Her ayar kendi bölümüdür, yenileri altına eklenir. */
+/**
+ * Yönetici Paneli: bütün kullanıcıları etkileyen ayarlar. Her ayar menüde ayrı bir bölümdür.
+ * Yeni bölüm için buraya bir satır, app-routing.module.ts içindeki admin rotasına bir alt rota eklenir.
+ */
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [PageHeaderComponent, CategoryListComponent],
+  imports: [NgFor, RouterModule, PageHeaderComponent],
   template: `
-    <div class="ol-form-page">
-      <ol-page-header title="Yönetici Paneli" subtitle="Buradaki değişiklikler bütün kullanıcılarda görünür."></ol-page-header>
-      <app-category-list></app-category-list>
+    <ol-page-header title="Yönetici Paneli" subtitle="Buradaki değişiklikler bütün kullanıcılarda görünür."></ol-page-header>
+    <div class="layout">
+      <nav aria-label="Panel bölümleri">
+        <a *ngFor="let section of sections" [routerLink]="section.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <i class="pi {{ section.icon }}" aria-hidden="true"></i>{{ section.label }}
+        </a>
+      </nav>
+      <div class="content"><router-outlet></router-outlet></div>
     </div>
-  `
+  `,
+  styleUrl: './admin.component.scss'
 })
-export class AdminComponent { }
+export class AdminComponent {
+  /** Hasta formundaki sırayla */
+  readonly sections = [
+    { path: 'supervisors', label: 'Danışman hocalar', icon: 'pi-users' },
+    { path: 'categories', label: 'Etiket kategorileri', icon: 'pi-tags' }
+  ];
+}

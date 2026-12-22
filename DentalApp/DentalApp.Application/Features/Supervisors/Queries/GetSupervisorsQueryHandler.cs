@@ -16,7 +16,8 @@ namespace DentalApp.Application.Features.Supervisors.Queries
         {
             var supervisors = await _context.Supervisors
                  .AsNoTracking()
-                 .OrderByDescending(p => p.FullName)
+                 .Where(s => !s.IsDeleted) // Pasif danışman yeni hastalarda seçilemez
+                 .OrderBy(s => s.FullName)
                  .ProjectToType<SupervisorDto>() // Büyü burada! MappingConfig'deki kuralı uygular.
                  .ToListAsync(cancellationToken);
             return new GetAllSupervisorsResponse {Supervisors = supervisors};

@@ -1,19 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Observable, tap } from 'rxjs';
-import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
-import { InputSwitchModule } from 'primeng/inputswitch';
 
 import { Category, SubCategory } from '../../../core/models/patients/category';
-import { getErrorMessage } from '../../../core/utils/http-error';
-import { dangerConfirmation } from '../../../shared/confirm';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
-import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-actions.component';
 import { NameEditorComponent } from '../name-editor/name-editor.component';
+import { AdminSectionComponent } from '../section/section.component';
 import { CategoryService } from '../services/category.service';
+import { ManagedRowService } from '../services/managed-row.service';
 
 interface ItemRow extends SubCategory {
   actions: RowAction[];
@@ -28,19 +24,9 @@ interface CategoryRow extends Omit<Category, 'items'> {
 @Component({
   selector: 'app-category-list',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ButtonModule,
-    InputSwitchModule,
-    EmptyStateComponent,
-    LoadErrorComponent,
-    RowActionsComponent,
-    NameEditorComponent
-  ],
+  imports: [CommonModule, ButtonModule, EmptyStateComponent, RowActionsComponent, NameEditorComponent, AdminSectionComponent],
   templateUrl: './category-list.component.html',
-  host: { role: 'region', 'aria-labelledby': 'categories' },
-  styleUrl: './category-list.component.scss'
+  styleUrls: ['../section/section-list.scss', './category-list.component.scss']
 })
 export class CategoryListComponent implements OnInit {
 
@@ -57,11 +43,7 @@ export class CategoryListComponent implements OnInit {
   /** Ad yazma satırının kaydetme işi, satır açılırken belirlenir */
   save!: (name: string) => Observable<unknown>;
 
-  constructor(
-    private categoryService: CategoryService,
-    private messageService: MessageService,
-    private confirmationService: ConfirmationService
-  ) {}
+  constructor(private categoryService: CategoryService, private managedRows: ManagedRowService) {}
 
   ngOnInit() {
     this.load();
@@ -86,10 +68,10 @@ export class CategoryListComponent implements OnInit {
       .filter(c => c.isActive || this.showPassive)
       .map(c => ({
         ...c,
-        actions: this.actionsFor(c, c.items.reduce((n, i) => n + i.patientCount, 0), true),
+        actions: this.actionsFor(c, true),
         items: c.items
           .filter(i => i.isActive || this.showPassive)
-          .map(i => ({ ...i, actions: this.actionsFor(i, i.patientCount, false) }))
+          .map(i => ({ ...i, actions: this.actionsFor(i, false) }))
       }));
   }
 
@@ -112,56 +94,24 @@ export class CategoryListComponent implements OnInit {
 
   private rename(id: string, oldName: string) {
     this.save = name => this.categoryService.rename(id, name).pipe(
-      tap(() => {
-        this.messageService.add({ severity: 'success', summary: 'Ad değişti', detail: `“${oldName}” artık “${name}”.` });
-        this.load();
-      })
+      this.managedRows.notifyRenamed(oldName, name),
+      tap(() => this.load())
     );
     this.editing = 'rename:' + id;
   }
 
-  // ---------- Pasife ve aktife alma ----------
-
-  private confirmPassive(row: Category | SubCategory, patientCount: number, isCategory: boolean) {
-    const effect = isCategory
-      ? `“${row.name}” ve altındaki etiketler hasta formunda artık seçilemez.`
-      : `“${row.name}” hasta formunda artık seçilemez.`;
-    const patients = patientCount && !isCategory ? ` Etiketi taşıyan ${patientCount} hastada olduğu gibi kalır.` : ' Hastalara verilmiş etiketler silinmez.';
-    this.confirmationService.confirm({
-      ...dangerConfirmation({
-        header: isCategory ? 'Kategoriyi pasife al' : 'Alt kategoriyi pasife al',
-        message: `${effect}${patients} İstediğinizde yeniden aktife alabilirsiniz.`,
-        acceptLabel: 'Pasife al',
-        accept: () => this.setActive(row, false)
-      }),
-      icon: 'pi pi-info-circle',
-      acceptIcon: 'pi pi-eye-slash p-button-icon-left',
-      acceptButtonStyleClass: 'ol-btn-ink'
+  private actionsFor(row: Category | SubCategory, isCategory: boolean): RowAction[] {
+    const patientCount = 'patientCount' in row ? row.patientCount : 0;
+    return this.managedRows.actions({
+      name: row.name,
+      isActive: row.isActive,
+      rename: () => this.rename(row.id, row.name),
+      setActive: isActive => this.categoryService.setActive(row.id, isActive),
+      confirmHeader: isCategory ? 'Kategoriyi pasife al' : 'Alt kategoriyi pasife al',
+      confirmMessage: `“${row.name}”${isCategory ? ' ve altındaki etiketler' : ''} hasta formunda artık seçilemez.`
+        + (patientCount ? ` Etiketi taşıyan ${patientCount} hastada olduğu gibi kalır.` : ' Hastalara verilmiş etiketler silinmez.'),
+      passiveNote: 'Hastalara verilmiş etiketler duruyor.',
+      changed: () => this.load()
     });
-  }
-
-  private setActive(row: Category | SubCategory, isActive: boolean) {
-    this.categoryService.setActive(row.id, isActive).subscribe({
-      next: () => {
-        this.messageService.add(isActive
-          ? { severity: 'success', summary: 'Aktife alındı', detail: `“${row.name}” hasta formunda yeniden seçilebilir.` }
-          : { severity: 'success', summary: 'Pasife alındı', detail: `“${row.name}” hasta formundan kalktı. Hastalara verilmiş etiketler duruyor.` });
-        this.load();
-      },
-      error: err => this.messageService.add({
-        severity: 'error',
-        summary: isActive ? 'Aktife alınamadı' : 'Pasife alınamadı',
-        detail: getErrorMessage(err, 'Bir sorun oluştu, biraz sonra tekrar deneyin.'),
-        life: 6000
-      })
-    });
-  }
-
-  private actionsFor(row: Category | SubCategory, patientCount: number, isCategory: boolean): RowAction[] {
-    return [
-      { label: 'Adını değiştir', icon: 'pi pi-pencil', command: () => this.rename(row.id, row.name) },
-      { label: 'Pasife al', icon: 'pi pi-eye-slash', visible: row.isActive, command: () => this.confirmPassive(row, patientCount, isCategory) },
-      { label: 'Aktife al', icon: 'pi pi-replay', visible: !row.isActive, command: () => this.setActive(row, true) }
-    ];
   }
 }

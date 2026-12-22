@@ -1,0 +1,33 @@
+<app-admin-section heading="Danışman hocalar" hint="Hasta kaydedilirken seçilen hocalar." addLabel="Yeni danışman hoca" [canAdd]="!!supervisors?.length"
+                   [loaded]="!!supervisors" [loadError]="loadError" [passiveCount]="passiveCount" [(showPassive)]="showPassive"
+                   (showPassiveChange)="buildRows()" (add)="add()" (retry)="load()">
+    <div class="ol-panel" *ngIf="supervisors">
+        <div class="row" *ngIf="editing === 'new'">
+            <app-name-editor label="Unvanı ve adı" placeholder="Unvanı ve adı, ör. Prof. Dr. Ayşe Yılmaz" [keepOpen]="true" [save]="save" (closed)="editing = null"></app-name-editor>
+        </div>
+
+        <ul *ngIf="rows.length" [class.after-new]="editing === 'new'">
+            <li class="row" *ngFor="let supervisor of rows; trackBy: trackById">
+                <app-name-editor *ngIf="editing === supervisor.id; else name" label="Unvanı ve adı" [value]="supervisor.fullName"
+                                 [save]="save" (closed)="editing = null"></app-name-editor>
+                <ng-template #name>
+                    <span class="name">
+                        <strong [class.ol-muted]="!supervisor.isActive">{{ supervisor.fullName }}</strong>
+                        <span class="ol-muted ol-tabular"><ng-container *ngIf="!supervisor.isActive">Pasif, </ng-container>{{ supervisor.patientCount }} hasta</span>
+                    </span>
+                    <ol-row-actions [actions]="supervisor.actions"></ol-row-actions>
+                </ng-template>
+            </li>
+        </ul>
+
+        <ng-container *ngIf="!rows.length && editing !== 'new'">
+            <ol-empty-state *ngIf="supervisors.length; else noSupervisors" title="Aktif danışman hoca yok"
+                            message="Pasife aldıklarınızı yukarıdaki anahtarla görüp yeniden aktife alabilirsiniz."></ol-empty-state>
+            <ng-template #noSupervisors>
+                <ol-empty-state title="Henüz danışman hoca yok" message="Eklediğiniz hocalar hasta kaydederken seçilebilir.">
+                    <button pButton type="button" icon="pi pi-plus" label="Yeni danışman hoca" (click)="add()"></button>
+                </ol-empty-state>
+            </ng-template>
+        </ng-container>
+    </div>
+</app-admin-section>

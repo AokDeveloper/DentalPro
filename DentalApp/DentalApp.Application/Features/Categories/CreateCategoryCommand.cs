@@ -1,3 +1,4 @@
+using DentalApp.Application.Common;
 using DentalApp.Application.Common.Exceptions;
 using DentalApp.Application.Common.Interfaces;
 using DentalApp.Domain.Entities;
@@ -27,7 +28,10 @@ namespace DentalApp.Application.Features.Categories
                     ?? throw new NotFoundException("Kategori", parentId);
 
             var category = new PatientCategory(request.Name, parent);
-            await _context.EnsureNameIsFreeAsync(category, cancellationToken);
+            // Ayni yerde (ana kategoriler arasinda ya da ayni kategorinin altinda) ayni ad iki kez kullanilamaz
+            await UniqueName.EnsureFreeAsync(category.Name, _context.PatientCategories
+                .Where(c => c.ParentId == category.ParentId)
+                .Select(c => new UniqueName.Entry(c.Name, c.IsDeleted)), cancellationToken);
 
             _context.PatientCategories.Add(category);
             await _context.SaveChangesAsync(cancellationToken);
