@@ -45,8 +45,8 @@
         </dl>
 
         <div class="ol-profile-actions">
-            <button pButton type="button" class="p-button-text p-button-secondary" icon="pi pi-cog" label="Yönetici Paneli" routerLink="/admin"></button>
-            <!-- Telefonda üst barda tema düğmesi yok; tema buradan değişir -->
+            <!-- Telefonda üst barda menü ve tema düğmesi yok; ikisine buradan ulaşılır -->
+            <button pButton type="button" class="p-button-text p-button-secondary ol-phone-only" icon="pi pi-cog" label="Yönetici Paneli" routerLink="/admin"></button>
             <button pButton type="button" class="p-button-text p-button-secondary ol-phone-only"
                     [icon]="layoutService.isDarkMode() ? 'pi pi-sun' : 'pi pi-moon'"
                     [label]="layoutService.isDarkMode() ? 'Açık temaya geç' : 'Koyu temaya geç'"

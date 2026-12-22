@@ -299,6 +299,17 @@
     }
 }
 
+// iPad dikeyde beş bağlantı ve profil düğmesi yan yana sığsın
+@media (min-width: 768px) and (max-width: 899.98px) {
+    .ol-topbar {
+        gap: 0.75rem;
+    }
+
+    .ol-topnav a {
+        padding: 0 0.5rem;
+    }
+}
+
 @media (max-width: 767.98px) {
     .ol-shell {
         padding-bottom: calc(var(--ol-bottom-nav-height) + env(safe-area-inset-bottom));
