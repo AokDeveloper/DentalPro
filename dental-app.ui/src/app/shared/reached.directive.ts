@@ -5,12 +5,20 @@ import { Directive, ElementRef, EventEmitter, OnDestroy, Output, inject } from '
 export class ReachedDirective implements OnDestroy {
   @Output() olReached = new EventEmitter<void>();
 
+  private element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private observer = new IntersectionObserver(entries => {
-    if (entries.some(e => e.isIntersecting)) this.olReached.emit();
+    if (!entries.some(e => e.isIntersecting)) return;
+    this.olReached.emit();
+    this.observe(); // hızlı kaydırmada gelenler ekranı doldurmazsa bir daha haber versin
   }, { rootMargin: '600px' });
 
   constructor() {
-    this.observer.observe(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
+    this.observe();
+  }
+
+  private observe() {
+    this.observer.unobserve(this.element);
+    this.observer.observe(this.element);
   }
 
   ngOnDestroy() {

@@ -1,4 +1,4 @@
-import { Component, ViewChild, computed } from '@angular/core';
+import { Component, ViewChild, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -8,7 +8,7 @@ import { CalendarOptions, DateSelectArg, EventClickArg, EventDropArg, EventInput
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
-import interactionPlugin, { EventResizeDoneArg } from '@fullcalendar/interaction';
+import interactionPlugin, { DateClickArg, EventResizeDoneArg } from '@fullcalendar/interaction';
 import trLocale from '@fullcalendar/core/locales/tr';
 
 import { ButtonModule } from 'primeng/button';
@@ -27,7 +27,7 @@ import { dangerConfirmation } from '../../shared/confirm';
 import { toLocalIso } from '../../core/utils/date-time';
 import { appointmentRange } from '../../core/utils/appointment-slots';
 import { PlannerEvent, PlannerEventPayload, PlannerEventType, PlannerService } from './services/planner.service';
-import { mediaQuery, PHONE_QUERY } from '../../core/utils/media';
+import { mediaQuery, PHONE_QUERY, TOUCH_QUERY } from '../../core/utils/media';
 import { onReturn } from '../../core/utils/resume';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../shared/status-badge/status-badge.component';
@@ -88,6 +88,7 @@ export class PlannerComponent {
   @ViewChild(OpenTasksComponent) openTasks?: OpenTasksComponent;
 
   readonly isPhone = mediaQuery(PHONE_QUERY);
+  readonly isTouch = mediaQuery(TOUCH_QUERY);
 
   // Üstteki filtre düğmeleri: hangi kayıtlar takvimde görünsün
   filterItems = [
@@ -141,6 +142,7 @@ export class PlannerComponent {
     businessHours: { daysOfWeek: [1, 2, 3, 4, 5], startTime: '08:30', endTime: '17:00' },
     dayMaxEvents: this.isPhone() ? 5 : 3,
     selectable: true,
+    longPressDelay: 500, // parmakla taşımak ve seçmek için basılı tutma süresi
     selectMirror: true,
     editable: true,
     eventSources: [
@@ -149,7 +151,7 @@ export class PlannerComponent {
     ],
     loading: loading => queueMicrotask(() => this.calendarLoading = loading),
     select: arg => this.onSelect(arg),
-    dateClick: arg => { if (this.isPhoneMonth) this.openDay(arg.date); },
+    dateClick: arg => this.onDateTap(arg),
     moreLinkContent: arg => this.isPhoneMonth ? '+' + arg.num : arg.text,
     moreLinkClick: arg => this.isPhoneMonth ? this.openDay(arg.date) : 'popover',
     eventClick: arg => this.onEventClick(arg),
@@ -185,6 +187,10 @@ export class PlannerComponent {
       next: appointments => { this.appointmentsCache = appointments; this.refetchAll(); },
       error: () => { /* bağlantı yok */ }
     }));
+    // Tablet ekranı bölününce telefon düzenine geçilir; orada hafta görünümü olmadığı için gün açılır
+    effect(() => {
+      if (this.isPhone() && this.currentView === 'timeGridWeek') this.changeView('timeGridDay');
+    });
   }
 
   // ---------- Üst satır: tarih aralığı ve görünüm ----------
@@ -208,9 +214,9 @@ export class PlannerComponent {
     queueMicrotask(() => this.calendarComponent.getApi().changeView('timeGridDay', date));
   }
 
-  /** Telefonda takvimi yana kaydırmak önceki ya da sonraki güne, haftaya, aya geçer */
+  /** Dokunmatikte takvimi yana kaydırmak önceki ya da sonraki güne, haftaya, aya geçer */
   onSwipe(step: number) {
-    if (!this.isPhone()) return;
+    if (!this.isTouch()) return;
     if (step > 0) this.next(); else this.prev();
   }
 
@@ -302,6 +308,14 @@ export class PlannerComponent {
       this.openCreate({ start: arg.start, end: lastDay, allDay: true });
     } else {
       this.openCreate({ start: arg.start, end: arg.end, allDay: false });
+    }
+  }
+
+  /** Telefonda ay görünümünde dokunulan gün açılır; tablette boş yere dokunmak, farede tıklamak gibi yeni kayıt açar */
+  private onDateTap(arg: DateClickArg) {
+    if (this.isPhoneMonth) this.openDay(arg.date);
+    else if (this.isTouch() && !this.isPhone()) {
+      this.openCreate({ start: arg.date, end: arg.allDay ? arg.date : new Date(arg.date.getTime() + 30 * 60000), allDay: arg.allDay });
     }
   }
 

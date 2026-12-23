@@ -15,16 +15,21 @@
   &:focus-visible { outline: 2px solid var(--ol-primary); outline-offset: -2px; }
 }
 .ol-week-appt-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; overflow-wrap: anywhere; }
-.ol-week-appt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .ol-is-cancelled .ol-week-appt-text > span:first-child { color: var(--ol-text-secondary); text-decoration: line-through; }
 .ol-week-free {
   display: flex; align-items: center; gap: .4rem; min-height: 40px; padding: 0 .6rem; border: 1.5px dashed var(--ol-bracket-border);
   border-radius: var(--ol-radius); color: var(--ol-text-secondary); text-decoration: none;
   &:hover { border-color: var(--ol-primary); color: var(--ol-primary); }
 }
-.ol-week-empty { margin: 0; padding: .9rem; color: var(--ol-text-secondary); }
+.ol-week-empty { margin: 0; padding: .9rem; }
 
-@media (max-width: 1099.98px) {
+// Yatay tablet: başlığa sığmayan "Bugün" işareti randevu sayısının yanına geçer, sütunların başlığı aynı boyda kalır
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .ol-week-count { flex: 1 0 calc(100% - 4.5rem); }
+  .ol-week-badge { order: 1; }
+}
+
+@media (max-width: 1023.98px) {
   :host { grid-template-columns: minmax(0, 1fr); }
   .ol-week-count { flex-basis: auto; margin-left: auto; }
   .ol-week-day ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }

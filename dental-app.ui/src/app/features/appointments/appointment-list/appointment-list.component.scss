@@ -1,8 +1,8 @@
 // Bugün: üstte günün teli, altında liste; geniş ekranda seçili randevunun kartı sağda
 .ol-today-wire { margin-bottom: 1rem; padding: 1rem 1rem .5rem; }
 .ol-today-split { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 1rem; align-items: start; }
-.ol-appt-aside { position: sticky; top: calc(var(--ol-topbar-height) + 1rem); padding: 1.25rem; }
-.ol-aside-actions { display: flex; flex-direction: column; gap: .5rem; margin-top: 1.25rem; .p-button { justify-content: center; margin: 0; } }
+// Tablette saat değiştirirken takvim solda, saatler sağda
+@media (min-width: 768px) and (pointer: coarse) { .ol-move { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 
 // Randevu kartında WhatsApp mesajları: düğmeli satır, yazısıyla ortadan hizalı
 .ol-facts > .ol-message-fact { align-items: center; min-height: 3.4rem; padding: .35rem 0; .ol-muted { color: var(--ol-text-secondary); font-weight: 500; } }
@@ -14,11 +14,14 @@
   &:hover strong { color: var(--ol-primary); }
   &:focus-visible { outline: 2px solid var(--ol-primary); outline-offset: 2px; }
 }
-// Tümü, telefon kartı: durum ve önemli işareti
-.ol-week-appt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .ol-name-cell { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; white-space: nowrap; }
 .ol-note-cell { max-width: 24rem; > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 
+// Dikey tablette tablo ekrana sığar: uzun ad ve işlem alt satıra geçer
+@media (max-width: 1099.98px) { .ol-name-cell { flex-wrap: wrap; gap: .2rem .5rem; white-space: normal; } .ol-note-cell > span { white-space: normal; } }
+
+// Tablette haftalar arasında gezme; açıklama alt satırda çıkar, dokunulan anahtar yerinden oynamaz
+.ol-week-nav { display: inline-flex; gap: .4rem; .p-button { margin: 0; } ~ .ol-muted { order: 1; flex-basis: 100%; } }
 // Hafta, telefon: seçilen günün altında boş saatler
 .ol-week-phone { min-height: 60vh; h3 { margin: 1.5rem 0 .6rem; font-size: 1rem; font-weight: 650; } }
 

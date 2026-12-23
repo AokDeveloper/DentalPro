@@ -13,7 +13,7 @@
                 <p-dropdown inputId="patient" name="patient" [options]="patients" [(ngModel)]="patientId" optionLabel="fullName" optionValue="id"
                             [filter]="true" [filterFields]="searchedFields" [resetFilterOnHide]="true" placeholder="Hasta seçin"
                             filterPlaceholder="Ad veya telefon" emptyFilterMessage="Bu adla kayıtlı hasta yok" emptyMessage="Kayıtlı hasta yok"
-                            appendTo="body" styleClass="w-full" [class.ng-invalid]="missingPatient()" [class.ng-dirty]="missingPatient()">
+                            appendTo="body" [overlayOptions]="searchList()" styleClass="w-full" [class.ng-invalid]="missingPatient()" [class.ng-dirty]="missingPatient()">
                     <ng-template let-patient pTemplate="item">
                         <span class="ol-patient-option"><strong>{{ patient.fullName }}</strong><span class="ol-tabular">{{ patient.phoneNumber }}</span></span>
                     </ng-template>

@@ -23,6 +23,7 @@ import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.com
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { ReachedDirective } from '../../../shared/reached.directive';
 import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-actions.component';
+import { RowTapDirective } from '../../../shared/row-tap.directive';
 
 @Component({
   selector: 'app-patient-list',
@@ -41,6 +42,7 @@ import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-
     EmptyStateComponent,
     LoadErrorComponent,
     RowActionsComponent,
+    RowTapDirective,
     ReachedDirective
   ],
   templateUrl: './patient-list.component.html',

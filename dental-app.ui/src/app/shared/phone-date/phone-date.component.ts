@@ -5,7 +5,7 @@ import { parseLocalDate, toLocalDate, toLocalIso } from '../../core/utils/date-t
 const pad = (n: number) => n.toString().padStart(2, '0');
 
 /**
- * Telefonda tarih alanı (diğer ekranlarda p-calendar kullanılır): dokununca telefonun kendi tarih seçicisi açılır.
+ * Dokunmatik ekranda tarih alanı (bilgisayarda p-calendar kullanılır): dokununca cihazın kendi tarih seçicisi açılır.
  * Doğum tarihi gibi uzak tarihlerde (typed) gün, ay ve yıl sayı klavyesiyle yazılır, noktalar kendiliğinden gelir.
  */
 @Component({

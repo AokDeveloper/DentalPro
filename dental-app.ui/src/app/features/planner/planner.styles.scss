@@ -21,6 +21,7 @@
 
 .ol-planner-main {
     padding: 1rem 1.25rem 1.25rem;
+    overflow: visible; // ayın son haftalarında açılan "daha fazla" listesi kesilmesin
 }
 
 // Kayıtlar gelmeden ya da yüklenemediğinde ajanda "Bu aralıkta kayıt yok" demesin
@@ -304,9 +305,67 @@
     }
 }
 
-@media (max-width: 1099.98px) {
+@media (max-width: 1023.98px) {
     .ol-planner-layout {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+// Tablet: yazılar daha büyük, satırlar ve küçük bağlantılar parmağa göre
+@media (min-width: 768px) and (pointer: coarse) {
+    .ol-filter {
+        min-height: 40px;
+    }
+
+    .ol-planner .fc {
+        font-size: 0.97rem;
+
+        .fc-timegrid-slot {
+            height: 2.75em;
+        }
+
+        .fc-v-event .fc-event-time {
+            font-size: 0.86em;
+        }
+
+        .fc-v-event .fc-event-title {
+            max-height: round(down, 100%, 1lh); // kutuya sığmayan satır yarım görünmesin
+        }
+
+        .fc-daygrid-event {
+            padding-block: 0.2rem;
+        }
+
+        .fc-daygrid-more-link {
+            display: block;
+            padding: 0.4rem 0.25rem;
+        }
+
+        .fc-list-event td {
+            padding-block: 0.8rem;
+        }
+
+        // "Daha fazla" listesi: satırlar ve kapatma düğmesi
+        .fc-popover {
+            --fc-small-font-size: 1em;
+
+            .fc-popover-header {
+                padding: 0 0 0 0.9rem;
+                font-weight: 650;
+            }
+
+            .fc-popover-close {
+                display: grid;
+                place-items: center;
+                width: var(--ol-touch);
+                height: var(--ol-touch);
+                opacity: 1;
+            }
+
+            .fc-daygrid-event {
+                padding-block: 0.6rem;
+            }
+        }
     }
 }
 

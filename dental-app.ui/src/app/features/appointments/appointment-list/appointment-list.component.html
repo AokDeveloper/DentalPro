@@ -3,7 +3,7 @@
         <button type="button" [attr.aria-pressed]="view === 'today'" (click)="setView('today')">
             Bugün <span class="ol-count" *ngIf="!loading && !loadError">{{ todayAppointments.length }}</span>
         </button>
-        <button type="button" [attr.aria-pressed]="view === 'week'" (click)="setView('week')">{{ isPhone() ? 'Hafta' : 'Bu hafta' }}</button>
+        <button type="button" [attr.aria-pressed]="view === 'week'" (click)="setView('week')">{{ isTouch() ? 'Hafta' : 'Bu hafta' }}</button>
         <button type="button" [attr.aria-pressed]="view === 'all'" (click)="setView('all')">Tümü</button>
     </div>
     <button actions pButton type="button" icon="pi pi-plus" label="Yeni randevu" class="ol-fab" routerLink="/appointments/create" [queryParams]="newDay"></button>
@@ -82,9 +82,14 @@
     </section>
 </ng-container>
 
-<!-- BU HAFTA: pazartesiden cumaya günler, istenirse boş saatler -->
+<!-- HAFTA, bilgisayar ve tablet: pazartesiden cumaya günler, istenirse boş saatler. Tablette haftalar arasında gezilir -->
 <ng-container *ngIf="view === 'week' && !isPhone() && !loading && !loadError">
     <div class="ol-toolbar ol-week-toolbar">
+        <span class="ol-week-nav" *ngIf="isTouch()">
+            <button pButton type="button" class="p-button-outlined p-button-secondary" icon="pi pi-chevron-left" aria-label="Önceki hafta" (click)="moveWeek(-1)"></button>
+            <button pButton type="button" class="p-button-outlined p-button-secondary" icon="pi pi-chevron-right" aria-label="Sonraki hafta" (click)="moveWeek(1)"></button>
+            <button pButton type="button" class="p-button-outlined p-button-secondary" label="Bu hafta" [disabled]="!weekOffset" (click)="moveWeek(-weekOffset)"></button>
+        </span>
         <span class="ol-switch">
             <p-inputSwitch inputId="freeSlots" [ngModel]="showFreeSlots" (ngModelChange)="toggleFreeSlots($event)"></p-inputSwitch>
             <label for="freeSlots">Boş saatleri göster</label>
@@ -92,7 +97,7 @@
         <span class="ol-muted" *ngIf="showFreeSlots">Boş saate dokunup o saate randevu verebilirsiniz.</span>
     </div>
 
-    <app-week-board [days]="weekDays" (open)="openCard($event)"></app-week-board>
+    <app-week-board [days]="weekDays" (open)="openCard($event)" (olSwipe)="isTouch() && moveWeek($event)"></app-week-board>
 </ng-container>
 
 <!-- TÜMÜ: arama, masaüstünde tablo, telefonda kartlar -->
@@ -120,7 +125,7 @@
             </ng-template>
 
             <ng-template pTemplate="body" let-app>
-                <tr>
+                <tr (olRowTap)="openCard(app)">
                     <td class="white-space-nowrap">
                         <button type="button" class="ol-date-cell" (click)="openCard(app)">
                             <strong class="ol-tabular">{{ app.date | date:'d MMM y':undefined:'tr' }}</strong>
@@ -172,7 +177,7 @@
         </ul>
 
         <button *ngIf="allFiltered.length > phoneLimit" pButton type="button" class="p-button-text w-full mt-2"
-                [label]="'Daha fazla göster (' + (allFiltered.length - phoneLimit) + ' randevu daha)'" (olReached)="phoneLimit = phoneLimit + 30" (click)="phoneLimit = phoneLimit + 30"></button>
+                [label]="'Daha fazla göster (' + (allFiltered.length - phoneLimit) + ' randevu daha)'" (olReached)="phoneLimit = phoneLimit + 10" (click)="phoneLimit = phoneLimit + 30"></button>
 
         <div class="ol-panel" *ngIf="!loading && !allFiltered.length">
             <ng-container *ngTemplateOutlet="allEmpty"></ng-container>
@@ -228,7 +233,7 @@
             </div>
         </div>
 
-        <nav class="ol-quick" *ngIf="isPhone()" aria-label="Kısayollar">
+        <nav class="ol-quick" *ngIf="isTouch()" aria-label="Kısayollar">
             <a [href]="callLink(a.phoneNumber)"><i class="pi pi-phone" aria-hidden="true"></i>Ara</a>
             <a *ngIf="whatsAppChat(a.phoneNumber) as chat" [href]="chat" target="_blank" rel="noopener noreferrer"><i class="pi pi-whatsapp" aria-hidden="true"></i>WhatsApp</a>
             <button type="button" (click)="cardDialogVisible = false; patientCard.open(a.patientId)"><i class="pi pi-id-card" aria-hidden="true"></i>Hasta kartı</button>
@@ -315,7 +320,7 @@
 </p-dialog>
 
 <!-- SAAT DEĞİŞTİRME -->
-<p-dialog header="Saati değiştir" [(visible)]="rescheduleDialogVisible" [modal]="true" [style]="{ width: '40rem' }" [breakpoints]="{ '960px': '92vw' }"
+<p-dialog header="Saati değiştir" [(visible)]="rescheduleDialogVisible" [modal]="true" [style]="{ width: isTouch() ? '46rem' : '40rem' }" [breakpoints]="{ '960px': '92vw' }"
           [draggable]="false" [resizable]="false">
     <div class="ol-stack" *ngIf="reschedulingAppointment as a">
         <div class="ol-appt-when">
@@ -326,28 +331,30 @@
             </div>
         </div>
 
-        <div class="ol-field">
-            <label for="rescheduleDay">Yeni gün</label>
-            <!-- Telefonda takvim açık durur, gün tek dokunuşla değişir -->
-            <p-calendar inputId="rescheduleDay" [(ngModel)]="rescheduleDate" (onSelect)="onRescheduleDateSelect($event)" [inline]="isPhone()" [showIcon]="true"
-                        dateFormat="d MM yy, DD" [minDate]="today" [disabledDays]="[0, 6]" [readonlyInput]="true" appendTo="body" styleClass="w-full"></p-calendar>
-        </div>
+        <div class="ol-stack ol-move">
+            <div class="ol-field">
+                <label for="rescheduleDay">Yeni gün</label>
+                <!-- Telefonda ve tablette takvim açık durur, gün tek dokunuşla değişir -->
+                <p-calendar inputId="rescheduleDay" [(ngModel)]="rescheduleDate" (onSelect)="onRescheduleDateSelect($event)" [inline]="isTouch()" [showIcon]="true"
+                            dateFormat="d MM yy, DD" [minDate]="today" [disabledDays]="[0, 6]" [readonlyInput]="true" appendTo="body" styleClass="w-full"></p-calendar>
+            </div>
 
-        <div class="ol-field">
-            <span class="ol-field-label" id="rescheduleTimes">Yeni saat</span>
-            <div class="ol-slots" role="group" aria-labelledby="rescheduleTimes">
-                <button *ngFor="let slot of rescheduleSlots" type="button" class="ol-slot"
-                        [class.ol-slot-booked]="slot.state === 'booked'" [class.ol-slot-past]="slot.state === 'past'" [class.ol-slot-current]="slot.state === 'current'"
-                        [disabled]="slot.state !== 'free'" [attr.aria-pressed]="rescheduleTime === slot.time" [attr.aria-label]="slotLabel(slot)"
-                        (click)="selectRescheduleTime(slot)">{{ slot.time }}</button>
+            <div class="ol-field">
+                <span class="ol-field-label" id="rescheduleTimes">Yeni saat</span>
+                <div class="ol-slots" role="group" aria-labelledby="rescheduleTimes">
+                    <button *ngFor="let slot of rescheduleSlots" type="button" class="ol-slot"
+                            [class.ol-slot-booked]="slot.state === 'booked'" [class.ol-slot-past]="slot.state === 'past'" [class.ol-slot-current]="slot.state === 'current'"
+                            [disabled]="slot.state !== 'free'" [attr.aria-pressed]="rescheduleTime === slot.time" [attr.aria-label]="slotLabel(slot)"
+                            (click)="selectRescheduleTime(slot)">{{ slot.time }}</button>
+                </div>
+                <div class="ol-slot-legend" aria-hidden="true">
+                    <span><i></i>Boş</span>
+                    <span><i class="ol-legend-selected"></i>Seçilen</span>
+                    <span><i class="ol-legend-current"></i>Şu anki saati</span>
+                    <span><i class="ol-legend-booked"></i>Dolu</span>
+                </div>
+                <p class="ol-hint">Randevu {{ durationOf(a) }} dakika sürdüğü için yalnızca bu süre boyunca boş kalan saatler seçilebilir.</p>
             </div>
-            <div class="ol-slot-legend" aria-hidden="true">
-                <span><i></i>Boş</span>
-                <span><i class="ol-legend-selected"></i>Seçilen</span>
-                <span><i class="ol-legend-current"></i>Şu anki saati</span>
-                <span><i class="ol-legend-booked"></i>Dolu</span>
-            </div>
-            <p class="ol-hint">Randevu {{ durationOf(a) }} dakika sürdüğü için yalnızca bu süre boyunca boş kalan saatler seçilebilir.</p>
         </div>
 
         <div class="ol-inline-error" *ngIf="rescheduleError" role="alert">

@@ -6,3 +6,5 @@
   &:focus-visible { outline: 2px solid var(--ol-primary); outline-offset: 2px; }
 }
 .ol-patient-cell-text { display: flex; flex-direction: column; white-space: nowrap; strong { font-weight: 650; } }
+// Dikey tablette tablo ekrana sığar: uzun ad ve danışman alt satıra geçer
+@media (max-width: 1023.98px) { .ol-patient-cell-text strong { white-space: normal; } }

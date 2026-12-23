@@ -12,7 +12,7 @@ export interface ViewerPhoto {
   url: string;
 }
 
-/** Telefonda fotoğrafı tam ekranda gösterir; büyütülür, yana kaydırınca öteki fotoğrafa geçilir */
+/** Telefonda ve tablette fotoğrafı tam ekranda gösterir; büyütülür, yana kaydırınca öteki fotoğrafa geçilir */
 @Component({
   selector: 'app-photo-viewer',
   standalone: true,

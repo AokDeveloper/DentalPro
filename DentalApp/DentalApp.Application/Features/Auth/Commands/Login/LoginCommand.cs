@@ -12,14 +12,14 @@ using System.Threading.Tasks;
 
 namespace DentalApp.Application.Features.Auth.Commands.Login
 {
-    // OnPhone: kişisel telefondan girildi, oturum gün boyu açık kalır
+    // OnPhone: telefondan ya da tabletten girildi, oturum gün boyu açık kalır
     public record LoginCommand(string Email, string Password, bool OnPhone = false) : IRequest<LoginResponse>;
     public record LoginResponse(string Token, string FullName);
 
     public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
     {
         private static readonly TimeSpan PhoneSession = TimeSpan.FromHours(12);
-        // Klinikteki bilgisayar ve tablet ortak kullanılabilir, başında kimse yokken uzun süre açık kalmasın
+        // Klinikteki bilgisayar ortak kullanılabilir, başında kimse yokken uzun süre açık kalmasın
         private static readonly TimeSpan SharedSession = TimeSpan.FromMinutes(30);
 
         private readonly UserManager<AppUser> _userManager;

@@ -29,7 +29,9 @@
             <div class="ol-cal-body" [ngClass]="currentView" (olSwipe)="onSwipe($event)">
                 <full-calendar #calendar [options]="calendarOptions"></full-calendar>
             </div>
-            <p class="ol-hint ol-cal-hint" *ngIf="!isPhone()">Boş bir alana tıklayıp sürükleyerek kayıt ekleyebilir, kendi kayıtlarınızı sürükleyerek taşıyabilirsiniz.</p>
+            <p class="ol-hint ol-cal-hint" *ngIf="!isPhone()">{{ isTouch()
+                ? 'Boş bir saate dokunarak kayıt ekleyebilir, kendi kayıtlarınızı basılı tutup sürükleyerek taşıyabilirsiniz. Yana kaydırınca tarih değişir.'
+                : 'Boş bir alana tıklayıp sürükleyerek kayıt ekleyebilir, kendi kayıtlarınızı sürükleyerek taşıyabilirsiniz.' }}</p>
         </section>
 
         <app-open-tasks [inPlanner]="true" (add)="openNewTask()" (edit)="openEdit($event)" (completed)="onTaskCompleted()"></app-open-tasks>
@@ -64,7 +66,7 @@
         <div class="ol-form-grid">
             <div class="ol-field">
                 <label for="plannerStart">{{ form.allDay ? 'Başlangıç günü' : 'Başlangıç' }}</label>
-                <ol-phone-date *ngIf="isPhone(); else startCalendar" inputId="plannerStart" [value]="form.start" [time]="!form.allDay"
+                <ol-phone-date *ngIf="isTouch(); else startCalendar" inputId="plannerStart" [value]="form.start" [time]="!form.allDay"
                                (valueChange)="form.start = $event!; onStartChange($event!)"></ol-phone-date>
                 <ng-template #startCalendar>
                     <p-calendar inputId="plannerStart" [(ngModel)]="form.start" (ngModelChange)="onStartChange($event)" [showTime]="!form.allDay" hourFormat="24"
@@ -73,7 +75,7 @@
             </div>
             <div class="ol-field">
                 <label for="plannerEnd">{{ form.allDay ? 'Bitiş günü' : 'Bitiş' }}</label>
-                <ol-phone-date *ngIf="isPhone(); else endCalendar" inputId="plannerEnd" [value]="form.end" [time]="!form.allDay" [min]="form.start"
+                <ol-phone-date *ngIf="isTouch(); else endCalendar" inputId="plannerEnd" [value]="form.end" [time]="!form.allDay" [min]="form.start"
                                (valueChange)="form.end = $event!"></ol-phone-date>
                 <ng-template #endCalendar>
                     <p-calendar inputId="plannerEnd" [(ngModel)]="form.end" [showTime]="!form.allDay" hourFormat="24" [stepMinute]="15" [minDate]="form.start"

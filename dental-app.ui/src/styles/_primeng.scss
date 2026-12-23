@@ -2,6 +2,10 @@
 // Renkler tools/build-theme.mjs ile üretilen temadan gelir; burada temanın kendisinin veremediği ayarlar var.
 // Tema "@layer primeng" içinde olduğu için buradaki kurallar !important gerekmeden temayı ezer.
 
+// Telefon yerleşimi ya da parmakla kullanılan tablet
+$touch: '(max-width: 767.98px), (pointer: coarse)';
+$touch-tablet: '(min-width: 768px) and (pointer: coarse)';
+
 // ---------- Düğmeler ----------
 .p-button .p-button-label {
     font-weight: 600;
@@ -45,10 +49,16 @@
     .p-button.p-button-icon-only {
         min-width: var(--ol-touch);
     }
+
+    // Dokunduktan sonra çevresinde halka kalmasın; klavyeyle gezerken görünür
+    .p-button:focus:not(:focus-visible),
+    .p-inputswitch:not(:has(input:focus-visible)) .p-inputswitch-slider {
+        box-shadow: none;
+    }
 }
 
-// Telefonda tam genişlikteki düğmede simge yazının yanında durur, kenarda tek başına kalmaz
-@media (max-width: 767.98px) {
+// Tam genişlikteki düğmede simge yazının yanında durur, kenarda tek başına kalmaz
+@media #{$touch} {
     .p-button:not(.p-button-icon-only) {
         justify-content: center;
 
@@ -64,8 +74,8 @@
     border-radius: var(--ol-radius-sm);
 }
 
-// Telefonda sayfa içindeki takvim tam genişlikte, günler parmak boyunda
-@media (max-width: 767.98px) {
+// Dokunmatikte sayfa içindeki takvim tam genişlikte, günler parmak boyunda
+@media #{$touch} {
     .p-datepicker.p-datepicker-inline {
         width: 100%;
         padding: 0;
@@ -119,7 +129,7 @@
         }
     }
 
-    // Telefonun kendi tarih seçicisi (shared/phone-date): iPhone tarihi ortalar ve boş alanı daraltır
+    // Cihazın kendi tarih seçicisi (shared/phone-date): iPhone tarihi ortalar ve boş alanı daraltır
     input[type='date'],
     input[type='datetime-local'] {
         min-width: 0;
@@ -172,8 +182,8 @@
     }
 }
 
-// Telefonda bildirim üst barın üstüne gelir, sayfanın ilk alanını örtmez; yazısı düz zeminde okunur
-@media (max-width: 767.98px) {
+// Dokunmatikte bildirim üst barın üstüne gelir, sayfanın ilk alanını örtmez; yazısı düz zeminde okunur
+@media #{$touch} {
     .p-toast {
         .p-toast-message {
             background: var(--ol-surface);
@@ -207,7 +217,7 @@
     }
 }
 
-// Çoktan seçmeli listenin altındaki "Tamam" yalnızca telefonda
+// Çoktan seçmeli listenin altındaki "Tamam" yalnızca liste pencere olarak açılınca
 .ol-list-done {
     display: none;
 }
@@ -221,9 +231,8 @@
     }
 }
 
-// ---------- Telefonda alttan açılan paneller ----------
-// Pencereler, onay soruları ve seçim listeleri. Açılıp kapanmaları: shared/sheet ve app.component.ts.
-@media (max-width: 767.98px) {
+// ---------- Dokunmatikte pencereler ve listeler ----------
+@media #{$touch} {
     // Klavye açıkken yalnızca ekranın görünen kısmını kaplar (core/utils/keyboard.ts)
     .p-dialog-mask,
     .p-overlay-modal {
@@ -231,7 +240,101 @@
         height: var(--ol-view-height, 100%);
         transition-property: background-color; // tema her şeyi yavaşlatıyor; boyut hemen değişsin ki yazılan alan bulunabilsin
     }
+}
 
+// Pencere olarak açılan seçim listesi (telefonda hepsi, tablette aramalı olanlar): arama üstte sabit, satırlar parmağa göre
+.p-overlay-modal > .p-overlay-content {
+    display: flex;
+
+    > * {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .p-dropdown-header,
+    .p-multiselect-header {
+        flex: none;
+        padding: 0.75rem 1rem;
+    }
+
+    .ol-list-done {
+        display: flex;
+        padding: 0.6rem 1rem;
+        border-top: 1px solid var(--ol-line);
+
+        .p-button {
+            flex: 1;
+        }
+    }
+
+    .p-dropdown-items-wrapper,
+    .p-multiselect-items-wrapper {
+        flex: 1 1 auto;
+        max-height: none !important;
+        overscroll-behavior: contain;
+    }
+
+    .p-dropdown-item,
+    .p-multiselect-item {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0.5rem 1rem;
+        font-size: 1.07rem;
+        white-space: normal;
+    }
+
+    .p-multiselect-close {
+        width: var(--ol-touch);
+        height: var(--ol-touch);
+    }
+}
+
+@media #{$touch-tablet} {
+    .p-dialog-mask > .p-dialog {
+        max-height: calc(100% - 1.5rem);
+
+        .p-dialog-header-icon {
+            width: var(--ol-touch);
+            height: var(--ol-touch);
+            margin: -0.5rem -0.5rem -0.5rem 0;
+        }
+    }
+
+    // Yatay iPad'e sığmayan pencerede içeriğin nerede kesildiği belli olsun
+    .p-dialog-mask > .p-dialog:not(.p-confirm-dialog) > .p-dialog-footer {
+        padding-top: 1rem;
+        border-top: 1px solid var(--ol-line-soft);
+    }
+
+    // Boyu sabit: yazdıkça sonuçlar azalınca arama kutusu yerinden oynamaz
+    .p-overlay-modal > .p-overlay-content {
+        width: min(36rem, 92vw);
+        height: min(44rem, 100% - 3rem);
+
+        > * {
+            border-radius: var(--ol-radius-lg);
+        }
+    }
+
+    .p-dropdown-panel .p-dropdown-items-wrapper {
+        max-height: 24rem !important; // PrimeNG 200px'i satır içi stille verir
+    }
+
+    .p-dropdown-panel .p-dropdown-item,
+    .p-menu .p-menuitem-link {
+        display: flex;
+        align-items: center;
+        min-height: var(--ol-touch);
+    }
+}
+
+// ---------- Telefonda alttan açılan paneller ----------
+// Pencereler, onay soruları ve seçim listeleri. Açılıp kapanmaları: shared/sheet ve app.component.ts.
+@media (max-width: 767.98px) {
     // PrimeNG genişliği satır içi stille ve !important ile verdiği için uzun seçici ve !important gerekiyor
     body .p-dialog-mask > .p-dialog.p-component {
         width: 100% !important;
@@ -323,58 +426,13 @@
         height: 100%;
     }
 
-    // Seçim listeleri: arama üstte sabit, satırlar parmağa göre
     .p-overlay-modal > .p-overlay-content {
-        display: flex;
         width: 100%;
         max-height: calc(100% - env(safe-area-inset-top) - 3.5rem); // üstte dokunup kapatacak yer kalır
 
         > * {
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-            min-height: 0;
             padding-bottom: env(safe-area-inset-bottom);
             border-radius: var(--ol-radius-sheet) var(--ol-radius-sheet) 0 0;
-            overflow: hidden;
-        }
-
-        .p-dropdown-header,
-        .p-multiselect-header {
-            flex: none;
-            padding: 0.75rem 1rem;
-        }
-
-        .ol-list-done {
-            display: flex;
-            padding: 0.6rem 1rem;
-            border-top: 1px solid var(--ol-line);
-
-            .p-button {
-                flex: 1;
-            }
-        }
-
-        .p-dropdown-items-wrapper,
-        .p-multiselect-items-wrapper {
-            flex: 1 1 auto;
-            max-height: none !important;
-            overscroll-behavior: contain;
-        }
-
-        .p-dropdown-item,
-        .p-multiselect-item {
-            display: flex;
-            align-items: center;
-            min-height: 48px;
-            padding: 0.5rem 1rem;
-            font-size: 1.07rem;
-            white-space: normal;
-        }
-
-        .p-multiselect-close {
-            width: var(--ol-touch);
-            height: var(--ol-touch);
         }
     }
 }

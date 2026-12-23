@@ -1,5 +1,5 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
-import { NavigationStart, Router } from '@angular/router';
+import { AfterViewInit, Component, NgZone, OnInit, ViewChild } from '@angular/core';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { ConfirmEventType, ConfirmationService, FilterService, PrimeNGConfig } from 'primeng/api';
 import { ConfirmDialog } from 'primeng/confirmdialog';
@@ -27,7 +27,8 @@ export class AppComponent implements OnInit, AfterViewInit {
         private filterService: FilterService,
         private backButton: BackButtonService,
         private swUpdate: SwUpdate,
-        private router: Router
+        private router: Router,
+        private zone: NgZone
     ) { }
 
     ngOnInit() {
@@ -67,12 +68,15 @@ export class AppComponent implements OnInit, AfterViewInit {
         this.primengConfig.overlayOptions = {
             responsive: { media: PHONE_QUERY, direction: 'bottom' },
             onBeforeShow: event => listClosed = this.backButton.opened(() => event?.overlay?.click()), // listenin dışına dokunmuş gibi
-            onBeforeHide: () => listClosed?.()
+            onBeforeHide: () => listClosed?.(),
+            onAnimationDone: event => { if (event?.toState === 'void') this.unlockScroll(); }
         };
+        this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => this.unlockScroll());
 
         this.filterService.register('contains', listItemMatches);
 
-        followKeyboard();
+        // Safari'de adres çubuğu küçülürken de saniyede onlarca kez haber gelir; ekran her birinde yeniden hesaplanmasın
+        this.zone.runOutsideAngular(followKeyboard);
         this.watchForUpdates();
     }
 
@@ -82,6 +86,11 @@ export class AppComponent implements OnInit, AfterViewInit {
             const closed = this.backButton.opened(() => this.confirmDialog.hide(ConfirmEventType.CANCEL));
             this.confirmDialog.onHide.pipe(take(1)).subscribe(closed);
         });
+    }
+
+    /** PrimeNG alttan açılan listede seçim yapılınca sayfanın kaydırma kilidini açmaz; açık pencere kalmadıysa burada açılır */
+    private unlockScroll() {
+        if (!document.querySelector('.p-dialog-mask')) document.body.classList.remove('p-overflow-hidden');
     }
 
     private watchForUpdates() {

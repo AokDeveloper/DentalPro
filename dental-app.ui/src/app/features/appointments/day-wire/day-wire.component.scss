@@ -25,7 +25,5 @@
 }
 .tick { position: absolute; top: 52px; transform: translateX(-50%); font-size: 13px; color: var(--ol-text-secondary); font-variant-numeric: tabular-nums; }
 @media (max-width: 575.98px) { .tick:nth-of-type(even) { display: none; } }
-@media (max-width: 767.98px) {
-  .track { margin-top: 2rem; }
-  .bracket::after { content: ''; position: absolute; inset: -11px -1px; } // parmakla dokunulan alan braketten yüksek
-}
+@media (max-width: 767.98px) { .track { margin-top: 2rem; } }
+@media (max-width: 767.98px), (pointer: coarse) { .bracket::after { content: ''; position: absolute; inset: -11px -1px; } } // parmakla dokunulan alan braketten yüksek

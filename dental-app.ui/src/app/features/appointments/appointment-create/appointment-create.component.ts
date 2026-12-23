@@ -17,6 +17,7 @@ import { PatientList } from '../../../core/models/patients/patientList';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { atTime, parseLocalDate, toLocalIso, toTimeLabel } from '../../../core/utils/date-time';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { searchListOverlay } from '../../../core/utils/search-list';
 import { SLOT_MINUTES, WORKDAY_SLOTS, blocksTime, coversMoment } from '../../../core/utils/appointment-slots';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
@@ -52,6 +53,7 @@ export class AppointmentCreateComponent implements OnInit {
 
   readonly today = new Date();
   readonly isPhone = mediaQuery(PHONE_QUERY);
+  readonly searchList = searchListOverlay();
   /** Hasta listesindeki arama hem ada hem telefona bakar */
   readonly searchedFields = ['fullName', 'phoneNumber'];
 

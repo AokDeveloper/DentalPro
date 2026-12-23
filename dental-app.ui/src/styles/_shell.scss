@@ -1,6 +1,25 @@
 // Uygulama iskeleti: mürekkep renkli üst bar, sayfa alanı, alt bilgi ve telefonda alt menü.
-// iPhone ve iPad'de ana ekrandan açıldığında üst bar durum çubuğunun arkasına, alt menü ana ekran çizgisinin üstüne oturur
-// (index.html: viewport-fit=cover ve black-translucent durum çubuğu).
+// Ekran çentiğin ve ana ekran çizgisinin arkasına kadar uzanır (index.html: viewport-fit=cover), barlar oralara boşluk bırakır.
+
+// iOS 26 ve sonrası ekranın üst kenarına bulanıklık koyar. Üst kenarın ortasında, ekran genişliğinde, 10px'ten yüksek ve düz renkli
+// sabit bir öğe bulursa bulanıklık yerine durum çubuğunu o renge boyar. Bu şerit onun için var: rengi okunur, kendisi görünmez.
+.ol-status-strip {
+    display: none;
+
+    @supports (-webkit-touch-callout: none) {
+        display: block;
+        position: fixed;
+        z-index: 2147483647; // pencere ve bildirimler önüne geçerse okunamaz
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 12px;
+        background-color: var(--ol-chrome-bg);
+        -webkit-background-clip: text;
+        background-clip: text;
+        pointer-events: none;
+    }
+}
 
 .ol-shell {
     min-height: 100vh;
@@ -272,12 +291,12 @@
     color: var(--ol-text-secondary);
 }
 
-// Bildirimler üst barın altında çıkar, telefonda üst barın üstüne gelir
+// Bildirimler üst barın altında çıkar, telefonda ve tablette üst barın üstüne gelir
 .p-toast.p-toast-top-right,
 .p-toast.p-toast-top-center {
     top: calc(var(--ol-topbar-height) + env(safe-area-inset-top) + 0.75rem);
 
-    @media (max-width: 767.98px) {
+    @media (max-width: 767.98px), (pointer: coarse) {
         top: calc(env(safe-area-inset-top) + 0.4rem);
     }
 }
@@ -314,8 +333,8 @@
     }
 }
 
-// Ana ekrandan açılan iPad uygulamasında sayfa kayınca içerik durum çubuğunun altına girmesin
-@media (display-mode: standalone) and (pointer: coarse) {
+// Tablette üst bar kaydırırken de üstte kalır: menü hep elin altında, içerik durum çubuğunun altına girmez
+@media (pointer: coarse) {
     app-topbar {
         display: contents; // bar, sayfa boyunca üstte yapışık kalabilsin
     }

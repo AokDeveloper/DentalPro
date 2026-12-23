@@ -12,7 +12,7 @@
 .ol-drop-filled { border-style: solid; border-color: var(--ol-line); background: var(--ol-surface); }
 .ol-drop-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; strong { overflow-wrap: anywhere; } }
 
-// Telefonda büyük önizleme ve iki düğme: kamera, galeri
+// Telefonda ve tablette büyük önizleme ve iki düğme: kamera, galeri
 .ol-photo { display: block; width: 100%; max-height: 38vh; object-fit: contain; border-radius: var(--ol-radius); background: #0E1020; }
 .ol-photo-sources {
   display: grid; grid-template-columns: 1fr 1fr; gap: .5rem;

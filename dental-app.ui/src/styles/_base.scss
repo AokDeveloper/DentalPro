@@ -19,6 +19,14 @@ html {
     }
 }
 
+// Tablette yazılar biraz daha büyük; odaklanan alan üst barın ve formun alttaki düğmelerinin arkasında kalmasın
+@media (min-width: 768px) and (pointer: coarse) {
+    html {
+        font-size: 15px;
+        scroll-padding: calc(var(--ol-topbar-height) + env(safe-area-inset-top) + 2.5rem) 0 6rem;
+    }
+}
+
 body {
     margin: 0;
     height: 100%;

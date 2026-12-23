@@ -8,7 +8,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { AppointmentStatus } from '../../../core/models/appointment';
 import { CompletedAppointment, PatientDetail } from '../../../core/models/patients/patientList';
 import { getErrorMessage } from '../../../core/utils/http-error';
-import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { mediaQuery, TOUCH_QUERY } from '../../../core/utils/media';
 import { callLink, whatsAppChat } from '../../../core/utils/phone';
 import { initialsOf } from '../../../core/utils/text';
 import { AgeFormatPipe } from '../../../pipes/age-format.pipe';
@@ -53,7 +53,7 @@ export class PatientCardComponent {
   uploadId = '';
   uploadName = '';
 
-  readonly isPhone = mediaQuery(PHONE_QUERY);
+  readonly isTouch = mediaQuery(TOUCH_QUERY);
   readonly initials = initialsOf;
   readonly callLink = callLink;
   readonly whatsAppChat = whatsAppChat;
