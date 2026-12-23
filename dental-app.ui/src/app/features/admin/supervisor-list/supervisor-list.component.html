@@ -15,7 +15,7 @@
                         <strong [class.ol-muted]="!supervisor.isActive">{{ supervisor.fullName }}</strong>
                         <span class="ol-muted ol-tabular"><ng-container *ngIf="!supervisor.isActive">Pasif, </ng-container>{{ supervisor.patientCount }} hasta</span>
                     </span>
-                    <ol-row-actions [actions]="supervisor.actions"></ol-row-actions>
+                    <ol-row-actions [actions]="supervisor.actions" [title]="supervisor.fullName"></ol-row-actions>
                 </ng-template>
             </li>
         </ul>

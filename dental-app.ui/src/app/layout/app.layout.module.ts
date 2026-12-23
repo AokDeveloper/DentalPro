@@ -9,6 +9,7 @@ import { AppTopBarComponent } from './app.topbar.component';
 import { AppBottomNavComponent } from './app.bottomnav.component';
 import { AppFooterComponent } from './app.footer.component';
 import { LogoComponent } from '../shared/logo/logo.component';
+import { SHEET_DIALOG } from '../shared/sheet/phone-sheet.directive';
 
 @NgModule({
     declarations: [
@@ -23,7 +24,8 @@ import { LogoComponent } from '../shared/logo/logo.component';
         RouterModule,
         OverlayPanelModule,
         ButtonModule,
-        LogoComponent
+        LogoComponent,
+        SHEET_DIALOG
     ],
     exports: [AppLayoutComponent]
 })

@@ -9,6 +9,6 @@ namespace DentalApp.Application.Common.Interfaces
 {
     public interface IJwtTokenGenerator
     {
-        string GenerateToken(AppUser user, IEnumerable<string> roles, string doctorId = null);
+        string GenerateToken(AppUser user, IEnumerable<string> roles, TimeSpan lifetime, string doctorId = null);
     }
 }

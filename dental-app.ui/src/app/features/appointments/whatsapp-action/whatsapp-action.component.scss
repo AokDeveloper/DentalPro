@@ -11,4 +11,4 @@ button, .link {
   color: var(--ol-primary); font: inherit; font-weight: 600; cursor: pointer;
   &:disabled { opacity: .6; cursor: default; }
 }
-@media (pointer: coarse) { button, .link { margin: -.6rem; padding: .6rem; } }
+@media (pointer: coarse) { button, .link { margin: -.75rem; padding: .75rem; } }

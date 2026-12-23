@@ -6,22 +6,39 @@
 
     <div class="ol-field">
         <label for="up-date">Çekim tarihi</label>
-        <p-calendar inputId="up-date" [(ngModel)]="recordDate" dateFormat="dd.mm.yy" [showIcon]="true" [maxDate]="today"
-                    appendTo="body" [touchUI]="isPhone()"></p-calendar>
+        <ol-phone-date *ngIf="isPhone(); else calendar" inputId="up-date" [(value)]="recordDate" [max]="today"></ol-phone-date>
+        <ng-template #calendar>
+            <p-calendar inputId="up-date" [(ngModel)]="recordDate" dateFormat="dd.mm.yy" [showIcon]="true" [maxDate]="today" appendTo="body"></p-calendar>
+        </ng-template>
     </div>
 
     <div class="ol-field ol-span-2">
         <span class="ol-field-label" id="up-file-label">Fotoğraf</span>
-        <!-- Telefonda dokununca kamera veya galeri açılır -->
-        <label class="ol-drop" [class.ol-drop-filled]="selectedFile" aria-labelledby="up-file-label">
-            <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" class="p-hidden-accessible" (change)="onFileChange($event)" />
-            <img *ngIf="previewUrl; else fileIcon" [src]="previewUrl" alt="Seçilen fotoğraf" />
-            <ng-template #fileIcon><i class="pi pi-image" aria-hidden="true"></i></ng-template>
-            <span class="ol-drop-text">
-                <strong>{{ selectedFile ? selectedFile.name : 'Fotoğraf seçin' }}</strong>
-                <span class="ol-muted">{{ selectedFile ? 'Değiştirmek için tekrar dokunun' : 'JPEG, PNG veya WebP, en fazla 20 MB' }}</span>
-            </span>
-        </label>
+        <ng-container *ngIf="isPhone(); else drop">
+            <img *ngIf="previewUrl" class="ol-photo" [src]="previewUrl" alt="Seçilen fotoğraf" />
+            <!-- Ayrı düğmeler: Android tek düğmede yalnızca galeriyi açar, kamerayı sunmaz -->
+            <div class="ol-photo-sources" role="group" aria-labelledby="up-file-label">
+                <label>
+                    <input type="file" accept="image/*" capture="environment" class="p-hidden-accessible" (change)="onFileChange($event)" />
+                    <i class="pi pi-camera" aria-hidden="true"></i>{{ selectedFile ? 'Yeniden çek' : 'Fotoğraf çek' }}
+                </label>
+                <label>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" class="p-hidden-accessible" (change)="onFileChange($event)" />
+                    <i class="pi pi-images" aria-hidden="true"></i>Galeriden seç
+                </label>
+            </div>
+        </ng-container>
+        <ng-template #drop>
+            <label class="ol-drop" [class.ol-drop-filled]="selectedFile" aria-labelledby="up-file-label">
+                <input type="file" accept="image/jpeg,image/png,image/webp" class="p-hidden-accessible" (change)="onFileChange($event)" />
+                <img *ngIf="previewUrl; else fileIcon" [src]="previewUrl" alt="Seçilen fotoğraf" />
+                <ng-template #fileIcon><i class="pi pi-image" aria-hidden="true"></i></ng-template>
+                <span class="ol-drop-text">
+                    <strong>{{ selectedFile ? selectedFile.name : 'Fotoğraf seçin' }}</strong>
+                    <span class="ol-muted">{{ selectedFile ? 'Değiştirmek için tekrar dokunun' : 'JPEG, PNG veya WebP, en fazla 20 MB' }}</span>
+                </span>
+            </label>
+        </ng-template>
     </div>
 
     <div class="ol-field ol-span-2">

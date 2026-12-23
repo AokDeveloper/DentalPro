@@ -1,12 +1,12 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
 
 import { Appointment, AppointmentStatus } from '../../../core/models/appointment';
 import { appointmentRange } from '../../../core/utils/appointment-slots';
 import { isSameDay } from '../../../core/utils/date-time';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { onReturn } from '../../../core/utils/resume';
 import { AppointmentService } from '../../appointments/services/appointment.service';
 import { DayWireComponent } from '../../appointments/day-wire/day-wire.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
@@ -17,7 +17,7 @@ import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.
 @Component({
   selector: 'app-today-card',
   standalone: true,
-  imports: [CommonModule, RouterModule, ButtonModule, DayWireComponent, EmptyStateComponent, LoadErrorComponent, StatusBadgeComponent],
+  imports: [CommonModule, RouterModule, DayWireComponent, EmptyStateComponent, LoadErrorComponent, StatusBadgeComponent],
   templateUrl: './today-card.component.html',
   styleUrl: './today-card.component.scss',
   host: { class: 'ol-panel', role: 'region', 'aria-labelledby': 'dash-today' }
@@ -35,7 +35,9 @@ export class TodayCardComponent implements OnInit, OnDestroy {
 
   readonly isPhone = mediaQuery(PHONE_QUERY);
 
-  constructor(private appointmentService: AppointmentService, private router: Router) {}
+  constructor(private appointmentService: AppointmentService, private router: Router) {
+    onReturn(() => { this.now = new Date(); this.load(true); });
+  }
 
   ngOnInit() {
     this.load();
@@ -47,8 +49,10 @@ export class TodayCardComponent implements OnInit, OnDestroy {
     if (this.clock) clearInterval(this.clock);
   }
 
-  load() {
-    this.appointmentsLoading = true;
+  /** quiet: kart yerinde dururken arkada yenilenir, yenilenemezse eskisi kalır */
+  load(quiet = false) {
+    quiet &&= !this.error && !this.appointmentsLoading;
+    this.appointmentsLoading = !quiet;
     this.error = false;
     this.appointmentService.getAll().subscribe({
       next: appointments => {
@@ -56,7 +60,7 @@ export class TodayCardComponent implements OnInit, OnDestroy {
         this.pickNext();
         this.appointmentsLoading = false;
       },
-      error: () => { this.error = true; this.appointmentsLoading = false; }
+      error: () => { this.error = !quiet; this.appointmentsLoading = false; }
     });
   }
 

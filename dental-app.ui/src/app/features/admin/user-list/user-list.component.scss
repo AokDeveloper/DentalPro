@@ -15,15 +15,19 @@ app-registration-form, app-password-reset { order: 1; flex: 1 0 100%; padding: 0
 .missing { color: var(--ol-status-cancelled-text); }
 .empty { margin: 0; padding: 1rem 1.1rem; border-top: 1px solid var(--ol-line-soft); }
 
-// Telefonda bilgiler alt alta, işlemler rolün altında, "Kaydı tamamla" hepsinin altında durur
+// Telefonda ad ile rol, altında tam satır e-posta, en altta telefon ile işlemler; formlar ve "Kaydı tamamla" hepsinin altında
 @media (max-width: 575.98px) {
   li.row { align-items: flex-start; row-gap: 0.6rem; min-height: 0; padding-block: 0.75rem; }
-  .row > button { order: 1; }
-  .name { flex-basis: calc(100% - 10rem); }
+  .name { flex-basis: 100%; }
   .name > :not(strong) { flex-basis: 100%; }
-  .side { display: grid; grid-template-columns: auto auto; justify-items: end; gap: 0.15rem 0; margin-right: 0; }
-  .side > .ol-muted { grid-column: 1 / -1; }
-  // Dokunma alanları 44px kalır, yazı ve kalem e-postanın satırına hizalanır
-  .side > :not(.ol-muted) { margin-block: -0.9rem; }
+  li.user { display: grid; grid-template-columns: 1fr auto auto; align-items: center; row-gap: 0; }
+  .user .name, .user .side { display: contents; }
+  .user .name > :nth-child(n + 2) { order: 1; grid-column: 1 / -1; }
+  .user .name > :nth-child(3):not(.missing) { grid-column: 1; }
+  .side > .ol-muted { grid-column: 2 / -1; justify-self: end; }
+  .side > .p-button, ol-row-actions { order: 1; margin-block: -0.4rem; }
+  .side > .p-button { grid-column: 2; }
   ol-row-actions { margin-right: -1rem; }
+  .user > button { order: 1; grid-column: 1 / -1; justify-self: start; }
+  app-registration-form, app-password-reset { order: 2; grid-column: 1 / -1; }
 }

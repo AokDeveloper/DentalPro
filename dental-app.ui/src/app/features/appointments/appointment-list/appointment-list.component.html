@@ -3,10 +3,10 @@
         <button type="button" [attr.aria-pressed]="view === 'today'" (click)="setView('today')">
             Bugün <span class="ol-count" *ngIf="!loading && !loadError">{{ todayAppointments.length }}</span>
         </button>
-        <button type="button" [attr.aria-pressed]="view === 'week'" (click)="setView('week')">Bu hafta</button>
+        <button type="button" [attr.aria-pressed]="view === 'week'" (click)="setView('week')">{{ isPhone() ? 'Hafta' : 'Bu hafta' }}</button>
         <button type="button" [attr.aria-pressed]="view === 'all'" (click)="setView('all')">Tümü</button>
     </div>
-    <button actions pButton type="button" icon="pi pi-plus" label="Yeni randevu" class="ol-new-appt" routerLink="/appointments/create"></button>
+    <button actions pButton type="button" icon="pi pi-plus" label="Yeni randevu" class="ol-fab" routerLink="/appointments/create" [queryParams]="newDay"></button>
 </ol-page-header>
 
 <div *ngIf="loading && view !== 'all'" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Randevular yükleniyor</div>
@@ -27,21 +27,7 @@
                     <ng-container *ngFor="let app of todayAppointments; let i = index">
                         <li class="ol-now-row" *ngIf="i === nowIndex" aria-hidden="true"><span>{{ now | date:'HH:mm' }}</span></li>
                         <li>
-                            <button type="button" class="ol-appt-row" [class.ol-selected]="isWide() && selected?.id === app.id"
-                                    [attr.aria-current]="isWide() && selected?.id === app.id ? 'true' : null" (click)="onRowSelect(app)">
-                                <span class="ol-appt-time" [class.ol-past]="isPast(app)">
-                                    {{ app.date | date:'HH:mm' }}<small *ngIf="durationOf(app) > 30">{{ durationOf(app) }} dk</small>
-                                </span>
-                                <ol-status-badge [status]="app.status" [markerOnly]="true" [active]="isWide() && selected?.id === app.id" aria-hidden="true"></ol-status-badge>
-                                <span class="ol-appt-who">
-                                    <strong>{{ app.patientName }}</strong>
-                                    <span>{{ app.notes || 'Yapılacak işlem yazılmamış' }}</span>
-                                </span>
-                                <span class="ol-appt-side">
-                                    <ol-status-badge [status]="app.status" [labelOnly]="true"></ol-status-badge>
-                                    <span class="ol-important" *ngIf="app.isImportant">Önemli</span>
-                                </span>
-                            </button>
+                            <ng-container *ngTemplateOutlet="apptRow; context: { $implicit: app }"></ng-container>
                         </li>
                     </ng-container>
                     <li class="ol-now-row" *ngIf="nowIndex === todayAppointments.length" aria-hidden="true"><span>{{ now | date:'HH:mm' }}</span></li>
@@ -62,14 +48,42 @@
     <ng-template #noToday>
         <div class="ol-panel">
             <ol-empty-state title="Bugün randevu yok" message="Bugüne randevu verdiğinizde günün akışı burada saat sırasıyla görünür.">
-                <button pButton type="button" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
+                <button *ngIf="!isPhone()" pButton type="button" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
             </ol-empty-state>
         </div>
     </ng-template>
 </ng-container>
 
+<!-- HAFTA, telefon: gün seçimi, seçilen günün randevuları ve boş saatleri -->
+<ng-container *ngIf="view === 'week' && isPhone() && !loading && !loadError">
+    <app-week-strip [days]="weekDays" [selected]="weekDay" (pick)="weekDay = $event" (move)="moveWeek($event)"></app-week-strip>
+
+    <section *ngIf="weekDay as day" class="ol-week-phone" (olSwipe)="moveDay($event)" aria-labelledby="week-day">
+        <header class="ol-card-head">
+            <h2 id="week-day">{{ day.date | date:'EEEE':undefined:'tr' }}<ng-container *ngIf="day.isToday">, bugün</ng-container></h2>
+            <span class="ol-muted">{{ countLabel(day.count) }}</span>
+        </header>
+
+        <div class="ol-panel" *ngIf="day.count">
+            <ol class="ol-appt-rows">
+                <ng-container *ngFor="let e of day.entries">
+                    <li *ngIf="e.kind === 'appt'"><ng-container *ngTemplateOutlet="apptRow; context: { $implicit: e.app }"></ng-container></li>
+                </ng-container>
+            </ol>
+        </div>
+
+        <ng-container *ngIf="!day.isPast">
+            <h3>{{ day.free.length ? 'Boş saatler' : 'Boş saat kalmadı' }}</h3>
+            <div class="ol-slots">
+                <a *ngFor="let time of day.free" class="ol-slot" routerLink="/appointments/create" [queryParams]="{ date: dateParam(day.date), time: time }"
+                   [attr.aria-label]="time + ', boş. Randevu ver'">{{ time }}</a>
+            </div>
+        </ng-container>
+    </section>
+</ng-container>
+
 <!-- BU HAFTA: pazartesiden cumaya günler, istenirse boş saatler -->
-<ng-container *ngIf="view === 'week' && !loading && !loadError">
+<ng-container *ngIf="view === 'week' && !isPhone() && !loading && !loadError">
     <div class="ol-toolbar ol-week-toolbar">
         <span class="ol-switch">
             <p-inputSwitch inputId="freeSlots" [ngModel]="showFreeSlots" (ngModelChange)="toggleFreeSlots($event)"></p-inputSwitch>
@@ -86,7 +100,7 @@
     <div class="ol-toolbar" *ngIf="appointments.length || query">
         <span class="ol-search">
             <i class="pi pi-search" aria-hidden="true"></i>
-            <input pInputText type="search" [(ngModel)]="query" (ngModelChange)="applyFilter()" placeholder="Hasta adı veya işlem"
+            <input pInputText type="search" [(ngModel)]="query" (ngModelChange)="onSearch()" placeholder="Hasta adı veya işlem"
                    aria-label="Randevu ara" autocomplete="off" enterkeyhint="search" />
         </span>
         <span class="ol-muted" *ngIf="query" aria-live="polite">{{ allFiltered.length }} randevu bulundu</span>
@@ -122,7 +136,7 @@
                     </td>
                     <td><ol-status-badge [status]="app.status"></ol-status-badge></td>
                     <td class="text-right">
-                        <ol-row-actions [actions]="allActions.get(app.id) ?? []"></ol-row-actions>
+                        <ol-row-actions [actions]="allActions.get(app.id) ?? []" [title]="app.patientName"></ol-row-actions>
                     </td>
                 </tr>
             </ng-template>
@@ -153,12 +167,12 @@
                         </span>
                     </span>
                 </button>
-                <ol-row-actions [actions]="allActions.get(app.id) ?? []" [inline]="0"></ol-row-actions>
+                <ol-row-actions [actions]="allActions.get(app.id) ?? []" [title]="app.patientName" [inline]="0"></ol-row-actions>
             </li>
         </ul>
 
         <button *ngIf="allFiltered.length > phoneLimit" pButton type="button" class="p-button-text w-full mt-2"
-                [label]="'Daha fazla göster (' + (allFiltered.length - phoneLimit) + ' randevu daha)'" (click)="phoneLimit = phoneLimit + 30"></button>
+                [label]="'Daha fazla göster (' + (allFiltered.length - phoneLimit) + ' randevu daha)'" (olReached)="phoneLimit = phoneLimit + 30" (click)="phoneLimit = phoneLimit + 30"></button>
 
         <div class="ol-panel" *ngIf="!loading && !allFiltered.length">
             <ng-container *ngTemplateOutlet="allEmpty"></ng-container>
@@ -170,11 +184,30 @@
                         message="Hastanın adını veya yapılacak işlemi farklı yazmayı deneyin."></ol-empty-state>
         <ng-template #noAppointments>
             <ol-empty-state title="Henüz randevu yok" message="İlk randevuyu verdiğinizde burada en yenisi üstte listelenir.">
-                <button pButton type="button" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
+                <button *ngIf="!isPhone()" pButton type="button" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
             </ol-empty-state>
         </ng-template>
     </ng-template>
 </ng-container>
+
+<!-- Bir günün listesindeki randevu -->
+<ng-template #apptRow let-app>
+    <button type="button" class="ol-appt-row" [class.ol-selected]="isWide() && selected?.id === app.id"
+            [attr.aria-current]="isWide() && selected?.id === app.id ? 'true' : null" (click)="onRowSelect(app)">
+        <span class="ol-appt-time" [class.ol-past]="isPast(app)">
+            {{ app.date | date:'HH:mm' }}<small *ngIf="durationOf(app) > 30">{{ durationOf(app) }} dk</small>
+        </span>
+        <ol-status-badge [status]="app.status" [markerOnly]="true" [active]="isWide() && selected?.id === app.id" aria-hidden="true"></ol-status-badge>
+        <span class="ol-appt-who">
+            <strong>{{ app.patientName }}</strong>
+            <span>{{ app.notes || 'Yapılacak işlem yazılmamış' }}</span>
+        </span>
+        <span class="ol-appt-side">
+            <ol-status-badge [status]="app.status" [labelOnly]="true"></ol-status-badge>
+            <span class="ol-important" *ngIf="app.isImportant">Önemli</span>
+        </span>
+    </button>
+</ng-template>
 
 <!-- Randevu kartı: geniş ekranda listenin yanında, daha darda pencerede -->
 <ng-template #apptCard let-a>
@@ -194,6 +227,12 @@
                 <span>{{ a.notes || 'Yapılacak işlem yazılmamış' }}</span>
             </div>
         </div>
+
+        <nav class="ol-quick" *ngIf="isPhone()" aria-label="Kısayollar">
+            <a [href]="callLink(a.phoneNumber)"><i class="pi pi-phone" aria-hidden="true"></i>Ara</a>
+            <a *ngIf="whatsAppChat(a.phoneNumber) as chat" [href]="chat" target="_blank" rel="noopener noreferrer"><i class="pi pi-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+            <button type="button" (click)="cardDialogVisible = false; patientCard.open(a.patientId)"><i class="pi pi-id-card" aria-hidden="true"></i>Hasta kartı</button>
+        </nav>
 
         <dl class="ol-facts">
             <div><dt>Durum</dt><dd><ol-status-badge [status]="a.status" [labelOnly]="true"></ol-status-badge></dd></div>
@@ -237,6 +276,8 @@
         </div>
     </ng-template>
 </p-dialog>
+
+<app-patient-card #patientCard></app-patient-card>
 
 <!-- DURUM GÜNCELLEME -->
 <p-dialog header="Durumu güncelle" [(visible)]="statusDialogVisible" [modal]="true" [style]="{ width: '32rem' }" [breakpoints]="{ '960px': '92vw' }"
@@ -287,9 +328,9 @@
 
         <div class="ol-field">
             <label for="rescheduleDay">Yeni gün</label>
-            <p-calendar inputId="rescheduleDay" [(ngModel)]="rescheduleDate" (onSelect)="onRescheduleDateSelect($event)" [showIcon]="true"
-                        dateFormat="d MM yy, DD" [minDate]="today" [disabledDays]="[0, 6]" [readonlyInput]="true" [touchUI]="isPhone()"
-                        appendTo="body" styleClass="w-full"></p-calendar>
+            <!-- Telefonda takvim açık durur, gün tek dokunuşla değişir -->
+            <p-calendar inputId="rescheduleDay" [(ngModel)]="rescheduleDate" (onSelect)="onRescheduleDateSelect($event)" [inline]="isPhone()" [showIcon]="true"
+                        dateFormat="d MM yy, DD" [minDate]="today" [disabledDays]="[0, 6]" [readonlyInput]="true" appendTo="body" styleClass="w-full"></p-calendar>
         </div>
 
         <div class="ol-field">

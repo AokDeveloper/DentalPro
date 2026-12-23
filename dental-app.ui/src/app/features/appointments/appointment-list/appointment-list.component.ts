@@ -5,7 +5,6 @@ import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { DialogModule } from 'primeng/dialog';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { CalendarModule } from 'primeng/calendar';
 import { InputSwitchModule } from 'primeng/inputswitch';
@@ -14,9 +13,11 @@ import { AppointmentService } from '../services/appointment.service';
 import { APPOINTMENT_STATUS_LABELS, Appointment, AppointmentMessageType, AppointmentStatus } from '../../../core/models/appointment';
 import { dayBeforeMessage, reminderDay } from '../../../core/utils/appointment-messages';
 import { getErrorMessage } from '../../../core/utils/http-error';
-import { atTime, endOfWeek, isSameDay, startOfWeek, toLocalIso, toTimeLabel } from '../../../core/utils/date-time';
+import { atTime, endOfWeek, isSameDay, startOfWeek, toLocalDate, toLocalIso, toTimeLabel } from '../../../core/utils/date-time';
 import { DAY_END, WORKDAY_SLOTS, appointmentRange, blocksTime, coversMoment } from '../../../core/utils/appointment-slots';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { onReturn } from '../../../core/utils/resume';
+import { callLink, whatsAppChat } from '../../../core/utils/phone';
 import { initialsOf, searchKey } from '../../../core/utils/text';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
@@ -25,8 +26,13 @@ import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.
 import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-actions.component';
 import { DayWireComponent } from '../day-wire/day-wire.component';
 import { WeekBoardComponent, WeekDay, WeekEntry } from '../week-board/week-board.component';
+import { WeekStripComponent } from '../week-strip/week-strip.component';
 import { MessageDialogComponent } from '../message-dialog/message-dialog.component';
 import { WhatsAppActionComponent } from '../whatsapp-action/whatsapp-action.component';
+import { PatientCardComponent } from '../../patients/patient-card/patient-card.component';
+import { SHEET_DIALOG } from '../../../shared/sheet/phone-sheet.directive';
+import { ReachedDirective } from '../../../shared/reached.directive';
+import { SwipeDirective } from '../../../shared/swipe.directive';
 
 type View = 'today' | 'week' | 'all';
 type ClosingStatus = AppointmentStatus.Completed | AppointmentStatus.Cancelled | AppointmentStatus.NoShow;
@@ -39,9 +45,9 @@ const VIEW_KEY = 'appointmentsView';
   selector: 'app-appointment-list',
   standalone: true,
   imports: [
-    CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, InputTextModule, DialogModule, InputTextareaModule,
+    CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, InputTextModule, SHEET_DIALOG, InputTextareaModule,
     CalendarModule, InputSwitchModule, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, StatusBadgeComponent, RowActionsComponent, DayWireComponent,
-    WeekBoardComponent, MessageDialogComponent, WhatsAppActionComponent
+    WeekBoardComponent, WeekStripComponent, ReachedDirective, SwipeDirective, MessageDialogComponent, WhatsAppActionComponent, PatientCardComponent
   ],
   templateUrl: './appointment-list.component.html',
   styleUrl: './appointment-list.component.scss'
@@ -74,6 +80,10 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   weekStart = startOfWeek(new Date());
   weekEnd = endOfWeek(new Date());
   showFreeSlots = false;
+  /** Telefonda gezilen hafta: 0 bu hafta, 1 gelecek hafta */
+  private weekOffset = 0;
+  /** Telefonda hafta görünümünde açık olan gün */
+  weekDay?: WeekDay;
 
   // Tümü
   query = '';
@@ -109,12 +119,17 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   // Hastaya WhatsApp'tan bildirme: randevu kartındaki iki mesaj ve saat değişince açılan pencere
   readonly messageType = AppointmentMessageType;
   readonly reminderDay = reminderDay;
+  readonly callLink = callLink;
+  readonly whatsAppChat = whatsAppChat;
   messageDialogVisible = false;
   movedAppointment: Appointment | null = null;
 
-  constructor(private appointmentService: AppointmentService, private messageService: MessageService) {}
+  constructor(private appointmentService: AppointmentService, private messageService: MessageService) {
+    onReturn(() => this.getAppointments(true));
+  }
 
   ngOnInit() {
+    if (this.isPhone()) this.weekOffset = this.homeWeek;
     this.getAppointments();
     this.clock = setInterval(() => {
       const previous = this.now;
@@ -129,8 +144,10 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
     if (this.clock) clearInterval(this.clock);
   }
 
-  getAppointments() {
-    this.loading = true;
+  /** quiet: liste yerinde dururken arkada yenilenir, yenilenemezse eskisi kalır */
+  getAppointments(quiet = false) {
+    quiet &&= !this.loadError && !this.loading;
+    this.loading = !quiet;
     this.loadError = false;
     this.appointmentService.getAll().subscribe({
       next: appointments => {
@@ -138,26 +155,22 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
         this.processAppointments();
         this.loading = false;
       },
-      error: () => { this.loadError = true; this.loading = false; }
+      error: () => { this.loadError = !quiet; this.loading = false; }
     });
   }
 
   setView(view: View) {
     this.view = view;
     sessionStorage.setItem(VIEW_KEY, view);
+    // Telefonda "Hafta"ya yeniden dokunmak bugüne döndürür
+    if (view === 'week' && this.isPhone()) this.goToWeek(this.homeWeek);
   }
 
   processAppointments() {
     const now = this.now = new Date();
-    this.weekStart = startOfWeek(now);
-    this.weekEnd = endOfWeek(now);
     const byTime = (a: Appointment, b: Appointment) => a.date.localeCompare(b.date);
 
     this.todayAppointments = this.appointments.filter(app => isSameDay(new Date(app.date), now)).sort(byTime);
-    this.weeklyAppointments = this.appointments
-      .filter(app => { const d = new Date(app.date); return d >= this.weekStart && d <= this.weekEnd; })
-      .sort(byTime);
-
     // Seçili randevu korunur; yoksa şu an süren ya da sıradaki planlı randevu seçilir
     const keep = this.selected && this.todayAppointments.find(a => a.id === this.selected!.id);
     this.selected = keep || this.defaultSelection();
@@ -186,7 +199,10 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   }
 
   get headerTitle(): string {
-    return this.view === 'today' ? this.todayTitle : this.view === 'week' ? 'Bu hafta' : 'Tüm randevular';
+    if (this.view === 'today') return this.todayTitle;
+    if (this.view === 'all') return 'Tüm randevular';
+    // Telefonda haftalar arasında gezilebilir
+    return this.isPhone() ? this.weekRange : this.weekName;
   }
 
   get headerSubtitle(): string | null {
@@ -195,22 +211,37 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
       return `${this.now.toLocaleDateString('tr-TR', { weekday: 'long' })}, ${this.countLabel(this.todayAppointments.length)}`;
     }
     if (this.view === 'week') {
-      const friday = new Date(this.weekStart);
-      friday.setDate(friday.getDate() + 4);
-      const range = `${this.weekStart.getDate()}–${friday.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`;
-      return `${range}, ${this.countLabel(this.weeklyAppointments.length)}`;
+      if (this.isPhone()) return `${this.weekName}, ${this.countLabel(this.weeklyAppointments.length)}`;
+      return `${this.weekRange}, ${this.countLabel(this.weeklyAppointments.length)}`;
     }
-    return this.countLabel(this.appointments.length);
+    return this.appointments.length ? this.countLabel(this.appointments.length) : null;
   }
 
-  private countLabel(n: number): string {
+  /** "21–25 Aralık" ya da "28 Aralık – 1 Ocak" */
+  private get weekRange(): string {
+    const friday = new Date(this.weekStart);
+    friday.setDate(friday.getDate() + 4);
+    const label = (d: Date) => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+    return friday.getMonth() === this.weekStart.getMonth() ? `${this.weekStart.getDate()}–${label(friday)}` : `${label(this.weekStart)} – ${label(friday)}`;
+  }
+
+  private get weekName(): string {
+    switch (this.weekOffset) {
+      case 0: return 'Bu hafta';
+      case 1: return 'Gelecek hafta';
+      case -1: return 'Geçen hafta';
+      default: return `${Math.abs(this.weekOffset)} hafta ${this.weekOffset > 0 ? 'sonra' : 'önce'}`;
+    }
+  }
+
+  countLabel(n: number): string {
     return n === 0 ? 'randevu yok' : `${n} randevu`;
   }
 
   /** Bugünkü listede satıra basınca: geniş ekranda yandaki kart değişir, darda kart pencere olarak açılır */
   onRowSelect(app: Appointment) {
-    this.selected = app;
-    if (!this.isWide()) this.openCard(app);
+    if (this.isWide()) this.selected = app;
+    else this.openCard(app);
   }
 
   isPast(app: Appointment): boolean {
@@ -221,31 +252,78 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
 
   private buildWeek() {
     const now = this.now;
+    this.weekStart = startOfWeek(now);
+    this.weekStart.setDate(this.weekStart.getDate() + 7 * this.weekOffset);
+    this.weekEnd = endOfWeek(this.weekStart);
+    this.weeklyAppointments = this.appointments
+      .filter(app => { const d = new Date(app.date); return d >= this.weekStart && d <= this.weekEnd; })
+      .sort((a, b) => a.date.localeCompare(b.date));
+
     this.weekDays = [];
     for (let i = 0; i < 5; i++) { // pazartesi – cuma; hafta sonu randevu verilmiyor
       const date = new Date(this.weekStart);
       date.setDate(this.weekStart.getDate() + i);
       const dayApps = this.weeklyAppointments.filter(a => isSameDay(new Date(a.date), date));
 
+      // Boş saat: geçmemiş ve iptal edilmemiş hiçbir randevunun kaplamadığı yarım saat
+      const open = WORKDAY_SLOTS.filter(time => !dayApps.some(a => blocksTime(a) && coversMoment(a, atTime(date, time))));
+      const free = open.filter(time => atTime(date, time) > now);
+
       const entries: WeekEntry[] = dayApps.map(app => ({ kind: 'appt', time: toTimeLabel(new Date(app.date)), app }));
       if (this.showFreeSlots) {
-        // Boş saat: geçmemiş ve iptal edilmemiş hiçbir randevunun kaplamadığı yarım saat
-        WORKDAY_SLOTS.forEach(time => {
-          const moment = atTime(date, time);
-          if (moment > now && !dayApps.some(a => blocksTime(a) && coversMoment(a, moment))) entries.push({ kind: 'free', time });
-        });
+        free.forEach(time => entries.push({ kind: 'free', time }));
         entries.sort((a, b) => a.time.localeCompare(b.time) || (a.kind === 'appt' ? -1 : 1));
       }
 
       const endOfDay = new Date(date);
       endOfDay.setHours(23, 59, 59, 999);
-      this.weekDays.push({ date, isToday: isSameDay(date, now), isPast: endOfDay < now, count: dayApps.length, entries });
+      this.weekDays.push({
+        date, isToday: isSameDay(date, now), isPast: endOfDay < now, count: dayApps.length, entries, free, load: 1 - open.length / WORKDAY_SLOTS.length
+      });
     }
+
+    // Açık gün korunur; yoksa bugün, hafta sonuysa haftanın ilk günü
+    this.weekDay = this.weekDays.find(d => this.weekDay && isSameDay(d.date, this.weekDay.date)) ?? this.weekDays.find(d => d.isToday) ?? this.weekDays[0];
   }
 
   toggleFreeSlots(show: boolean) {
     this.showFreeSlots = show;
     this.buildWeek();
+  }
+
+  // Telefonda gün gün gezme
+
+  /** Hafta sonunda önümüzdeki hafta açılır */
+  private get homeWeek(): number {
+    return [0, 6].includes(this.now.getDay()) ? 1 : 0;
+  }
+
+  private goToWeek(offset: number, day?: number) {
+    this.weekOffset = offset;
+    this.weekDay = undefined;
+    this.buildWeek();
+    if (day !== undefined) this.weekDay = this.weekDays[day];
+  }
+
+  /** Haftalar arasında gezerken aynı gün açık kalır */
+  moveWeek(step: number) {
+    this.goToWeek(this.weekOffset + step, this.weekDays.indexOf(this.weekDay!));
+  }
+
+  moveDay(step: number) {
+    const day = this.weekDays.indexOf(this.weekDay!) + step;
+    if (this.weekDays[day]) this.weekDay = this.weekDays[day];
+    else this.goToWeek(this.weekOffset + step, step > 0 ? 0 : 4);
+  }
+
+  dateParam(date: Date): string {
+    return toLocalDate(date);
+  }
+
+  /** Bir gün açıkken "Yeni randevu" o günle açılır */
+  get newDay(): { date?: string } {
+    const day = this.view === 'week' && this.isPhone() ? this.weekDay : undefined;
+    return day && !day.isPast ? { date: toLocalDate(day.date) } : {};
   }
 
   // ---------- Tümü ----------
@@ -256,14 +334,18 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
     this.applyFilter();
   }
 
-  applyFilter() {
+  onSearch() {
+    this.phoneLimit = 30;
+    this.applyFilter();
+  }
+
+  private applyFilter() {
     const words = searchKey(this.query).split(/\s+/).filter(Boolean);
     const list = words.length
       ? this.appointments.filter(a => words.every(w => this.searchIndex.get(a.id)!.includes(w)))
       : this.appointments;
     // En yeni tarih üstte
     this.allFiltered = [...list].sort((a, b) => b.date.localeCompare(a.date));
-    this.phoneLimit = 30;
   }
 
   private buildActions(app: Appointment): RowAction[] {

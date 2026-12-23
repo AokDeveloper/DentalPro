@@ -1,0 +1,87 @@
+<!-- FOTOĞRAF YÜKLEME -->
+<p-dialog [header]="'Fotoğraf yükle: ' + uploadName" [(visible)]="uploadVisible" [modal]="true" [style]="{ width: '40rem' }"
+          [breakpoints]="{ '960px': '90vw' }" [draggable]="false" [resizable]="false">
+    <app-image-upload *ngIf="uploadVisible" [patientId]="uploadId"></app-image-upload>
+</p-dialog>
+
+<!-- HASTA KARTI -->
+<p-dialog header="Hasta kartı" [(visible)]="visible" [modal]="true" [style]="{ width: '52rem' }" [breakpoints]="{ '960px': '92vw' }"
+          [draggable]="false" [resizable]="false" [dismissableMask]="true" styleClass="ol-patient-dialog">
+
+    <div class="flex justify-content-center p-5" *ngIf="loading">
+        <i class="pi pi-spin pi-spinner text-primary" style="font-size: 2rem;" aria-label="Yükleniyor"></i>
+    </div>
+
+    <ol-load-error *ngIf="error" text="Hasta kartı yüklenemedi" (retry)="open(patientId)"></ol-load-error>
+
+    <ng-container *ngIf="!loading && patient as p">
+        <div class="ol-patient-head">
+            <span class="ol-avatar ol-avatar-lg">
+                <img *ngIf="p.profilePhotoUrl; else noPhoto" [src]="p.profilePhotoUrl" alt="Profil fotoğrafı" />
+                <ng-template #noPhoto><span aria-hidden="true">{{ initials(p.firstName + ' ' + p.lastName) }}</span></ng-template>
+            </span>
+            <div class="ol-patient-head-text">
+                <h2>{{ p.firstName }} {{ p.lastName }}</h2>
+                <span class="ol-muted">{{ p.birthDate | ageFormat }}, TC {{ p.tckn }}</span>
+                <button *ngIf="p.profilePhotoId" pButton type="button" icon="pi pi-trash" label="Profil fotoğrafını sil"
+                        class="p-button-text p-button-danger p-button-sm ol-photo-delete" (click)="deleteProfilePhoto()"></button>
+            </div>
+        </div>
+
+        <nav class="ol-quick" *ngIf="isPhone()" aria-label="Kısayollar">
+            <a [href]="callLink(p.phoneNumber)"><i class="pi pi-phone" aria-hidden="true"></i>Ara</a>
+            <a *ngIf="whatsAppChat(p.phoneNumber) as chat" [href]="chat" target="_blank" rel="noopener noreferrer"><i class="pi pi-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+            <a routerLink="/appointments/create" [queryParams]="{ patientId: p.id }"><i class="pi pi-calendar-plus" aria-hidden="true"></i>Randevu</a>
+            <button type="button" (click)="openUpload(p.id, p.firstName + ' ' + p.lastName)"><i class="pi pi-camera" aria-hidden="true"></i>Fotoğraf</button>
+        </nav>
+
+        <div class="ol-patient-grid">
+            <section aria-labelledby="pd-info">
+                <h3 id="pd-info">Bilgiler</h3>
+                <dl class="ol-facts">
+                    <div><dt>Telefon</dt><dd><a [href]="callLink(p.phoneNumber)" class="ol-tabular">{{ p.phoneNumber }}</a></dd></div>
+                    <div><dt>Doğum tarihi</dt><dd class="ol-tabular">{{ p.birthDate | date:'d MMMM y':undefined:'tr' }}</dd></div>
+                    <div><dt>Danışman</dt><dd>{{ p.supervisorFullName || 'Atanmamış' }}</dd></div>
+                    <div><dt>Tamamlanan işlem</dt><dd class="ol-tabular">{{ historyLoading ? '…' : historyError ? '—' : history.length }}</dd></div>
+                    <div *ngIf="history.length"><dt>Son işlem</dt><dd class="ol-tabular">{{ history[0].date | date:'d MMMM y':undefined:'tr' }}</dd></div>
+                </dl>
+
+                <h4>Etiketler</h4>
+                <div class="ol-chips" *ngIf="p.categories?.length; else noCats">
+                    <span class="ol-chip" *ngFor="let cat of p.categories">{{ cat.name }}</span>
+                </div>
+                <ng-template #noCats><p class="ol-muted">Etiket eklenmemiş.</p></ng-template>
+
+                <h4>Hasta notu</h4>
+                <p class="ol-patient-note" *ngIf="p.patientNotes; else noNote">{{ p.patientNotes }}</p>
+                <ng-template #noNote><p class="ol-muted">Not yazılmamış.</p></ng-template>
+            </section>
+
+            <section aria-labelledby="pd-history">
+                <h3 id="pd-history">Tamamlanan işlemler</h3>
+                <div *ngIf="historyLoading" class="ol-muted"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Yükleniyor</div>
+                <ol-load-error *ngIf="historyError" text="İşlem geçmişi yüklenemedi" (retry)="loadHistory()"></ol-load-error>
+                <ol class="ol-wire-list" *ngIf="!historyLoading && history.length">
+                    <li *ngFor="let record of history">
+                        <span class="ol-wire-date">{{ record.date | date:'d MMM y':undefined:'tr' }}<small>{{ record.date | date:'HH:mm' }}</small></span>
+                        <ol-status-badge [status]="completedStatus" [markerOnly]="true"></ol-status-badge>
+                        <span class="ol-wire-note" [class.ol-muted]="!record.completionNotes">{{ record.completionNotes || 'Not yazılmamış' }}</span>
+                    </li>
+                </ol>
+                <ol-empty-state *ngIf="!historyLoading && !historyError && !history.length" [compact]="true" title="Henüz tamamlanan işlem yok"
+                                message="Randevular tamamlandıkça notlarıyla birlikte burada sıralanır."></ol-empty-state>
+            </section>
+        </div>
+    </ng-container>
+
+    <ng-template pTemplate="footer">
+        <div class="ol-dialog-actions" *ngIf="patient as p">
+            <button pButton type="button" class="p-button-text p-button-secondary" icon="pi pi-images" label="Önce / sonra"
+                    [routerLink]="['/patients/presentation', p.id]"></button>
+            <button *ngIf="!isPhone()" pButton type="button" class="ol-btn-ink p-button-outlined" icon="pi pi-camera" label="Fotoğraf yükle"
+                    (click)="openUpload(p.id, p.firstName + ' ' + p.lastName)"></button>
+            <button pButton type="button" class="ol-btn-ink" icon="pi pi-pencil" label="Bilgileri düzenle"
+                    [routerLink]="['/patients/edit', p.id]"></button>
+        </div>
+    </ng-template>
+</p-dialog>

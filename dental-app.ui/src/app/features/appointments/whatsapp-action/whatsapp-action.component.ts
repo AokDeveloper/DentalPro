@@ -6,7 +6,8 @@ import { MessageService } from 'primeng/api';
 
 import { AppointmentService } from '../services/appointment.service';
 import { Appointment, AppointmentMessageType } from '../../../core/models/appointment';
-import { OPENS_DESKTOP_APP, messageOpenedAt, whatsAppLink } from '../../../core/utils/appointment-messages';
+import { messageOpenedAt, whatsAppLink } from '../../../core/utils/appointment-messages';
+import { OPENS_DESKTOP_APP } from '../../../core/utils/phone';
 import { toLocalIso } from '../../../core/utils/date-time';
 import { getErrorMessage } from '../../../core/utils/http-error';
 

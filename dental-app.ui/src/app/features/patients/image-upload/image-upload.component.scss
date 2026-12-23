@@ -11,3 +11,16 @@
 }
 .ol-drop-filled { border-style: solid; border-color: var(--ol-line); background: var(--ol-surface); }
 .ol-drop-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; strong { overflow-wrap: anywhere; } }
+
+// Telefonda büyük önizleme ve iki düğme: kamera, galeri
+.ol-photo { display: block; width: 100%; max-height: 38vh; object-fit: contain; border-radius: var(--ol-radius); background: #0E1020; }
+.ol-photo-sources {
+  display: grid; grid-template-columns: 1fr 1fr; gap: .5rem;
+  label {
+    display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding: .5rem;
+    border: 1.5px solid var(--ol-bracket-border); border-radius: var(--ol-radius); font-weight: 600; color: var(--ol-text); cursor: pointer;
+    &:active { background: var(--ol-ground); }
+    &:focus-within { outline: 2px solid var(--ol-primary); outline-offset: 2px; }
+  }
+  .pi { font-size: 1.15rem; color: var(--ol-primary); }
+}

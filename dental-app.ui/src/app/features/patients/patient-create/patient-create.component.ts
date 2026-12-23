@@ -26,6 +26,8 @@ import { tcknError } from '../../../core/utils/text';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
+import { PhoneDateComponent } from '../../../shared/phone-date/phone-date.component';
+import { AgeFormatPipe } from '../../../pipes/age-format.pipe';
 
 type RequiredField = 'firstName' | 'lastName' | 'tckn' | 'birthDate' | 'phoneNumber';
 
@@ -46,7 +48,9 @@ type RequiredField = 'firstName' | 'lastName' | 'tckn' | 'birthDate' | 'phoneNum
     InputTextareaModule,
     PageHeaderComponent,
     EmptyStateComponent,
-    LoadErrorComponent
+    LoadErrorComponent,
+    PhoneDateComponent,
+    AgeFormatPipe
   ],
   templateUrl: './patient-create.component.html'
 })

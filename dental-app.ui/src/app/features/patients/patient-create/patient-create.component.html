@@ -36,10 +36,15 @@
 
                 <div class="ol-field">
                     <label for="birthDate">Doğum tarihi<span class="ol-req" aria-hidden="true">*</span></label>
-                    <p-calendar inputId="birthDate" name="birthDate" [(ngModel)]="patientModel.birthDate" [showIcon]="true" dateFormat="dd.mm.yy"
-                                placeholder="gg.aa.yyyy" [maxDate]="today" [monthNavigator]="true" [yearNavigator]="true" yearRange="1900:2030"
-                                [touchUI]="isPhone()" appendTo="body" [class.ng-invalid]="missing('birthDate')" [class.ng-dirty]="missing('birthDate')"></p-calendar>
-                    <small class="ol-field-error" *ngIf="missing('birthDate')">Doğum tarihini seçin.</small>
+                    <ol-phone-date *ngIf="isPhone(); else birthCalendar" inputId="birthDate" [(value)]="patientModel.birthDate" [typed]="true" [max]="today"
+                                   [invalid]="missing('birthDate')"></ol-phone-date>
+                    <ng-template #birthCalendar>
+                        <p-calendar inputId="birthDate" name="birthDate" [(ngModel)]="patientModel.birthDate" [showIcon]="true" dateFormat="dd.mm.yy"
+                                    placeholder="gg.aa.yyyy" [maxDate]="today" [monthNavigator]="true" [yearNavigator]="true" yearRange="1900:2030"
+                                    appendTo="body" [class.ng-invalid]="missing('birthDate')" [class.ng-dirty]="missing('birthDate')"></p-calendar>
+                    </ng-template>
+                    <small class="ol-field-error" *ngIf="missing('birthDate')">{{ isPhone() ? 'Doğum tarihini gün, ay ve yıl olarak yazın.' : 'Doğum tarihini seçin.' }}</small>
+                    <small class="ol-hint" *ngIf="isPhone() && patientModel.birthDate">{{ patientModel.birthDate | ageFormat }}</small>
                 </div>
             </div>
         </section>
@@ -69,12 +74,16 @@
             <div class="ol-form-grid">
                 <div class="ol-field ol-span-2">
                     <label for="categories">Etiketler</label>
-                    <p-multiSelect inputId="categories" name="categories" [options]="groupedCategories" [(ngModel)]="patientModel.selectedCategoryIds"
+                    <p-multiSelect #tags inputId="categories" name="categories" [options]="groupedCategories" [(ngModel)]="patientModel.selectedCategoryIds"
                                    [group]="true" optionGroupLabel="groupName" optionGroupChildren="items" optionLabel="name" optionValue="id"
-                                   placeholder="Tedavi türü, durum veya rahatsızlık seçin" scrollHeight="250px" display="chip"
-                                   [filter]="true" filterPlaceholder="Etiket ara" [disabled]="listsLoading" appendTo="body">
+                                   [placeholder]="isPhone() ? 'Etiket seçin' : 'Tedavi türü, durum veya rahatsızlık seçin'" scrollHeight="250px" display="chip" [maxSelectedLabels]="99"
+                                   [filter]="true" filterPlaceHolder="Etiket ara" [autofocusFilter]="!isPhone()" [showToggleAll]="!isPhone()"
+                                   [disabled]="listsLoading" appendTo="body">
                         <ng-template let-group pTemplate="group">
                             <span class="font-semibold">{{ group.groupName }}</span>
+                        </ng-template>
+                        <ng-template pTemplate="footer">
+                            <div class="ol-list-done"><button pButton type="button" label="Tamam" (click)="tags.hide()"></button></div>
                         </ng-template>
                     </p-multiSelect>
                 </div>

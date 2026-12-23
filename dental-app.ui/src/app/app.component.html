@@ -2,4 +2,4 @@
 
 <!-- Tüm ekranların bildirimleri ve onay soruları (MessageService, ConfirmationService) -->
 <p-toast [breakpoints]="{ '640px': { width: 'calc(100vw - 1.5rem)', left: '0.75rem', right: '0.75rem' } }"></p-toast>
-<p-confirmDialog [style]="{ width: '28rem' }" [breakpoints]="{ '640px': 'calc(100vw - 1.5rem)' }"></p-confirmDialog>
+<p-confirmDialog [style]="{ width: '28rem' }" [position]="isPhone() ? 'bottom' : 'center'"></p-confirmDialog>

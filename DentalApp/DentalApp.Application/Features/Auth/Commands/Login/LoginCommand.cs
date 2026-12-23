@@ -12,11 +12,16 @@ using System.Threading.Tasks;
 
 namespace DentalApp.Application.Features.Auth.Commands.Login
 {
-    public record LoginCommand(string Email, string Password) : IRequest<LoginResponse>;
+    // OnPhone: kişisel telefondan girildi, oturum gün boyu açık kalır
+    public record LoginCommand(string Email, string Password, bool OnPhone = false) : IRequest<LoginResponse>;
     public record LoginResponse(string Token, string FullName);
 
     public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
     {
+        private static readonly TimeSpan PhoneSession = TimeSpan.FromHours(12);
+        // Klinikteki bilgisayar ve tablet ortak kullanılabilir, başında kimse yokken uzun süre açık kalmasın
+        private static readonly TimeSpan SharedSession = TimeSpan.FromMinutes(30);
+
         private readonly UserManager<AppUser> _userManager;
         private readonly IJwtTokenGenerator _jwtTokenGenerator;
 
@@ -53,7 +58,7 @@ namespace DentalApp.Application.Features.Auth.Commands.Login
             string doctorId = doctor != null ? doctor.Id.ToString() : null;
 
             // 3. BULUNAN DOKTOR ID'SİNİ TOKEN ÜRETİCİSİNE GÖNDERİYORUZ
-            var token = _jwtTokenGenerator.GenerateToken(user, await _userManager.GetRolesAsync(user), doctorId);
+            var token = _jwtTokenGenerator.GenerateToken(user, await _userManager.GetRolesAsync(user), request.OnPhone ? PhoneSession : SharedSession, doctorId);
 
             return new LoginResponse(token, user.FullName);
         }

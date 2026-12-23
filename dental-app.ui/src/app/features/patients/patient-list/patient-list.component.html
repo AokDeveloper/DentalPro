@@ -1,11 +1,11 @@
 <ol-page-header title="Hastalar" [subtitle]="loading || loadError ? null : patients.length + ' kayıtlı hasta'">
-    <button actions pButton type="button" icon="pi pi-plus" label="Yeni hasta" routerLink="/patients/create"></button>
+    <button actions pButton type="button" class="ol-fab" icon="pi pi-plus" label="Yeni hasta" routerLink="/patients/create"></button>
 </ol-page-header>
 
 <div class="ol-toolbar" *ngIf="patients.length || query">
     <span class="ol-search">
         <i class="pi pi-search" aria-hidden="true"></i>
-        <input pInputText type="search" [(ngModel)]="query" (ngModelChange)="applyFilter()" placeholder="Ad, telefon veya TC kimlik no"
+        <input pInputText type="search" [(ngModel)]="query" (ngModelChange)="onSearch()" placeholder="Ad, telefon veya TC kimlik no"
                aria-label="Hasta ara" autocomplete="off" enterkeyhint="search" />
     </span>
     <span class="ol-muted" *ngIf="query" aria-live="polite">{{ filtered.length }} hasta bulundu</span>
@@ -31,7 +31,7 @@
         <ng-template pTemplate="body" let-patient>
             <tr>
                 <td>
-                    <button type="button" class="ol-patient-cell" (click)="openDetailDialog(patient.id)">
+                    <button type="button" class="ol-patient-cell" (click)="patientCard.open(patient.id)">
                         <span class="ol-avatar" aria-hidden="true">{{ initials(patient.fullName) }}</span>
                         <span class="ol-patient-cell-text">
                             <strong>{{ patient.fullName }}</strong>
@@ -50,7 +50,7 @@
                 </td>
                 <td class="ol-tabular white-space-nowrap">{{ patient.birthDate | ageFormat }}</td>
                 <td class="text-right">
-                    <ol-row-actions [actions]="rowActions.get(patient.id) ?? []"></ol-row-actions>
+                    <ol-row-actions [actions]="rowActions.get(patient.id) ?? []" [title]="patient.fullName"></ol-row-actions>
                 </td>
             </tr>
         </ng-template>
@@ -77,7 +77,7 @@
 
     <ul class="ol-card-list" *ngIf="!loading && filtered.length">
         <li class="ol-list-card" *ngFor="let patient of filtered | slice:0:phoneLimit">
-            <button type="button" class="ol-list-card-main" (click)="openDetailDialog(patient.id)">
+            <button type="button" class="ol-list-card-main" (click)="patientCard.open(patient.id)">
                 <span class="ol-avatar" aria-hidden="true">{{ initials(patient.fullName) }}</span>
                 <span class="ol-list-card-text">
                     <strong>{{ patient.fullName }}</strong>
@@ -88,99 +88,20 @@
                     </span>
                 </span>
             </button>
-            <ol-row-actions [actions]="rowActions.get(patient.id) ?? []" [inline]="0"></ol-row-actions>
+            <ol-row-actions [actions]="rowActions.get(patient.id) ?? []" [title]="patient.fullName" [inline]="0"></ol-row-actions>
         </li>
     </ul>
 
     <button *ngIf="filtered.length > phoneLimit" pButton type="button" class="p-button-text w-full mt-2"
-            [label]="'Daha fazla göster (' + (filtered.length - phoneLimit) + ' hasta daha)'" (click)="phoneLimit = phoneLimit + 25"></button>
+            [label]="'Daha fazla göster (' + (filtered.length - phoneLimit) + ' hasta daha)'" (olReached)="phoneLimit = phoneLimit + 25" (click)="phoneLimit = phoneLimit + 25"></button>
 
-    <ng-container *ngIf="!loading && !filtered.length">
-        <ol-empty-state *ngIf="query; else noPatientsPhone" title="Bu aramayla eşleşen hasta yok"
+    <div class="ol-panel" *ngIf="!loading && !filtered.length">
+        <ol-empty-state *ngIf="query; else noPatientsPhone" [compact]="true" title="Bu aramayla eşleşen hasta yok"
                         message="Adı, telefonu veya TC kimlik numarasını farklı yazmayı deneyin."></ol-empty-state>
         <ng-template #noPatientsPhone>
             <ol-empty-state title="Henüz kayıtlı hasta yok" message="İlk hastayı kaydettiğinizde burada listelenir."></ol-empty-state>
         </ng-template>
-    </ng-container>
+    </div>
 </ng-container>
 
-<!-- FOTOĞRAF YÜKLEME -->
-<p-dialog [header]="'Fotoğraf yükle: ' + uploadPatientName" [(visible)]="uploadDialogVisible" [modal]="true" [style]="{ width: '40rem' }"
-          [breakpoints]="{ '960px': '90vw' }" [draggable]="false" [resizable]="false">
-    <app-image-upload *ngIf="uploadDialogVisible" [patientId]="selectedPatientIdForUpload"></app-image-upload>
-</p-dialog>
-
-<!-- HASTA KARTI -->
-<p-dialog header="Hasta kartı" [(visible)]="detailDialogVisible" [modal]="true" [style]="{ width: '52rem' }" [breakpoints]="{ '960px': '92vw' }"
-          [draggable]="false" [resizable]="false" [dismissableMask]="true" styleClass="ol-patient-dialog">
-
-    <div class="flex justify-content-center p-5" *ngIf="detailLoading">
-        <i class="pi pi-spin pi-spinner text-primary" style="font-size: 2rem;" aria-label="Yükleniyor"></i>
-    </div>
-
-    <ol-load-error *ngIf="detailError" text="Hasta kartı yüklenemedi" (retry)="openDetailDialog(detailPatientId)"></ol-load-error>
-
-    <ng-container *ngIf="!detailLoading && selectedPatientDetail as p">
-        <div class="ol-patient-head">
-            <span class="ol-avatar ol-avatar-lg">
-                <img *ngIf="p.profilePhotoUrl; else noPhoto" [src]="p.profilePhotoUrl" alt="Profil fotoğrafı" />
-                <ng-template #noPhoto><span aria-hidden="true">{{ initials(p.firstName + ' ' + p.lastName) }}</span></ng-template>
-            </span>
-            <div class="ol-patient-head-text">
-                <h2>{{ p.firstName }} {{ p.lastName }}</h2>
-                <span class="ol-muted">{{ p.birthDate | ageFormat }}, TC {{ p.tckn }}</span>
-                <button *ngIf="p.profilePhotoId" pButton type="button" icon="pi pi-trash" label="Profil fotoğrafını sil"
-                        class="p-button-text p-button-danger p-button-sm ol-photo-delete" (click)="deleteProfilePhoto()"></button>
-            </div>
-        </div>
-
-        <div class="ol-patient-grid">
-            <section aria-labelledby="pd-info">
-                <h3 id="pd-info">Bilgiler</h3>
-                <dl class="ol-facts">
-                    <div><dt>Telefon</dt><dd><a [href]="'tel:' + p.phoneNumber" class="ol-tabular">{{ p.phoneNumber }}</a></dd></div>
-                    <div><dt>Doğum tarihi</dt><dd class="ol-tabular">{{ p.birthDate | date:'d MMMM y':undefined:'tr' }}</dd></div>
-                    <div><dt>Danışman</dt><dd>{{ p.supervisorFullName || 'Atanmamış' }}</dd></div>
-                    <div><dt>Tamamlanan işlem</dt><dd class="ol-tabular">{{ appointmentsLoading ? '…' : historyError ? '—' : historyRecords.length }}</dd></div>
-                    <div *ngIf="historyRecords.length"><dt>Son işlem</dt><dd class="ol-tabular">{{ historyRecords[0].date | date:'d MMMM y':undefined:'tr' }}</dd></div>
-                </dl>
-
-                <h4>Etiketler</h4>
-                <div class="ol-chips" *ngIf="p.categories?.length; else noCats">
-                    <span class="ol-chip" *ngFor="let cat of p.categories">{{ cat.name }}</span>
-                </div>
-                <ng-template #noCats><p class="ol-muted">Etiket eklenmemiş.</p></ng-template>
-
-                <h4>Hasta notu</h4>
-                <p class="ol-patient-note" *ngIf="p.patientNotes; else noNote">{{ p.patientNotes }}</p>
-                <ng-template #noNote><p class="ol-muted">Not yazılmamış.</p></ng-template>
-            </section>
-
-            <section aria-labelledby="pd-history">
-                <h3 id="pd-history">Tamamlanan işlemler</h3>
-                <div *ngIf="appointmentsLoading" class="ol-muted"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Yükleniyor</div>
-                <ol-load-error *ngIf="historyError" text="İşlem geçmişi yüklenemedi" (retry)="loadHistory()"></ol-load-error>
-                <ol class="ol-wire-list" *ngIf="!appointmentsLoading && historyRecords.length">
-                    <li *ngFor="let record of historyRecords">
-                        <span class="ol-wire-date">{{ record.date | date:'d MMM y':undefined:'tr' }}<small>{{ record.date | date:'HH:mm' }}</small></span>
-                        <ol-status-badge [status]="completedStatus" [markerOnly]="true"></ol-status-badge>
-                        <span class="ol-wire-note" [class.ol-muted]="!record.completionNotes">{{ record.completionNotes || 'Not yazılmamış' }}</span>
-                    </li>
-                </ol>
-                <ol-empty-state *ngIf="!appointmentsLoading && !historyError && !historyRecords.length" [compact]="true" title="Henüz tamamlanan işlem yok"
-                                message="Randevular tamamlandıkça notlarıyla birlikte burada sıralanır."></ol-empty-state>
-            </section>
-        </div>
-    </ng-container>
-
-    <ng-template pTemplate="footer">
-        <div class="ol-dialog-actions" *ngIf="selectedPatientDetail as p">
-            <button pButton type="button" class="p-button-text p-button-secondary" icon="pi pi-images" label="Önce / sonra"
-                    [routerLink]="['/patients/presentation', p.id]"></button>
-            <button pButton type="button" class="ol-btn-ink p-button-outlined" icon="pi pi-camera" label="Fotoğraf yükle"
-                    (click)="detailDialogVisible = false; openUploadDialog(p.id, p.firstName + ' ' + p.lastName)"></button>
-            <button pButton type="button" class="ol-btn-ink" icon="pi pi-pencil" label="Bilgileri düzenle"
-                    [routerLink]="['/patients/edit', p.id]"></button>
-        </div>
-    </ng-template>
-</p-dialog>
+<app-patient-card #patientCard></app-patient-card>

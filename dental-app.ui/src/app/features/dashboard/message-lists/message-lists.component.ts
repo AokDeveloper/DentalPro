@@ -3,8 +3,9 @@ import { CommonModule } from '@angular/common';
 
 import { Appointment, AppointmentMessageType, FirstMessageReason } from '../../../core/models/appointment';
 import { dayBeforeMessage, firstMessagePending, messageOpenedAt } from '../../../core/utils/appointment-messages';
-import { isSameDay, toTimeLabel } from '../../../core/utils/date-time';
+import { isSameDay, toLocalIso, toTimeLabel } from '../../../core/utils/date-time';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { onReturn } from '../../../core/utils/resume';
 import { AppointmentService } from '../../appointments/services/appointment.service';
 import { WhatsAppActionComponent } from '../../appointments/whatsapp-action/whatsapp-action.component';
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
@@ -48,7 +49,9 @@ export class MessageListsComponent implements OnInit, OnDestroy {
   private loadedAt = new Date();
   private clock?: ReturnType<typeof setInterval>;
 
-  constructor(private appointmentService: AppointmentService) {}
+  constructor(private appointmentService: AppointmentService) {
+    onReturn(() => { if (!this.openedHere) this.load(true); });
+  }
 
   ngOnInit() {
     this.load();
@@ -59,7 +62,9 @@ export class MessageListsComponent implements OnInit, OnDestroy {
     if (this.clock) clearInterval(this.clock);
   }
 
-  load() {
+  /** quiet: listeler yerinde dururken arkada yenilenir, yenilenemezse eskisi kalır */
+  load(quiet = false) {
+    quiet &&= !this.error && !this.loading;
     this.loadedAt = new Date();
     this.loading ||= this.error;
     this.error = false;
@@ -72,13 +77,19 @@ export class MessageListsComponent implements OnInit, OnDestroy {
         this.lists[1].items = tomorrow.map(a => byId.get(a.id) ?? a);
         this.loading = false;
       },
-      error: () => { this.error = true; this.loading = false; }
+      error: () => { this.error = !quiet; this.loading = false; }
     });
   }
 
   /** Hata iki listede birden yazar, ikisi için tek istek yeter */
   retry() {
     if (this.error) this.load();
+  }
+
+  /** Listeler yüklendikten sonra buradan mesaj açıldıysa satırı yerinde kalmalı, işaret geri alınabilsin */
+  private get openedHere(): boolean {
+    const loadedAt = toLocalIso(this.loadedAt);
+    return this.lists.some(list => list.items.some(a => (messageOpenedAt(a, this.typeOf(list, a)) ?? '') > loadedAt));
   }
 
   /** Uygulama gece boyunca açık kaldıysa "yarın" değişmiştir. Aynı gün içinde liste yerinde kalır, işaret geri alınabilsin. */

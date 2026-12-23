@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { NgIf } from '@angular/common';
 
 /**
- * Ekranın başlığı, kısa açıklaması ve sağdaki düğmeleri.
+ * Ekranın başlığı, kısa açıklaması ve sağdaki düğmeleri. Telefonda başlık üst barda, logonun yerinde durur (styles/_shell.scss).
  * <ol-page-header title="Hastalar" subtitle="128 kayıtlı hasta">
  *   <button actions pButton label="Yeni hasta"></button>
  * </ol-page-header>
@@ -25,14 +25,18 @@ import { NgIf } from '@angular/common';
     p { margin: .25rem 0 0; color: var(--ol-text-secondary); font-size: 1rem; line-height: 1.4; }
     .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
     .actions:empty { display: none; }
-    @media (max-width: 575.98px) {
+    @media (max-width: 767.98px) {
+      :host { margin-bottom: 1rem; }
       h1 { font-size: 1.5rem; }
       .actions { width: 100%; }
       :host ::ng-deep .actions > * { flex: 1 1 auto; }
     }
-  `]
+  `],
+  host: { '[class.ol-bar-title]': 'inBar' }
 })
 export class PageHeaderComponent {
   @Input({ required: true }) title!: string;
   @Input() subtitle?: string | null;
+  /** Telefonda başlık üst bara taşınır; ana sayfada logo kaldığı için selamlama sayfanın içinde durur */
+  @Input() inBar = true;
 }

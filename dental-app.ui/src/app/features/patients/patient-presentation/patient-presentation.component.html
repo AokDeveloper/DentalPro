@@ -1,7 +1,7 @@
 <a class="ol-back" routerLink="/patients"><i class="pi pi-arrow-left" aria-hidden="true"></i>Hastalar</a>
 
 <ol-page-header [title]="patientName || 'Önce / sonra'" [subtitle]="patientName ? 'Önce / sonra karşılaştırması' : null">
-    <button actions *ngIf="loading || presentationCount" pButton type="button" class="ol-btn-ink p-button-outlined" icon="pi pi-camera" label="Fotoğraf yükle" (click)="uploadDialogVisible = true"></button>
+    <button actions *ngIf="loading || presentationCount" pButton type="button" class="ol-fab ol-btn-ink" [class.p-button-outlined]="!isPhone()" icon="pi pi-camera" label="Fotoğraf yükle" (click)="uploadDialogVisible = true"></button>
 </ol-page-header>
 
 <div *ngIf="loading" class="ol-muted p-3"><i class="pi pi-spin pi-spinner mr-2" aria-hidden="true"></i>Fotoğraflar yükleniyor</div>
@@ -68,7 +68,7 @@
 
             <!-- Kaydırarak: önceki fotoğraf soldan, çizgi sürüklendikçe açılır -->
             <app-compare-slider *ngIf="mode === 'slider' && canCompare" [beforeUrl]="before!.imageUrl" [afterUrl]="after!.imageUrl"
-                                [beforeLabel]="'Önce, ' + dateLabel(before!)" [afterLabel]="'Sonra, ' + dateLabel(after!)"></app-compare-slider>
+                                [beforeLabel]="'Önce, ' + dateLabel(before!, monthStyle)" [afterLabel]="'Sonra, ' + dateLabel(after!, monthStyle)"></app-compare-slider>
         </section>
     </ng-template>
 </ng-container>
@@ -80,8 +80,11 @@
         <button *ngIf="img && (side === 'Önce' || img !== before)" pButton type="button" class="p-button-text p-button-danger p-button-sm ol-shot-delete"
                 icon="pi pi-trash" [attr.aria-label]="side + ' fotoğrafını sil'" title="Fotoğrafı sil" (click)="deleteImage(img)"></button>
     </figcaption>
-    <div class="ol-shot-frame">
-        <p-image *ngIf="img" [src]="img.imageUrl" [alt]="side + ', ' + dateLabel(img)" [preview]="true"></p-image>
+    <div class="ol-shot-frame" *ngIf="img">
+        <button *ngIf="isPhone(); else desktopImage" type="button" class="ol-shot-open" (click)="openViewer(viewer, img)">
+            <img [src]="img.imageUrl" [alt]="side + ', ' + dateLabel(img) + ', büyütmek için dokunun'" />
+        </button>
+        <ng-template #desktopImage><p-image [src]="img.imageUrl" [alt]="side + ', ' + dateLabel(img)" [preview]="true"></p-image></ng-template>
     </div>
     <p class="ol-shot-note" *ngIf="img?.notes">{{ img.notes }}</p>
 </ng-template>
@@ -90,3 +93,5 @@
           [breakpoints]="{ '960px': '90vw' }" [draggable]="false" [resizable]="false">
     <app-image-upload *ngIf="uploadDialogVisible" [patientId]="patientId" (uploaded)="onUploaded($event)"></app-image-upload>
 </p-dialog>
+
+<app-photo-viewer #viewer></app-photo-viewer>

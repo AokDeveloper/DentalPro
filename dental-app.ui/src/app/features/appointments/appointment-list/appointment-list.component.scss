@@ -19,8 +19,10 @@
 .ol-name-cell { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; white-space: nowrap; }
 .ol-note-cell { max-width: 24rem; > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 
+// Hafta, telefon: seçilen günün altında boş saatler
+.ol-week-phone { min-height: 60vh; h3 { margin: 1.5rem 0 .6rem; font-size: 1rem; font-weight: 650; } }
+
 @media (max-width: 767.98px) {
-  .ol-new-appt { order: -1; }
   .ol-today-wire { padding: .75rem .5rem .25rem; }
   .ol-appt-side { flex-direction: column; align-items: flex-end; gap: .2rem; }
 }

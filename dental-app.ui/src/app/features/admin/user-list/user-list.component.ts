@@ -5,6 +5,7 @@ import { MessageService } from 'primeng/api';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { ManagedUser, ManagedUsers } from '../../../core/models/managed-user';
+import { callLink } from '../../../core/utils/phone';
 import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-actions.component';
 import { PasswordResetComponent } from '../password-reset/password-reset.component';
 import { RegistrationFormComponent } from '../registration-form/registration-form.component';
@@ -28,6 +29,7 @@ export class UserListComponent implements OnInit {
   /** İlk yükleme bitene kadar null */
   users: ManagedUsers | null = null;
   activeRows: ActiveUserRow[] = [];
+  readonly callLink = callLink;
   loadError = false;
 
   /** Doktor bilgileri ya da yeni şifre formu açık olan kullanıcı, ikisinden aynı anda en fazla biri açıktır */

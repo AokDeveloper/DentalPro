@@ -35,7 +35,8 @@ app-open-tasks { grid-area: tasks; }
 }
 @media (min-width: 1100px) and (max-width: 1279.98px) { .ol-stat { padding: 1rem; } .ol-stat-title { font-size: .95rem; } .ol-stat-hint { display: none; } }
 @media (max-width: 767.98px) {
-  .ol-stat { padding: .9rem 1rem; }
+  .ol-stat { padding: .85rem .9rem; }
+  .ol-stat-title { font-size: .92rem; }
   .ol-stat-value { font-size: 1.85rem; }
   .ol-stat-hint { display: none; }
 }

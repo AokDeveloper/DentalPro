@@ -24,12 +24,12 @@
                 <span class="ol-muted ol-tabular">{{ users.active.length }} kullanıcı</span>
             </header>
             <ul>
-                <li class="row" *ngFor="let user of activeRows; trackBy: trackById">
+                <li class="row user" *ngFor="let user of activeRows; trackBy: trackById">
                     <span class="name">
                         <strong>{{ user.fullName }}</strong>
                         <span class="ol-muted">{{ user.email }}</span>
                         <ng-container *ngIf="user.doctor as doctor; else noDoctor">
-                            <a class="ol-muted ol-tabular" *ngIf="doctor.phoneNumber; else noPhone" [href]="'tel:' + doctor.phoneNumber">{{ doctor.phoneNumber }}</a>
+                            <a class="ol-muted ol-tabular ol-tap" *ngIf="doctor.phoneNumber; else noPhone" [href]="callLink(doctor.phoneNumber)">{{ doctor.phoneNumber }}</a>
                             <ng-template #noPhone><span class="ol-muted">Telefon yok</span></ng-template>
                         </ng-container>
                         <ng-template #noDoctor><span class="missing">Doktor kaydı yok, hasta ve randevu göremez</span></ng-template>
@@ -42,7 +42,7 @@
                         <!-- Admin kendi şifresini, eskisini yazarak profil menüsünden değiştirir -->
                         <button pButton type="button" class="p-button-text p-button-secondary" label="Şifre sıfırla"
                                 [class.unavailable]="user.id === currentUserId || resetting === user.id" (click)="openPasswordReset(user)"></button>
-                        <ol-row-actions [actions]="user.actions" [class.unavailable]="!user.doctor || editing === user.id"></ol-row-actions>
+                        <ol-row-actions [actions]="user.actions" [title]="user.fullName" [class.unavailable]="!user.doctor || editing === user.id"></ol-row-actions>
                     </span>
                     <app-password-reset *ngIf="resetting === user.id" [user]="user" (completed)="onPasswordReset(user)" (closed)="resetting = null"></app-password-reset>
                 </li>
