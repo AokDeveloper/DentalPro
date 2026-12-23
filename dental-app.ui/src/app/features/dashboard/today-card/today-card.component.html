@@ -1,6 +1,6 @@
 <header class="ol-card-head">
     <h2 id="dash-today">Bugün</h2>
-    <span class="ol-muted" *ngIf="!appointmentsLoading && today.length">{{ today.length }} randevu, {{ finishedCount }} tamamlandı</span>
+    <span class="ol-muted ol-card-sub" *ngIf="!appointmentsLoading && today.length">{{ today.length }} randevu, {{ finishedCount }} tamamlandı</span>
     <a routerLink="/appointments" (click)="openToday()">Randevulara git</a>
 </header>
 

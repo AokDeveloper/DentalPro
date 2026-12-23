@@ -6,7 +6,6 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { DropdownModule } from 'primeng/dropdown';
 import { ImageModule } from 'primeng/image';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { TreatmentImageService } from '../services/treatment-image.service';
@@ -19,6 +18,7 @@ import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.com
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { ImageUploadComponent } from '../image-upload/image-upload.component';
 import { CompareSliderComponent } from '../compare-slider/compare-slider.component';
+import { SHEET_DIALOG } from '../../../shared/sheet/phone-sheet.directive';
 
 type CompareMode = 'side' | 'slider';
 
@@ -34,7 +34,7 @@ const SHORT_LABELS: Record<number, string> = {
   selector: 'app-patient-presentation',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, RouterModule, DropdownModule, ImageModule, ButtonModule, DialogModule,
+    CommonModule, FormsModule, RouterModule, DropdownModule, ImageModule, ButtonModule, SHEET_DIALOG,
     PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, ImageUploadComponent, CompareSliderComponent
   ],
   templateUrl: './patient-presentation.component.html',

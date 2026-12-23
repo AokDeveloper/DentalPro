@@ -7,7 +7,17 @@ import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.
 
 /** Bir gündeki satır: randevu ya da (istenirse) randevu verilebilecek boş yarım saat */
 export type WeekEntry = { kind: 'appt'; time: string; app: Appointment } | { kind: 'free'; time: string };
-export interface WeekDay { date: Date; isToday: boolean; isPast: boolean; count: number; entries: WeekEntry[] }
+export interface WeekDay {
+  date: Date;
+  isToday: boolean;
+  isPast: boolean;
+  count: number;
+  entries: WeekEntry[];
+  /** Randevu verilebilecek boş yarım saatler, ör. "10:30" */
+  free: string[];
+  /** Mesainin dolu kısmı, 0 ile 1 arası */
+  load: number;
+}
 
 /**
  * Haftanın iş günleri: geniş ekranda beş sütun, daha darda alt alta.

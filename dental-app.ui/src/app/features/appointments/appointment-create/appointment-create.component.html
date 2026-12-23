@@ -12,14 +12,14 @@
                 <label for="patient">Hasta<span class="ol-req" aria-hidden="true">*</span></label>
                 <p-dropdown inputId="patient" name="patient" [options]="patients" [(ngModel)]="patientId" optionLabel="fullName" optionValue="id"
                             [filter]="true" filterBy="fullName,phoneNumber" [resetFilterOnHide]="true" placeholder="Hasta seçin"
-                            emptyFilterMessage="Bu adla kayıtlı hasta yok" emptyMessage="Kayıtlı hasta yok"
+                            filterPlaceholder="Ad veya telefon" emptyFilterMessage="Bu adla kayıtlı hasta yok" emptyMessage="Kayıtlı hasta yok"
                             appendTo="body" styleClass="w-full" [class.ng-invalid]="missingPatient()" [class.ng-dirty]="missingPatient()">
                     <ng-template let-patient pTemplate="item">
                         <span class="ol-patient-option"><strong>{{ patient.fullName }}</strong><span class="ol-tabular">{{ patient.phoneNumber }}</span></span>
                     </ng-template>
                 </p-dropdown>
                 <small class="ol-field-error" *ngIf="missingPatient()">Hastayı seçin.</small>
-                <small class="ol-hint">Listede yoksa önce <a routerLink="/patients/create">yeni hasta kaydedin</a>.</small>
+                <small class="ol-hint">Listede yoksa önce <a class="ol-tap" routerLink="/patients/create">yeni hasta kaydedin</a>.</small>
             </div>
         </section>
 
@@ -28,11 +28,11 @@
             <div class="ol-when">
                 <div class="ol-field">
                     <span class="ol-field-label" id="af-day">Gün<span class="ol-req" aria-hidden="true">*</span></span>
-                    <p-calendar name="date" [(ngModel)]="selectedDate" (onSelect)="onDateSelect($event)" [inline]="true" [minDate]="today"
+                    <p-calendar name="date" [(ngModel)]="selectedDate" (onSelect)="onDateSelect($event); showTimes(times)" [inline]="true" [minDate]="today"
                                 [disabledDays]="[0, 6]" ariaLabelledBy="af-day" styleClass="ol-inline-calendar"></p-calendar>
                 </div>
 
-                <div class="ol-field">
+                <div class="ol-field" #times>
                     <span class="ol-field-label" id="af-time">
                         Saat<span class="ol-req" aria-hidden="true">*</span>
                         <span class="ol-muted" *ngIf="selectedDate">{{ selectedDate | date:'d MMMM EEEE':undefined:'tr' }}, {{ freeCount ? freeCount + ' boş saat' : 'boş saat yok' }}</span>

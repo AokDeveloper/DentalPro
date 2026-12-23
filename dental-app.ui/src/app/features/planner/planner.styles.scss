@@ -310,37 +310,153 @@
     }
 }
 
+// Telefon: takvim kartın kenarlarına kadar uzanır, satırlar parmağa göre
 @media (max-width: 767.98px) {
     .ol-planner-main {
-        padding: 0.75rem;
+        padding: 0.75rem 0 0;
+        overflow: hidden;
     }
 
+    // Üstte görünüm seçimi, altında oklar ve aralarında tarih; "Bugün" yalnızca bugün ekranda değilken
     .ol-cal-toolbar {
-        grid-template-columns: auto 1fr;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0 0.75rem;
 
         .ol-segmented {
-            grid-column: 1 / -1;
+            order: -1;
+        }
+
+        .ol-cal-nav {
+            display: contents;
+
+            .p-button {
+                border-color: transparent;
+
+                &:disabled {
+                    display: none;
+                }
+            }
+
+            :nth-child(n + 2) {
+                order: 1;
+            }
+
+            :nth-child(3) {
+                border-color: var(--ol-line);
+            }
         }
     }
 
     .ol-cal-title {
+        position: relative;
+        flex: 1;
         font-size: 1.1rem;
-        text-align: right;
     }
 
     .ol-filters {
         flex-wrap: nowrap;
         overflow-x: auto;
-        margin-right: -0.75rem;
-        padding-right: 0.75rem;
+        margin: 0.5rem 0 0.75rem;
+        padding: 0 0.75rem;
         scrollbar-width: none;
     }
 
     .ol-filter {
         flex: none;
+        min-height: 40px;
+    }
+
+    .ol-cal-body {
+        border-top: 1px solid var(--ol-line-soft);
     }
 
     .ol-planner .fc {
-        font-size: 0.9rem;
+        --fc-small-font-size: 0.9rem;
+        font-size: 1rem;
+
+        .fc-scrollgrid {
+            border: 0;
+            border-radius: 0;
+        }
+
+        // Ajanda
+        .fc-list {
+            border: 0;
+        }
+
+        .fc-list-day-cushion {
+            padding: 0.5rem 0.9rem;
+            font-size: 0.93rem;
+        }
+
+        .fc-list-event td {
+            padding: 0.85rem 0;
+            line-height: 1.35;
+        }
+
+        .fc-list-event-time {
+            padding-left: 0.9rem !important;
+            color: var(--ol-text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .fc-list-event-graphic {
+            padding: 0.85rem 0.75rem !important;
+        }
+
+        .fc-list-event-title {
+            padding-right: 0.9rem !important;
+            font-weight: 600;
+        }
+
+        // Gün
+        .fc-timegrid-slot {
+            height: 3rem;
+        }
+
+        .fc-timegrid-event {
+            font-size: 0.95rem;
+        }
+
+        .fc-v-event .fc-event-time {
+            font-size: 0.86rem;
+        }
+
+        // Ay: her kayıt ince bir çizgi, güne dokununca açılır
+        .fc-dayGridMonth-view {
+            .fc-daygrid-day-top {
+                justify-content: center;
+            }
+
+            .fc-daygrid-day-number {
+                padding: 0.35rem 0 0.25rem;
+            }
+
+            .fc-daygrid-event {
+                height: 5px;
+                margin: 0 4px 2px;
+                border: 0;
+                border-radius: 3px;
+                background: var(--c);
+                font-size: 0;
+                pointer-events: none;
+            }
+
+            .fc-daygrid-event > * {
+                display: none;
+            }
+
+            .fc-daygrid-day-bottom {
+                margin: 0;
+                text-align: center;
+            }
+
+            .fc-daygrid-more-link {
+                float: none;
+                font-size: 0.8rem;
+            }
+        }
     }
 }

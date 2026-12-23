@@ -1,5 +1,6 @@
 import { Appointment, AppointmentMessageType, FirstMessageReason } from '../models/appointment';
 import { toLocalDate, toTimeLabel } from './date-time';
+import { whatsAppChat } from './phone';
 
 /**
  * Hastalara WhatsApp'tan gönderilen mesajların TASLAK metinleri.
@@ -25,25 +26,9 @@ export function messageText(app: Appointment, type: AppointmentMessageType): str
     return draft.replaceAll('{gün}', DAY_FORMAT.format(date)).replaceAll('{saat}', toTimeLabel(date).replace(':', '.'));
 }
 
-/** "(532) 123 45 67", "0532 123 45 67" veya "+90 532 123 45 67" → "905321234567"; Türkiye cep numarası değilse null */
-export function toWhatsAppNumber(phone: string | null | undefined): string | null {
-    const mobile = /^0*(?:90)?0?(5\d{9})$/.exec((phone ?? '').replace(/\D/g, ''));
-    return mobile ? '90' + mobile[1] : null;
-}
-
-/**
- * Telefon ve tablette wa.me bağlantısı WhatsApp uygulamasına geçer. Bilgisayarda ise araya "Uygulamayı aç" sayfası girer;
- * bu yüzden orada uygulama kendi adresiyle (whatsapp://) doğrudan açılır. iPad kendini Mac olarak tanıttığı için dokunmatiğe de bakılır.
- */
-export const OPENS_DESKTOP_APP = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-    && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-
-/** WhatsApp'ı hastanın sohbetinde, metin hazır yazılmış olarak açan bağlantı. Kayıtlı numara cep numarası değilse null. */
+/** Randevunun mesajını hazır yazılmış olarak açan bağlantı */
 export function whatsAppLink(app: Appointment, type: AppointmentMessageType): string | null {
-    const number = toWhatsAppNumber(app.phoneNumber);
-    if (!number) return null;
-    const text = encodeURIComponent(messageText(app, type));
-    return OPENS_DESKTOP_APP ? `whatsapp://send?phone=${number}&text=${text}` : `https://wa.me/${number}?text=${text}`;
+    return whatsAppChat(app.phoneNumber, messageText(app, type));
 }
 
 /** Mesaj için WhatsApp'ın açıldığı an; açılmadıysa null */

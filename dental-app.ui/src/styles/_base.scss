@@ -10,6 +10,13 @@ html {
     -webkit-text-size-adjust: 100%;  // iPad yatay/dikey dönerken yazıların kendiliğinden büyümesini engeller
 }
 
+// Telefonda yazılar ve ölçüler ekranın genişliğiyle birlikte biraz büyür (360 px'te 14,5, 400 px'ten sonra 16)
+@media (max-width: 767.98px) {
+    html {
+        font-size: clamp(14.5px, 4vw, 16px);
+    }
+}
+
 body {
     margin: 0;
     height: 100%;

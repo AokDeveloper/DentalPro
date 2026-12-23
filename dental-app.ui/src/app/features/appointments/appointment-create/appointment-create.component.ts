@@ -16,6 +16,7 @@ import { Appointment, AppointmentCreate, AppointmentStatus, FirstMessageReason }
 import { PatientList } from '../../../core/models/patients/patientList';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { atTime, parseLocalDate, toLocalIso, toTimeLabel } from '../../../core/utils/date-time';
+import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
 import { SLOT_MINUTES, WORKDAY_SLOTS, blocksTime, coversMoment } from '../../../core/utils/appointment-slots';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
@@ -50,6 +51,7 @@ export class AppointmentCreateComponent implements OnInit {
   saved: Appointment | null = null;
 
   readonly today = new Date();
+  readonly isPhone = mediaQuery(PHONE_QUERY);
 
   selectedDate: Date | null = null;
   timeSlots: Slot[] = [];
@@ -105,6 +107,11 @@ export class AppointmentCreateComponent implements OnInit {
     this.selectedDate = date;
     this.selectedTimes = [];
     this.generateTimeSlots();
+  }
+
+  /** Telefonda saatler takvimin altında, ekranın dışında kalabilir; gün seçilince görünür */
+  showTimes(times: HTMLElement) {
+    if (this.isPhone()) setTimeout(() => times.scrollIntoView({ block: 'center', behavior: 'smooth' }));
   }
 
   generateTimeSlots() {

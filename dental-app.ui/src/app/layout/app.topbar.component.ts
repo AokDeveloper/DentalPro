@@ -6,6 +6,7 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { LayoutService } from './service/app.layout.service';
 import { AuthService, MyProfile } from '../core/auth/auth.service';
 import { ADMIN_NAV_ITEM, NAV_ITEMS } from './nav-items';
+import { mediaQuery, PHONE_QUERY } from '../core/utils/media';
 import { initialsOf } from '../core/utils/text';
 
 @Component({
@@ -21,6 +22,9 @@ export class AppTopBarComponent {
     @ViewChild('profileButton') profileButton!: ElementRef;
     /** Şifre değiştirme penceresinin ekleneceği yer */
     @ViewChild('passwordDialogHost', { read: ViewContainerRef }) passwordDialogHost!: ViewContainerRef;
+    readonly isPhone = mediaQuery(PHONE_QUERY);
+    /** Telefonda profil, düğmenin altında değil alttan açılan panelde durur */
+    profileSheetOpen = false;
     profileLoading = false;
     profileError = '';
     profile: MyProfile | null = null;
@@ -30,7 +34,7 @@ export class AppTopBarComponent {
         router.events
             .pipe(filter(e => e instanceof NavigationStart), takeUntilDestroyed())
             .subscribe(() => {
-                this.profilePanel?.hide();
+                this.closeProfile();
                 this.passwordDialogHost?.clear();
             });
     }
@@ -45,7 +49,8 @@ export class AppTopBarComponent {
     }
 
     openProfile(event: Event) {
-        this.profilePanel.toggle(event, this.profileButton.nativeElement);
+        if (this.isPhone()) this.profileSheetOpen = true;
+        else this.profilePanel.toggle(event, this.profileButton.nativeElement);
         if (this.profile || this.profileLoading) return; // bilgiler oturum boyunca değişmez, tekrar istemeye gerek yok
         this.profileLoading = true;
         this.profileError = '';
@@ -61,8 +66,13 @@ export class AppTopBarComponent {
         });
     }
 
+    private closeProfile() {
+        this.profilePanel?.hide();
+        this.profileSheetOpen = false;
+    }
+
     async changePassword() {
-        this.profilePanel.hide();
+        this.closeProfile();
         // Az kullanıldığı için pencerenin kodu uygulama açılırken değil, ilk istendiğinde yüklenir
         const { ChangePasswordComponent } = await import('../features/auth/change-password/change-password.component');
         this.passwordDialogHost.clear();
@@ -72,7 +82,7 @@ export class AppTopBarComponent {
     }
 
     onLogout() {
-        this.profilePanel?.hide();
+        this.closeProfile();
         this.profile = null;
         this.authService.logout();
     }

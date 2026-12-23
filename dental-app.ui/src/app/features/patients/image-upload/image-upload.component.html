@@ -6,8 +6,10 @@
 
     <div class="ol-field">
         <label for="up-date">Çekim tarihi</label>
-        <p-calendar inputId="up-date" [(ngModel)]="recordDate" dateFormat="dd.mm.yy" [showIcon]="true" [maxDate]="today"
-                    appendTo="body" [touchUI]="isPhone()"></p-calendar>
+        <ol-phone-date *ngIf="isPhone(); else calendar" inputId="up-date" [(value)]="recordDate" [max]="today"></ol-phone-date>
+        <ng-template #calendar>
+            <p-calendar inputId="up-date" [(ngModel)]="recordDate" dateFormat="dd.mm.yy" [showIcon]="true" [maxDate]="today" appendTo="body"></p-calendar>
+        </ng-template>
     </div>
 
     <div class="ol-field ol-span-2">

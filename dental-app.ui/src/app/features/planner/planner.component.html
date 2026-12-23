@@ -1,6 +1,6 @@
 <div class="ol-planner">
-    <ol-page-header title="Planlayıcı" subtitle="Randevularınız ile notlarınız, toplantılarınız, görevleriniz ve hatırlatmalarınız tek takvimde.">
-        <button actions pButton type="button" icon="pi pi-plus" label="Yeni kayıt" (click)="openCreate()"></button>
+    <ol-page-header title="Planlayıcı" [subtitle]="isPhone() ? null : 'Randevularınız ile notlarınız, toplantılarınız, görevleriniz ve hatırlatmalarınız tek takvimde.'">
+        <button actions pButton type="button" class="ol-fab" icon="pi pi-plus" label="Yeni kayıt" (click)="openCreate()"></button>
     </ol-page-header>
 
     <div class="ol-planner-layout">
@@ -26,7 +26,9 @@
 
             <ol-load-error *ngIf="failedSources.size" look="banner" [text]="failedText" (retry)="refetchAll()"></ol-load-error>
 
-            <full-calendar #calendar [options]="calendarOptions"></full-calendar>
+            <div class="ol-cal-body" [ngClass]="currentView" (olSwipe)="onSwipe($event)">
+                <full-calendar #calendar [options]="calendarOptions"></full-calendar>
+            </div>
             <p class="ol-hint ol-cal-hint" *ngIf="!isPhone()">Boş bir alana tıklayıp sürükleyerek kayıt ekleyebilir, kendi kayıtlarınızı sürükleyerek taşıyabilirsiniz.</p>
         </section>
 
@@ -62,15 +64,21 @@
         <div class="ol-form-grid">
             <div class="ol-field">
                 <label for="plannerStart">{{ form.allDay ? 'Başlangıç günü' : 'Başlangıç' }}</label>
-                <p-calendar inputId="plannerStart" [(ngModel)]="form.start" (ngModelChange)="onStartChange($event)" [showTime]="!form.allDay" hourFormat="24"
-                            [stepMinute]="15" dateFormat="dd.mm.yy" [showIcon]="true" appendTo="body" styleClass="w-full" [readonlyInput]="true"
-                            [touchUI]="isPhone()"></p-calendar>
+                <ol-phone-date *ngIf="isPhone(); else startCalendar" inputId="plannerStart" [value]="form.start" [time]="!form.allDay"
+                               (valueChange)="form.start = $event!; onStartChange($event!)"></ol-phone-date>
+                <ng-template #startCalendar>
+                    <p-calendar inputId="plannerStart" [(ngModel)]="form.start" (ngModelChange)="onStartChange($event)" [showTime]="!form.allDay" hourFormat="24"
+                                [stepMinute]="15" dateFormat="dd.mm.yy" [showIcon]="true" appendTo="body" styleClass="w-full" [readonlyInput]="true"></p-calendar>
+                </ng-template>
             </div>
             <div class="ol-field">
                 <label for="plannerEnd">{{ form.allDay ? 'Bitiş günü' : 'Bitiş' }}</label>
-                <p-calendar inputId="plannerEnd" [(ngModel)]="form.end" [showTime]="!form.allDay" hourFormat="24" [stepMinute]="15" [minDate]="form.start"
-                            dateFormat="dd.mm.yy" [showIcon]="true" appendTo="body" styleClass="w-full" [readonlyInput]="true"
-                            [touchUI]="isPhone()"></p-calendar>
+                <ol-phone-date *ngIf="isPhone(); else endCalendar" inputId="plannerEnd" [value]="form.end" [time]="!form.allDay" [min]="form.start"
+                               (valueChange)="form.end = $event!"></ol-phone-date>
+                <ng-template #endCalendar>
+                    <p-calendar inputId="plannerEnd" [(ngModel)]="form.end" [showTime]="!form.allDay" hourFormat="24" [stepMinute]="15" [minDate]="form.start"
+                                dateFormat="dd.mm.yy" [showIcon]="true" appendTo="body" styleClass="w-full" [readonlyInput]="true"></p-calendar>
+                </ng-template>
             </div>
         </div>
 

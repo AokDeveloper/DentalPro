@@ -26,34 +26,39 @@
     </div>
 </header>
 
-<!-- Profil menüsü: baş harflerin hemen altında açılır -->
+<!-- Profil menüsü: baş harflerin hemen altında, telefonda ekranın altından açılır -->
 <p-overlayPanel #profilePanel styleClass="ol-profile-panel">
-    <ng-template pTemplate="content">
-        <div class="ol-profile-head">
-            <span class="ol-initials ol-initials-lg" aria-hidden="true">{{ initials }}</span>
-            <div class="ol-profile-who">
-                <strong>{{ profile?.fullName || fullName }}</strong>
-                <span *ngIf="profile?.email">{{ profile?.email }}</span>
-            </div>
-        </div>
-
-        <div *ngIf="profileLoading" class="ol-profile-row"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i><span>Bilgiler yükleniyor</span></div>
-        <div *ngIf="!profileLoading && profileError" class="ol-profile-row ol-profile-error">{{ profileError }}</div>
-        <dl *ngIf="!profileLoading && profile" class="ol-profile-row">
-            <dt>Doktor kaydı</dt>
-            <dd>{{ profile.doctorFullName || 'Bağlı değil' }}</dd>
-        </dl>
-
-        <div class="ol-profile-actions">
-            <!-- Telefonda üst barda menü ve tema düğmesi yok; ikisine buradan ulaşılır -->
-            <button *ngIf="isAdmin" pButton type="button" class="p-button-text p-button-secondary ol-phone-only" icon="pi pi-cog" label="Yönetici Paneli" routerLink="/admin"></button>
-            <button pButton type="button" class="p-button-text p-button-secondary ol-phone-only"
-                    [icon]="layoutService.isDarkMode() ? 'pi pi-sun' : 'pi pi-moon'"
-                    [label]="layoutService.isDarkMode() ? 'Açık temaya geç' : 'Koyu temaya geç'"
-                    (click)="layoutService.toggleDarkMode()"></button>
-            <button pButton type="button" class="p-button-text p-button-secondary" icon="pi pi-key" label="Şifre değiştir" (click)="changePassword()"></button>
-            <button pButton type="button" class="p-button-text p-button-danger" icon="pi pi-sign-out" label="Çıkış yap" (click)="onLogout()"></button>
-        </div>
-    </ng-template>
+    <ng-template pTemplate="content"><ng-container *ngTemplateOutlet="profileContent"></ng-container></ng-template>
 </p-overlayPanel>
+<p-dialog header="Profilim" [(visible)]="profileSheetOpen" [modal]="true" [dismissableMask]="true" [draggable]="false" [resizable]="false">
+    <ng-container *ngTemplateOutlet="profileContent"></ng-container>
+</p-dialog>
+
+<ng-template #profileContent>
+    <div class="ol-profile-head">
+        <span class="ol-initials ol-initials-lg" aria-hidden="true">{{ initials }}</span>
+        <div class="ol-profile-who">
+            <strong>{{ profile?.fullName || fullName }}</strong>
+            <span *ngIf="profile?.email">{{ profile?.email }}</span>
+        </div>
+    </div>
+
+    <div *ngIf="profileLoading" class="ol-profile-row"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i><span>Bilgiler yükleniyor</span></div>
+    <div *ngIf="!profileLoading && profileError" class="ol-profile-row ol-profile-error">{{ profileError }}</div>
+    <dl *ngIf="!profileLoading && profile" class="ol-profile-row">
+        <dt>Doktor kaydı</dt>
+        <dd>{{ profile.doctorFullName || 'Bağlı değil' }}</dd>
+    </dl>
+
+    <div class="ol-profile-actions">
+        <!-- Telefonda üst barda menü ve tema düğmesi yok; ikisine buradan ulaşılır -->
+        <button *ngIf="isAdmin" pButton type="button" class="p-button-text p-button-secondary ol-phone-only" icon="pi pi-cog" label="Yönetici Paneli" routerLink="/admin"></button>
+        <button pButton type="button" class="p-button-text p-button-secondary ol-phone-only"
+                [icon]="layoutService.isDarkMode() ? 'pi pi-sun' : 'pi pi-moon'"
+                [label]="layoutService.isDarkMode() ? 'Açık temaya geç' : 'Koyu temaya geç'"
+                (click)="layoutService.toggleDarkMode()"></button>
+        <button pButton type="button" class="p-button-text p-button-secondary" icon="pi pi-key" label="Şifre değiştir" (click)="changePassword()"></button>
+        <button pButton type="button" class="p-button-text p-button-danger" icon="pi pi-sign-out" label="Çıkış yap" (click)="onLogout()"></button>
+    </div>
+</ng-template>
 <ng-container #passwordDialogHost></ng-container>

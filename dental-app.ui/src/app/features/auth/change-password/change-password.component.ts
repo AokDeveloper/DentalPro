@@ -3,17 +3,17 @@ import { NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { PasswordModule } from 'primeng/password';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { getErrorMessage, isUnreachable } from '../../../core/utils/http-error';
+import { SHEET_DIALOG } from '../../../shared/sheet/phone-sheet.directive';
 
 /** Profil menüsünden açılan pencere: eski şifreyi sorar, yeni şifreyi iki kez yazdırıp değiştirir */
 @Component({
   selector: 'app-change-password',
   standalone: true,
-  imports: [NgIf, FormsModule, ButtonModule, DialogModule, PasswordModule],
+  imports: [NgIf, FormsModule, ButtonModule, SHEET_DIALOG, PasswordModule],
   templateUrl: './change-password.component.html'
 })
 export class ChangePasswordComponent {

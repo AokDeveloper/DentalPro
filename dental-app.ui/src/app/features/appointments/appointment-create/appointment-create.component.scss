@@ -14,5 +14,6 @@
 
 @media (max-width: 767.98px) {
   .ol-when { grid-template-columns: minmax(0, 1fr); }
-  :host ::ng-deep .ol-inline-calendar .p-datepicker { min-width: 0; width: 100%; }
+  .ol-patient-option { flex-direction: column; gap: .1rem; }
+  :host ::ng-deep .ol-inline-calendar .p-datepicker { min-width: 0; border: 0; }
 }

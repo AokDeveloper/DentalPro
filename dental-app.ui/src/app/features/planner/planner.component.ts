@@ -12,7 +12,6 @@ import interactionPlugin, { EventResizeDoneArg } from '@fullcalendar/interaction
 import trLocale from '@fullcalendar/core/locales/tr';
 
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { CalendarModule } from 'primeng/calendar';
@@ -33,6 +32,9 @@ import { PageHeaderComponent } from '../../shared/page-header/page-header.compon
 import { StatusBadgeComponent } from '../../shared/status-badge/status-badge.component';
 import { LoadErrorComponent } from '../../shared/load-error/load-error.component';
 import { OpenTasksComponent } from './open-tasks/open-tasks.component';
+import { PhoneDateComponent } from '../../shared/phone-date/phone-date.component';
+import { SHEET_DIALOG } from '../../shared/sheet/phone-sheet.directive';
+import { SwipeDirective } from '../../shared/swipe.directive';
 
 interface EventForm {
   title: string;
@@ -73,8 +75,8 @@ const DESKTOP_VIEWS: ViewName[] = ['dayGridMonth', 'timeGridWeek', 'timeGridDay'
   standalone: true,
   imports: [
     CommonModule, FormsModule, RouterModule, FullCalendarModule,
-    ButtonModule, DialogModule, InputTextModule, InputTextareaModule, CalendarModule, InputSwitchModule, CheckboxModule,
-    PageHeaderComponent, LoadErrorComponent, StatusBadgeComponent, OpenTasksComponent
+    ButtonModule, SHEET_DIALOG, InputTextModule, InputTextareaModule, CalendarModule, InputSwitchModule, CheckboxModule,
+    PageHeaderComponent, LoadErrorComponent, StatusBadgeComponent, OpenTasksComponent, PhoneDateComponent, SwipeDirective
   ],
   // Stiller (FullCalendar tema uyumu ve ekranın kendisi) global: app/features/planner/planner.styles.scss
   templateUrl: './planner.component.html'
@@ -136,7 +138,7 @@ export class PlannerComponent {
     slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     businessHours: { daysOfWeek: [1, 2, 3, 4, 5], startTime: '08:30', endTime: '17:00' },
-    dayMaxEvents: 3,
+    dayMaxEvents: this.isPhone() ? 5 : 3,
     selectable: true,
     selectMirror: true,
     editable: true,
@@ -146,6 +148,9 @@ export class PlannerComponent {
     ],
     loading: loading => queueMicrotask(() => this.calendarLoading = loading),
     select: arg => this.onSelect(arg),
+    dateClick: arg => { if (this.isPhoneMonth) this.openDay(arg.date); },
+    moreLinkContent: arg => this.isPhoneMonth ? '+' + arg.num : arg.text,
+    moreLinkClick: arg => this.isPhoneMonth ? this.openDay(arg.date) : 'popover',
     eventClick: arg => this.onEventClick(arg),
     eventDrop: arg => this.onEventMoved(arg),
     eventResize: arg => this.onEventMoved(arg),
@@ -185,6 +190,22 @@ export class PlannerComponent {
 
   /** Görünüm düğmeleri; dizi ekran sınıfı değişmedikçe aynı kalır (düğmeler her çizimde yeniden oluşmasın) */
   readonly views = computed(() => (this.isPhone() ? PHONE_VIEWS : DESKTOP_VIEWS).map(name => ({ name, label: VIEW_LABELS[name] })));
+
+  /** Telefonda ay görünümü: kayıtlar ince renkli çizgidir, güne dokununca o gün açılır */
+  private get isPhoneMonth(): boolean {
+    return this.isPhone() && this.currentView === 'dayGridMonth';
+  }
+
+  private openDay(date: Date) {
+    // Takvim dokunmayı işlerken görünüm değişmesin
+    queueMicrotask(() => this.calendarComponent.getApi().changeView('timeGridDay', date));
+  }
+
+  /** Telefonda takvimi yana kaydırmak önceki ya da sonraki güne, haftaya, aya geçer */
+  onSwipe(step: number) {
+    if (!this.isPhone()) return;
+    if (step > 0) this.next(); else this.prev();
+  }
 
   prev() { this.calendarComponent.getApi().prev(); }
   next() { this.calendarComponent.getApi().next(); }
@@ -279,6 +300,7 @@ export class PlannerComponent {
 
   private onEventClick(arg: EventClickArg) {
     arg.jsEvent.preventDefault();
+    if (this.isPhoneMonth) return;
     const p: PlannerEvent | undefined = arg.event.extendedProps['planner'];
     const a: Appointment | undefined = arg.event.extendedProps['appointment'];
     if (p) this.openEdit(p);

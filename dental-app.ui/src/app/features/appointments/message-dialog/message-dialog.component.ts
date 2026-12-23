@@ -1,12 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 
 import { Appointment, AppointmentMessageType } from '../../../core/models/appointment';
-import { messageOpenedAt, messageText, toWhatsAppNumber } from '../../../core/utils/appointment-messages';
+import { messageOpenedAt, messageText } from '../../../core/utils/appointment-messages';
+import { toWhatsAppNumber } from '../../../core/utils/phone';
 import { StatusBadgeComponent } from '../../../shared/status-badge/status-badge.component';
 import { WhatsAppActionComponent } from '../whatsapp-action/whatsapp-action.component';
+import { SHEET_DIALOG } from '../../../shared/sheet/phone-sheet.directive';
 
 /**
  * Randevu kaydedilince ya da saati değişince açılan pencere: hastaya gidecek ilk mesajı gösterir ve WhatsApp'ı açar.
@@ -15,7 +16,7 @@ import { WhatsAppActionComponent } from '../whatsapp-action/whatsapp-action.comp
 @Component({
   selector: 'app-message-dialog',
   standalone: true,
-  imports: [CommonModule, ButtonModule, DialogModule, StatusBadgeComponent, WhatsAppActionComponent],
+  imports: [CommonModule, ButtonModule, SHEET_DIALOG, StatusBadgeComponent, WhatsAppActionComponent],
   templateUrl: './message-dialog.component.html',
   styleUrl: './message-dialog.component.scss'
 })

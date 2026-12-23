@@ -13,13 +13,14 @@ import { TreatmentImageType, UPLOAD_IMAGE_TYPES } from '../../../core/models/tre
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { toLocalDate } from '../../../core/utils/date-time';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { PhoneDateComponent } from '../../../shared/phone-date/phone-date.component';
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
 @Component({
   selector: 'app-image-upload',
   standalone: true,
-  imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule],
+  imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, InputTextareaModule, ButtonModule, PhoneDateComponent],
   templateUrl: './image-upload.component.html',
   styleUrl: './image-upload.component.scss'
 })
@@ -32,7 +33,7 @@ export class ImageUploadComponent implements OnDestroy {
   @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
 
   selectedAngle: TreatmentImageType = TreatmentImageType.Intraoral;
-  recordDate: Date = new Date(); 
+  recordDate: Date | null = new Date();
   notes: string = '';
   selectedFile: File | null = null;
   previewUrl: string | null = null;
@@ -80,7 +81,7 @@ export class ImageUploadComponent implements OnDestroy {
     formData.append('PatientId', this.patientId);
     formData.append('File', this.selectedFile);
     formData.append('Type', this.selectedAngle.toString());
-    formData.append('RecordDate', toLocalDate(this.recordDate));
+    formData.append('RecordDate', toLocalDate(this.recordDate ?? this.today));
 
     if (this.notes) {
       formData.append('Notes', this.notes);

@@ -128,11 +128,12 @@
 
 // ---------- Telefonda kart listesi ----------
 .ol-card-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
     margin: 0;
     padding: 0;
+    overflow: hidden;
+    background: var(--ol-surface);
+    border: 1px solid var(--ol-line);
+    border-radius: var(--ol-radius-lg);
     list-style: none;
 }
 
@@ -140,10 +141,11 @@
     display: flex;
     align-items: flex-start;
     gap: 0.25rem;
-    padding: 0.35rem 0.35rem 0.35rem 0;
-    background: var(--ol-surface);
-    border: 1px solid var(--ol-line);
-    border-radius: var(--ol-radius-lg);
+    padding: 0.25rem 0.35rem 0.25rem 0;
+
+    + .ol-list-card {
+        border-top: 1px solid var(--ol-line-soft);
+    }
 }
 
 // Kartın tamamı dokunulabilir (ör. hasta kartını açar); sağdaki "⋯" ayrı
@@ -181,12 +183,54 @@
         color: var(--ol-text);
     }
 
-    span {
+    > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         color: var(--ol-text-secondary);
     }
 
-    .ol-chips {
+    > .ol-chips {
         margin-top: 0.3rem;
+        overflow: visible;
+        white-space: normal;
+    }
+}
+
+// ---------- Telefonda kart kısayolları (ara, WhatsApp, randevu ver) ----------
+.ol-quick {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.5rem;
+
+    > a,
+    > button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        min-height: 64px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: var(--ol-radius);
+        background: var(--ol-primary-soft);
+        color: var(--ol-text);
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        white-space: nowrap;
+
+        &:active {
+            background: var(--ol-primary-strong);
+        }
+    }
+
+    .pi {
+        font-size: 1.25rem;
+        color: var(--ol-primary);
     }
 }
 
@@ -372,17 +416,8 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .ol-form-actions {
-        flex-direction: column-reverse;
-
-        .p-button {
-            width: 100%;
-            justify-content: center;
-        }
-    }
-
-    .ol-wire-list {
-        --date-col: 5.75rem;
+    .ol-form-actions .p-button {
+        flex: 1;
     }
 }
 
@@ -390,6 +425,27 @@
 .ol-form-page {
     max-width: 52rem;
     margin: 0 auto;
+}
+
+// Telefonda kaydet düğmesi hep ekranda: alt menünün üstünü örter, başparmağın altında durur
+@media (max-width: 767.98px) {
+    .ol-form-page .ol-form-actions {
+        position: fixed;
+        z-index: 998;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        align-items: center;
+        min-height: calc(var(--ol-bottom-nav-height) + env(safe-area-inset-bottom));
+        margin: 0;
+        padding: 0.5rem max(0.85rem, env(safe-area-inset-right)) calc(0.5rem + env(safe-area-inset-bottom)) max(0.85rem, env(safe-area-inset-left));
+        border-color: var(--ol-line);
+        background: var(--ol-surface);
+
+        .p-button-text {
+            flex: none;
+        }
+    }
 }
 
 // ---------- Bölümlü seçim (ör. Bugün / Bu hafta / Tümü) ----------
@@ -462,6 +518,11 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
+
+    &:is(a) {
+        display: grid;
+        place-items: center;
+    }
 
     &:hover:not(:disabled) {
         border-color: var(--ol-primary);
@@ -683,6 +744,11 @@
 }
 
 @media (max-width: 767.98px) {
+    // Dar telefonlarda da yan yana dört saat sığsın
+    .ol-slots {
+        grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+    }
+
     .ol-segmented {
         display: flex;
         width: 100%;
@@ -911,7 +977,8 @@
         grid-auto-flow: column;
 
         .p-button {
-            justify-content: center;
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
         }
     }
 }
@@ -934,5 +1001,33 @@
         margin-left: auto;
         font-weight: 600;
         white-space: nowrap;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .ol-card-sub {
+        order: 1; // uzun bilgi başlığın altına iner, bağlantı başlığın yanında kalır
+        flex-basis: 100%;
+    }
+}
+
+// Küçük görünen düğme ve bağlantılar parmakla dokunulan ekranlarda en az 44px'lik alandan çalışır
+@media (pointer: coarse) {
+    .ol-tap,
+    .ol-card-head a,
+    .ol-facts a {
+        position: relative;
+
+        &::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 100%;
+            min-width: var(--ol-touch);
+            height: 100%;
+            min-height: var(--ol-touch);
+            transform: translate(-50%, -50%);
+        }
     }
 }

@@ -13,7 +13,7 @@
                 <ng-template #title>
                     <h3 [id]="'c-' + category.id">{{ category.name }}</h3>
                     <span class="ol-muted" *ngIf="!category.isActive">Pasif</span>
-                    <ol-row-actions [actions]="category.actions"></ol-row-actions>
+                    <ol-row-actions [actions]="category.actions" [title]="category.name"></ol-row-actions>
                 </ng-template>
             </header>
 
@@ -26,7 +26,7 @@
                             <span class="ol-chip" [class.passive]="!item.isActive || !category.isActive">{{ item.name }}</span>
                             <span class="ol-muted ol-tabular"><ng-container *ngIf="!item.isActive">Pasif, </ng-container>{{ item.patientCount }} hastada</span>
                         </span>
-                        <ol-row-actions [actions]="item.actions"></ol-row-actions>
+                        <ol-row-actions [actions]="item.actions" [title]="item.name"></ol-row-actions>
                     </ng-template>
                 </li>
             </ul>

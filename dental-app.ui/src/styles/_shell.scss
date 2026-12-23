@@ -278,7 +278,7 @@
     top: calc(var(--ol-topbar-height) + env(safe-area-inset-top) + 0.75rem);
 }
 
-// ---------- Telefon alt menüsü ----------
+// ---------- Telefonda üst bar ve alt menü ----------
 .ol-bottomnav,
 .ol-phone-only {
     display: none;
@@ -310,18 +310,125 @@
     }
 }
 
+// Ana ekrandan açılan iPad uygulamasında sayfa kayınca içerik durum çubuğunun altına girmesin
+@media (display-mode: standalone) and (pointer: coarse) {
+    app-topbar {
+        display: contents; // bar, sayfa boyunca üstte yapışık kalabilsin
+    }
+}
+
 @media (max-width: 767.98px) {
     .ol-shell {
+        padding-top: calc(var(--ol-topbar-height) + env(safe-area-inset-top));
         padding-bottom: calc(var(--ol-bottom-nav-height) + env(safe-area-inset-bottom));
     }
 
     .ol-topbar {
+        position: fixed;
+        left: 0;
+        right: 0;
         padding-left: max(1rem, env(safe-area-inset-left));
         padding-right: max(0.75rem, env(safe-area-inset-right));
     }
 
     .ol-brand {
         font-size: 1.3rem;
+    }
+
+    // Sayfanın başlığı ve geri düğmesi üst barda, logonun yerinde durur; içerik barın hemen altından başlar
+    @supports selector(:has(a)) {
+        .ol-shell:has(.ol-bar-title) .ol-brand {
+            display: none;
+        }
+
+        ol-page-header.ol-bar-title {
+            margin: 0;
+
+            .actions > :not(.ol-fab) {
+                margin-bottom: 1rem;
+            }
+
+            .text {
+                position: fixed;
+                z-index: 998; // üst barın üstünde, pencerelerin altında
+                top: env(safe-area-inset-top);
+                left: max(1rem, env(safe-area-inset-left));
+                right: 4.5rem;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                height: var(--ol-topbar-height);
+            }
+
+            h1,
+            p {
+                margin: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            h1 {
+                font-size: 1.2rem;
+                line-height: 1.25;
+                color: var(--ol-chrome-text);
+            }
+
+            p {
+                font-size: 0.9rem;
+                line-height: 1.3;
+                color: var(--ol-chrome-text-muted);
+            }
+        }
+
+        .ol-shell .ol-back {
+            position: fixed;
+            z-index: 998;
+            top: env(safe-area-inset-top);
+            left: env(safe-area-inset-left);
+            justify-content: center;
+            width: 48px;
+            height: var(--ol-topbar-height);
+            margin: 0;
+            font-size: 0; // yalnızca ok görünür, adı ekran okuyucuda kalır
+            color: var(--ol-chrome-text);
+
+            .pi {
+                font-size: 1.2rem;
+            }
+
+            ~ ol-page-header.ol-bar-title .text {
+                left: calc(48px + env(safe-area-inset-left));
+            }
+        }
+    }
+
+    // Profil panelindeki işler, satır işlemleri panelindeki gibi parmak boyunda satırlar (shared/row-actions)
+    .ol-profile-actions {
+        gap: 0;
+        padding-top: 0;
+
+        .p-button {
+            min-height: 52px;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            font-size: 1.07rem;
+
+            + .p-button {
+                border-top: 1px solid var(--ol-line-soft);
+            }
+
+            &:not(.p-button-danger) {
+                color: var(--ol-text);
+            }
+        }
+
+        .p-button-icon-left {
+            width: 1.5rem;
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
     }
 
     .ol-topnav,
@@ -334,7 +441,7 @@
     }
 
     .ol-main {
-        padding: 1rem max(0.75rem, env(safe-area-inset-right)) 1rem max(0.75rem, env(safe-area-inset-left));
+        padding: 0.85rem max(0.85rem, env(safe-area-inset-right)) 1rem max(0.85rem, env(safe-area-inset-left));
     }
 
     .card {
@@ -345,6 +452,44 @@
     .ol-footer {
         padding: 0.5rem 1rem 1rem;
         font-size: 0.86rem;
+    }
+
+    // Ekleme düğmesi başparmağın altında, alt menünün üstünde durur. Aşağı kaydırırken simgesine küçülür (app.layout.component.ts)
+    .ol-fab.p-button {
+        position: fixed;
+        z-index: 996;
+        right: max(1rem, env(safe-area-inset-right));
+        bottom: calc(var(--ol-bottom-nav-height) + env(safe-area-inset-bottom) + 1rem);
+        height: 54px;
+        padding: 0 1.1rem;
+        border: 0;
+        border-radius: 14px;
+        background: var(--ol-primary);
+        color: var(--ol-on-primary);
+        box-shadow: 0 6px 20px rgba(15, 18, 38, 0.3);
+
+        .p-button-icon-left {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .p-button-label {
+            max-width: 12rem;
+            margin-left: 0.6rem;
+            overflow: hidden;
+            white-space: nowrap;
+            transition: max-width 0.2s, margin 0.2s, opacity 0.15s;
+        }
+    }
+
+    .ol-scrolled-down .ol-fab .p-button-label {
+        max-width: 0;
+        margin-left: 0;
+        opacity: 0;
+    }
+
+    .ol-shell:has(.ol-fab) .ol-footer {
+        padding-bottom: 86px; // son satır düğmenin altında kalmasın
     }
 
     .ol-bottomnav {

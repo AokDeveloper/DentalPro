@@ -11,7 +11,7 @@
 
 <ul class="ol-tasks" *ngIf="!tasksLoading && !error && tasks.length">
     <li *ngFor="let task of tasks | slice:0:limit">
-        <button type="button" class="ol-task-check" [disabled]="completing.has(task.id)" (click)="completeTask(task)"
+        <button type="button" class="ol-task-check ol-tap" [disabled]="completing.has(task.id)" (click)="completeTask(task)"
                 [attr.aria-label]="task.title + ' görevini tamamlandı işaretle'" [title]="'Tamamlandı işaretle'">
             <i class="pi pi-check" aria-hidden="true"></i>
         </button>
