@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kullanici olusturur, onu bir doktor kaydina baglar (hasta listesi icin gerekli) ve onaylar.
+# Kullanici olusturur, onu bir doktor kaydina baglar (hasta listesi icin gerekli), onaylar ve admin yapar.
 # Ilk kullanici icindir; sonrakiler giris ekranindan kaydolur ve Yonetici Paneli'nden onaylanir.
 # Kullanim:  ./create-admin.sh
 set -euo pipefail
@@ -33,4 +33,5 @@ INSERT INTO Doctors (Id, FirstName, LastName, TCKN, AppUserId, CreatedOn, IsDele
 VALUES (NEWID(), N'$(sql_escape "$FIRST")', N'$(sql_escape "$LAST")', N'$(sql_escape "$TCKN")', @uid, GETUTCDATE(), 0);
 UPDATE AspNetUsers SET IsApproved = 1 WHERE Id = @uid;"
 
-echo "Tamam. $EMAIL ile giris yapabilirsiniz."
+./make-admin.sh "$EMAIL"
+echo "$EMAIL ile giris yapabilirsiniz."

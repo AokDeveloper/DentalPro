@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AppLayoutComponent } from './layout/app.layout.component';
-import { authGuard } from './core/auth/auth.guard';
+import { adminGuard, authGuard } from './core/auth/auth.guard';
 
 const routes: Routes = [
     {
@@ -43,8 +43,9 @@ const routes: Routes = [
                 loadComponent: () => import('./features/planner/planner.component').then(m => m.PlannerComponent)
             },
             {
-                // Yönetici Paneli: bütün kullanıcıları etkileyen ayarlar. Sunucudaki karşılığı AdminGroup'tur.
+                // Yönetici Paneli: bütün kullanıcıları etkileyen ayarlar, yalnızca admin açabilir. Sunucudaki karşılığı AdminGroup'tur.
                 path: 'admin',
+                canActivate: [adminGuard],
                 loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent),
                 children: [
                     { path: '', pathMatch: 'full', redirectTo: 'users' },

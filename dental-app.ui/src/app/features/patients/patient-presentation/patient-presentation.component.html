@@ -8,7 +8,9 @@
 
 <ol-load-error *ngIf="loadError" look="page" text="Fotoğraflar yüklenemedi" (retry)="load()"></ol-load-error>
 
-<ng-container *ngIf="!loading && !loadError">
+<div class="ol-panel" *ngIf="patientMissing"><ol-empty-state title="Bu hasta listenizde yok" message="Silinmiş ya da başka bir doktora kayıtlı olabilir."></ol-empty-state></div>
+
+<ng-container *ngIf="!loading && !loadError && !patientMissing">
     <div class="ol-panel" *ngIf="!presentationCount; else stage">
         <ol-empty-state title="Karşılaştırılacak fotoğraf yok"
                         message="Ağız içi, ağız dışı, röntgen veya sefalometrik fotoğraf yüklediğinizde tarihlerine göre burada yan yana görünür.">

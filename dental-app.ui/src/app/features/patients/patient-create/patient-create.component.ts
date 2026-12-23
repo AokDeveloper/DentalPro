@@ -24,6 +24,7 @@ import { parseLocalDate, toLocalDate } from '../../../core/utils/date-time';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
 import { tcknError } from '../../../core/utils/text';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 
 type RequiredField = 'firstName' | 'lastName' | 'tckn' | 'birthDate' | 'phoneNumber';
@@ -44,6 +45,7 @@ type RequiredField = 'firstName' | 'lastName' | 'tckn' | 'birthDate' | 'phoneNum
     MultiSelectModule,
     InputTextareaModule,
     PageHeaderComponent,
+    EmptyStateComponent,
     LoadErrorComponent
   ],
   templateUrl: './patient-create.component.html'
@@ -70,6 +72,8 @@ export class PatientCreateComponent implements OnInit {
   editPatientId: string | null = null;
   patientLoading: boolean = false;
   patientError = false;
+  /** Hasta silinmiş ya da başka bir doktorun, tekrar denemek işe yaramaz */
+  patientMissing = false;
   get isEditMode(): boolean { return !!this.editPatientId; }
   today: Date = new Date();
   supervisors: Supervisor[] = [];
@@ -122,7 +126,7 @@ export class PatientCreateComponent implements OnInit {
         this.setOptions();
         this.patientLoading = false;
       },
-      error: () => { this.patientError = true; this.patientLoading = false; }
+      error: err => { this.patientMissing = err.status === 404; this.patientError = true; this.patientLoading = false; }
     });
   }
 

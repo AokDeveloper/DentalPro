@@ -53,7 +53,7 @@ namespace DentalApp.Application.Features.Auth.Commands.Login
             string doctorId = doctor != null ? doctor.Id.ToString() : null;
 
             // 3. BULUNAN DOKTOR ID'SİNİ TOKEN ÜRETİCİSİNE GÖNDERİYORUZ
-            var token = _jwtTokenGenerator.GenerateToken(user, doctorId);
+            var token = _jwtTokenGenerator.GenerateToken(user, await _userManager.GetRolesAsync(user), doctorId);
 
             return new LoginResponse(token, user.FullName);
         }

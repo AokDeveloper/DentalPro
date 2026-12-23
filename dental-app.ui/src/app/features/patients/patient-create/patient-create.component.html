@@ -4,7 +4,8 @@
     <ol-page-header [title]="isEditMode ? 'Hasta bilgilerini düzenle' : 'Yeni hasta'"
                     [subtitle]="patientError ? null : patientLoading ? 'Bilgiler yükleniyor' : 'Yıldızlı alanlar zorunlu.'"></ol-page-header>
 
-    <ol-load-error *ngIf="patientError" look="page" text="Hasta bilgileri yüklenemedi" (retry)="load()"></ol-load-error>
+    <ol-load-error *ngIf="patientError && !patientMissing" look="page" text="Hasta bilgileri yüklenemedi" (retry)="load()"></ol-load-error>
+    <div class="ol-panel" *ngIf="patientMissing"><ol-empty-state title="Bu hasta listenizde yok" message="Silinmiş ya da başka bir doktora kayıtlı olabilir."></ol-empty-state></div>
     <ol-load-error *ngIf="listsError && !patientError" look="banner" text="Danışman ve etiket listeleri yüklenemedi" (retry)="loadLists()"></ol-load-error>
 
     <form *ngIf="!patientError" class="card" (ngSubmit)="save()" novalidate>

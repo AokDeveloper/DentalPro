@@ -1,13 +1,11 @@
+using DentalApp.Domain.Common;
 using FastEndpoints;
 
 namespace DentalApp.WebApi.Endpoints.Admin
 {
-    /// <summary>
-    /// Yonetici Paneli'nin butun uclari /api/admin altindadir ve ayni kurallara uyar.
-    /// Simdilik giris yapan herkese acik; admin rolu gelince kisitlama yalnizca buraya eklenir (ep.Roles).
-    /// </summary>
+    /// <summary>Yönetici Paneli'nin bütün uçları /api/admin altındadır ve yalnızca admin rolüne açıktır. Diğer kullanıcılar 403 alır.</summary>
     public sealed class AdminGroup : Group
     {
-        public AdminGroup() => Configure("api/admin", ep => { });
+        public AdminGroup() => Configure("api/admin", ep => ep.Roles(AppRoles.Admin));
     }
 }

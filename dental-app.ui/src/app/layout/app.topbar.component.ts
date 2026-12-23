@@ -5,7 +5,7 @@ import { filter } from 'rxjs';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { LayoutService } from './service/app.layout.service';
 import { AuthService, MyProfile } from '../core/auth/auth.service';
-import { TOP_NAV_ITEMS } from './nav-items';
+import { ADMIN_NAV_ITEM, NAV_ITEMS } from './nav-items';
 import { initialsOf } from '../core/utils/text';
 
 @Component({
@@ -14,7 +14,8 @@ import { initialsOf } from '../core/utils/text';
 })
 export class AppTopBarComponent {
 
-    readonly navItems = TOP_NAV_ITEMS;
+    readonly isAdmin = this.authService.isAdmin();
+    readonly navItems = this.isAdmin ? [...NAV_ITEMS, ADMIN_NAV_ITEM] : NAV_ITEMS;
 
     @ViewChild('profilePanel') profilePanel!: OverlayPanel;
     @ViewChild('profileButton') profileButton!: ElementRef;

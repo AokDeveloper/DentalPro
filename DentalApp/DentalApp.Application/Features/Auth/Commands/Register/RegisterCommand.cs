@@ -1,5 +1,6 @@
 ﻿using DentalApp.Application.Common.Identity;
 using DentalApp.Application.Common.Time;
+using DentalApp.Domain.Common;
 using DentalApp.Domain.DomainExceptionHandler;
 using DentalApp.Domain.Entities;
 using MediatR;
@@ -34,7 +35,7 @@ namespace DentalApp.Application.Features.Auth.Commands.Register
             if (fullName.Length == 0) throw new InvalidActionException("Adınızı ve soyadınızı yazın.");
             if (fullName.Length > 100) throw new InvalidActionException("Ad soyad en fazla 100 karakter olabilir.");
 
-            // Onaylayacak kimse olmadığı için sistemdeki ilk hesap onaylı açılır
+            // Onaylayacak kimse olmadığı için sistemdeki ilk hesap onaylı ve admin olarak açılır, sonrakiler onaylanınca doktor olur
             var isFirstUser = !await _userManager.Users.AnyAsync(cancellationToken);
 
             var email = request.Email?.Trim() ?? string.Empty;
@@ -50,6 +51,7 @@ namespace DentalApp.Application.Features.Auth.Commands.Register
             // E-posta daha önce kayıtlı mı ve şifre kurallara uyuyor mu burada denetlenir
             var result = await _userManager.CreateAsync(user, request.Password ?? string.Empty);
             result.EnsureSucceeded();
+            if (isFirstUser) (await _userManager.AddToRoleAsync(user, AppRoles.Admin)).EnsureSucceeded();
 
             return new RegisterResponse(user.Id, isFirstUser
                 ? "Hesabınız hazır, giriş yapabilirsiniz."

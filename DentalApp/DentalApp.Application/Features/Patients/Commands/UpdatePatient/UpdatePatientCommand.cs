@@ -1,6 +1,5 @@
 using DentalApp.Application.Common.Exceptions;
 using DentalApp.Application.Common.Interfaces;
-using DentalApp.Domain.DomainExceptionHandler;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -63,15 +62,8 @@ namespace DentalApp.Application.Features.Patients.Commands.UpdatePatient
                 .FirstOrDefaultAsync(p => p.Id == request.Id && p.DoctorId == doctorId, cancellationToken)
                 ?? throw new NotFoundException("Hasta", request.Id);
 
-            // TCKN tekil: silinmis kayitlar da veritabanindaki tekil indekse takilir, o yuzden filtre kapatilir
             if (patient.TCKN != request.TCKN)
-            {
-                var tcknTaken = await _context.Patients
-                    .IgnoreQueryFilters()
-                    .AnyAsync(p => p.TCKN == request.TCKN && p.Id != patient.Id, cancellationToken);
-                if (tcknTaken)
-                    throw new InvalidActionException("Bu T.C. Kimlik Numarası ile kayıtlı başka bir hasta var.");
-            }
+                await UniqueTckn.EnsureFreeAsync(_context, request.TCKN, doctorId, patient.Id, cancellationToken);
 
             patient.UpdateDetails(
                 request.FirstName,

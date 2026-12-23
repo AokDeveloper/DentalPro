@@ -7,6 +7,8 @@ export interface ManagedUser {
     registeredOn: string | null;
     /** Doktor kaydı olmayan kullanıcı giriş yapsa da hasta ve randevu göremez */
     hasDoctor: boolean;
+    /** Admin değilse doktordur */
+    isAdmin: boolean;
 }
 
 export interface ManagedUsers {

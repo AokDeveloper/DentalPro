@@ -15,3 +15,6 @@ export const authGuard: CanActivateFn = (route, state) => {
   // Giriş yapmamışsa giriş ekranına gönder; girişten sonra açmak istediği sayfaya dönülür
   return router.createUrlTree(['/login'], state.url && state.url !== '/' ? { queryParams: { returnUrl: state.url } } : {});
 };
+
+/** Yönetici Paneli'nin adresini açan, admin değilse ana sayfaya gider */
+export const adminGuard: CanActivateFn = () => inject(AuthService).isAdmin() || inject(Router).createUrlTree(['/']);

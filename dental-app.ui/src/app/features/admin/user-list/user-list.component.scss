@@ -9,8 +9,8 @@ app-registration-form { flex: 1 0 100%; padding: 0.5rem 0; }
 .missing { color: var(--ol-status-cancelled-text); }
 .empty { margin: 0; padding: 1rem 1.1rem; border-top: 1px solid var(--ol-line-soft); }
 
-// Telefonda e-posta ve ad kendi satırını alır, düğme altlarında durur
+// Telefonda e-posta ve adın yanında yalnızca role yer kalır, düğme altlarında durur
 @media (max-width: 575.98px) {
   li.row { row-gap: 0.6rem; padding-block: 0.75rem; }
-  .name { flex-basis: 100%; }
+  .name { flex-basis: calc(100% - 5rem); }
 }
