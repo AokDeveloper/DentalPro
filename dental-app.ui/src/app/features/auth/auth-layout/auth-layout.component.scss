@@ -3,23 +3,43 @@
 .page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100vh; min-height: 100dvh; background: var(--ol-ground); }
 
 .brand {
-  display: flex; flex-direction: column; padding: max(2.5rem, env(safe-area-inset-top)) 3rem 2.5rem max(3rem, env(safe-area-inset-left));
+  display: flex; flex-direction: column; overflow: hidden; padding: max(2.5rem, env(safe-area-inset-top)) 3rem 2.5rem max(3rem, env(safe-area-inset-left));
   background: var(--ol-chrome-bg); color: var(--ol-chrome-text);
 }
-.logo { align-self: flex-start; font-size: 2rem; }
-.arch { width: min(100%, 400px); margin: auto auto 2rem; padding-top: 2.5rem; }
-.lead { margin: 0 auto; max-width: 30ch; font-size: 1.3rem; font-weight: 600; line-height: 1.35; text-align: center; }
-.org { margin: auto 0 0; padding-top: 2.5rem; color: var(--ol-chrome-text-muted); line-height: 1.45; }
+.logo { position: relative; align-self: flex-start; font-size: 2rem; }
+
+// Yazı çizimin üstünde, damağın içinde durur ve onunla birlikte büyür. Çizim alçak pencerede yüksekliğe göre küçülür
+// (17rem: logo, fakülte adı ve boşluklar; 1.36: çizimin en boy oranı).
+.hero {
+  display: grid; container-type: inline-size; margin: auto;
+  width: min(100%, 600px);
+  width: min(100%, 600px, (100dvh - 17rem) * 1.36);
+  > * { grid-area: 1 / 1; }
+}
+.lead {
+  align-self: end; justify-self: center; width: 56%; margin: 0 0 15%;
+  color: var(--ol-chrome-text-muted); font-size: 1.1rem; font-size: 3cqi; line-height: 1.4; text-align: center;
+  strong { display: block; margin: .1em 0 .15em; color: var(--ol-chrome-text); font-size: 2em; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+}
+// Çok alçak pencerede çizim küçülür, yazı okunmaz
+@container (max-width: 300px) { .lead { display: none; } }
+.org { margin: 0; color: var(--ol-chrome-text-muted); line-height: 1.45; }
 
 .side { display: flex; align-items: center; justify-content: center; padding: 2.5rem max(1.5rem, env(safe-area-inset-right)) max(2.5rem, env(safe-area-inset-bottom)) 1.5rem; }
 
 @media (max-width: 899.98px) {
   .page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .brand { padding: max(1.25rem, env(safe-area-inset-top)) 1.5rem 1.5rem; }
+  .brand { padding: max(1.25rem, env(safe-area-inset-top)) 1.5rem 0; }
   .logo { font-size: 1.6rem; }
-  .arch { width: min(62%, 240px); margin: 0 auto; padding-top: 1rem; }
+  // Şerit kısa kalsın diye kemerin yalnızca ön kısmı görünür
+  .hero { width: min(100%, 290px); height: 165px; margin: 0 auto; }
   .lead, .org { display: none; }
   .side { align-items: flex-start; padding-top: 2rem; }
 }
-// iPad dikey: form kalan alanın ortasında
-@media (min-width: 600px) and (max-width: 899.98px) { .side { align-items: center; padding-bottom: 6rem; } }
+// iPad dikey: çizimin tamamı ve yazısı görünür, form kalan alanın ortasında
+@media (min-width: 600px) and (max-width: 899.98px) and (min-height: 800px) {
+  .brand { padding-bottom: 1.5rem; }
+  .hero { width: 420px; height: auto; }
+  .lead { display: block; }
+  .side { align-items: center; padding-bottom: 6rem; }
+}
