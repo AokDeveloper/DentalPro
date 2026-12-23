@@ -13,8 +13,10 @@ import { ArchWireComponent } from './arch-wire.component';
     <main class="page">
       <section class="brand">
         <ol-logo class="logo"></ol-logo>
-        <ol-arch-wire class="arch"></ol-arch-wire>
-        <p class="lead">Bu uygulama Dt. Burcu KILIÇ için özel olarak tasarlanmıştır.</p>
+        <div class="hero">
+          <ol-arch-wire></ol-arch-wire>
+          <p class="lead">Bu uygulama <strong>Dt. Burcu KILIÇ</strong> için özel olarak tasarlanmıştır.</p>
+        </div>
         <p class="org">Ankara Üniversitesi Diş Hekimliği Fakültesi<br />Ortodonti Anabilim Dalı</p>
       </section>
       <section class="side"><router-outlet></router-outlet></section>
