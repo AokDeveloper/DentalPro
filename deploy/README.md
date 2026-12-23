@@ -67,7 +67,8 @@ Bu betik ilk kullanıcıyı oluşturur, doktor kaydına bağlar, onaylar ve admi
 ```
 
 Sonraki kullanıcılar giriş ekranındaki **Kayıt olun** bağlantısıyla kendileri kaydolur. **Yönetici Paneli → Kullanıcılar**
-bölümünde **Kaydı tamamla** ile doktor bilgileri girilene kadar giriş yapamazlar.
+bölümünde **Kaydı tamamla** ile doktor bilgileri girilene kadar giriş yapamazlar. Şifresini unutan kullanıcıya aynı
+bölümdeki **Şifre sıfırla** ile yeni şifre verilir.
 
 **Roller:** Yönetici Paneli'ni yalnızca `admin` rolündeki kullanıcılar açabilir. Kaydı panelden tamamlanan herkes `doctor`
 rolünü alır ve panel dışındaki bütün ekranları kullanır. Rolden bağımsız olarak herkes yalnızca kendi hastalarını ve
@@ -76,6 +77,8 @@ randevularını görür. Kayıtlı bir kullanıcıyı admin yapmak için:
 ```bash
 ./make-admin.sh kullanici@ornek.com
 ```
+
+Kendi şifresini unutan adminin şifresini başka bir admin sıfırlar. Başka admin yoksa bu betikle birini admin yapın.
 
 ## 3. Sunucuyu ev ağından ayır
 

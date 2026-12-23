@@ -19,4 +19,9 @@ export class ManagedUserService {
   completeRegistration(id: string, doctor: DoctorDetails): Observable<void> {
     return this.http.put<void>(`${this.apiUrl}/${id}/activate`, doctor);
   }
+
+  /** Şifresini unutan kullanıcıya yeni şifre verir, eskisi geçersiz olur */
+  resetPassword(id: string, newPassword: string): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}/password`, { newPassword });
+  }
 }

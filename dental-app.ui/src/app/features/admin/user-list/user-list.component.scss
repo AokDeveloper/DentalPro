@@ -4,13 +4,25 @@ li.row { flex-wrap: wrap; padding: 0.5rem 1.1rem; }
 
 .name { flex: 1; }
 .row > button { flex: none; }
-app-registration-form { flex: 1 0 100%; padding: 0.5rem 0; }
+// Formlar satırın altında açılır
+app-registration-form, app-password-reset { order: 1; flex: 1 0 100%; padding: 0.5rem 0; }
+
+// Rol ve yanında "Şifre sıfırla"; düğme kullanılamadığında da yeri durur ki roller alt alta gelsin
+.side { display: flex; align-items: center; gap: 0.25rem; margin-right: -0.6rem; }
+.side .p-button { padding-inline: 0.75rem; }
+.unavailable { visibility: hidden; }
 
 .missing { color: var(--ol-status-cancelled-text); }
 .empty { margin: 0; padding: 1rem 1.1rem; border-top: 1px solid var(--ol-line-soft); }
 
-// Telefonda e-posta ve adın yanında yalnızca role yer kalır, düğme altlarında durur
+// Telefonda "Şifre sıfırla" rolün altında, "Kaydı tamamla" ad ve e-postanın altında durur
 @media (max-width: 575.98px) {
-  li.row { row-gap: 0.6rem; padding-block: 0.75rem; }
-  .name { flex-basis: calc(100% - 5rem); }
+  li.row { align-items: flex-start; row-gap: 0.6rem; min-height: 0; padding-block: 0.75rem; }
+  .row > button { order: 1; }
+  .name { flex-basis: calc(100% - 8rem); }
+  .name > span { flex-basis: 100%; }
+  .side { flex-direction: column; align-items: flex-end; gap: 0.15rem; margin-right: 0; }
+  // Dokunma alanı 44px kalır, yazısı e-postayla ve rolle hizalanır
+  .side .p-button { margin: -0.9rem -0.75rem -0.9rem 0; }
+  .unavailable { display: none; }
 }

@@ -3,7 +3,9 @@ import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 
+import { AuthService } from '../../../core/auth/auth.service';
 import { ManagedUser, ManagedUsers } from '../../../core/models/managed-user';
+import { PasswordResetComponent } from '../password-reset/password-reset.component';
 import { RegistrationFormComponent } from '../registration-form/registration-form.component';
 import { AdminSectionComponent } from '../section/section.component';
 import { ManagedUserService } from '../services/managed-user.service';
@@ -12,7 +14,7 @@ import { ManagedUserService } from '../services/managed-user.service';
 @Component({
   selector: 'app-user-list',
   standalone: true,
-  imports: [CommonModule, ButtonModule, RegistrationFormComponent, AdminSectionComponent],
+  imports: [CommonModule, ButtonModule, PasswordResetComponent, RegistrationFormComponent, AdminSectionComponent],
   templateUrl: './user-list.component.html',
   styleUrls: ['../section/section-list.scss', './user-list.component.scss']
 })
@@ -22,10 +24,13 @@ export class UserListComponent implements OnInit {
   users: ManagedUsers | null = null;
   loadError = false;
 
-  /** Doktor bilgileri formu açık olan kullanıcı, aynı anda en fazla biri */
+  /** Doktor bilgileri ya da yeni şifre formu açık olan kullanıcı, ikisinden aynı anda en fazla biri açıktır */
   editing: string | null = null;
+  resetting: string | null = null;
 
-  constructor(private userService: ManagedUserService, private messageService: MessageService) {}
+  readonly currentUserId = this.authService.getUserId();
+
+  constructor(private userService: ManagedUserService, private authService: AuthService, private messageService: MessageService) {}
 
   ngOnInit() {
     this.load();
@@ -41,6 +46,21 @@ export class UserListComponent implements OnInit {
 
   trackById(_: number, user: ManagedUser): string {
     return user.id;
+  }
+
+  openRegistration(user: ManagedUser) {
+    this.editing = user.id;
+    this.resetting = null;
+  }
+
+  openPasswordReset(user: ManagedUser) {
+    this.resetting = user.id;
+    this.editing = null;
+  }
+
+  onPasswordReset(user: ManagedUser) {
+    this.resetting = null;
+    this.messageService.add({ severity: 'success', summary: 'Şifre sıfırlandı', detail: `${user.email} yeni şifreyle giriş yapabilir. Şifreyi kendisine iletin.`, life: 6000 });
   }
 
   onCompleted(user: ManagedUser) {
