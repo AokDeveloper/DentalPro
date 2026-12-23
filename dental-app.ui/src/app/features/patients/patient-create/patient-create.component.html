@@ -49,9 +49,11 @@
             <div class="ol-form-grid">
                 <div class="ol-field">
                     <label for="phone">Telefon<span class="ol-req" aria-hidden="true">*</span></label>
-                    <p-inputMask inputId="phone" name="phone" type="tel" mask="(999) 999 99 99" [(ngModel)]="patientModel.phoneNumber"
+                    <!-- Numara 2, 3, 4, 5 ya da 8 ile başlar; başına yazılan 0 ve +90 kendiliğinden atlanır -->
+                    <p-inputMask inputId="phone" name="phone" type="tel" mask="(a99) 999 99 99" characterPattern="[2-58]" [(ngModel)]="patientModel.phoneNumber" (onInput)="phoneTyped = true"
                                  placeholder="(5XX) XXX XX XX" [class.ng-invalid]="missing('phoneNumber')" [class.ng-dirty]="missing('phoneNumber')"></p-inputMask>
                     <small class="ol-field-error" *ngIf="missing('phoneNumber')">Telefon numarasını yazın.</small>
+                    <small class="ol-hint" *ngIf="invalidPhone">Kayıtlı numara hatalı: {{ invalidPhone }}</small>
                 </div>
 
                 <div class="ol-field">

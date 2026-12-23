@@ -75,6 +75,9 @@ export class PatientCreateComponent implements OnInit {
   /** Hasta silinmiş ya da başka bir doktorun, tekrar denemek işe yaramaz */
   patientMissing = false;
   get isEditMode(): boolean { return !!this.editPatientId; }
+  /** Alanın gösteremediği hatalı kayıtlı numara, altında yazılır. Eskiden başa yazılan 0, numaranın son rakamını düşürüyordu. */
+  invalidPhone: string | null = null;
+  phoneTyped = false;
   today: Date = new Date();
   supervisors: Supervisor[] = [];
   private activeSupervisors: Supervisor[] = [];
@@ -111,6 +114,8 @@ export class PatientCreateComponent implements OnInit {
     this.patientService.getDetail(patientId).subscribe({
       next: p => {
         const birthDate = p.birthDate ? parseLocalDate(p.birthDate) : null;
+        // Alanın maskesiyle aynı kural: 2, 3, 4, 5 ya da 8 ile başlayan 10 rakam
+        this.invalidPhone = /[2-58]\d{9}/.test(p.phoneNumber.replace(/\D/g, '')) ? null : p.phoneNumber;
         this.patientModel = {
           firstName: p.firstName,
           lastName: p.lastName,
@@ -160,8 +165,13 @@ export class PatientCreateComponent implements OnInit {
       : this.activeCategories;
   }
 
+  /** Kaydedilecek numara. Hatalı kayıtlı numaranın yerine yenisi yazılmadıysa diğer bilgiler kaydedilirken eskisi kalır. */
+  private get phoneNumber(): string {
+    return this.patientModel.phoneNumber || (!this.phoneTyped && this.invalidPhone) || '';
+  }
+
   missing(field: RequiredField): boolean {
-    return this.submitted && !this.patientModel[field];
+    return this.submitted && !(field === 'phoneNumber' ? this.phoneNumber : this.patientModel[field]);
   }
 
   tcknError(): string | null {
@@ -185,7 +195,7 @@ export class PatientCreateComponent implements OnInit {
       firstName: this.patientModel.firstName,
       lastName: this.patientModel.lastName,
       tckn: this.patientModel.tckn,
-      phoneNumber: this.patientModel.phoneNumber,
+      phoneNumber: this.phoneNumber,
       birthDate: toLocalDate(new Date(this.patientModel.birthDate)),
       supervisorId: this.patientModel.supervisorId,
       selectedCategoryIds: this.patientModel.selectedCategoryIds,
