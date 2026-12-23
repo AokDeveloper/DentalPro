@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
@@ -19,15 +19,20 @@ export class AppTopBarComponent {
 
     @ViewChild('profilePanel') profilePanel!: OverlayPanel;
     @ViewChild('profileButton') profileButton!: ElementRef;
+    /** Şifre değiştirme penceresinin ekleneceği yer */
+    @ViewChild('passwordDialogHost', { read: ViewContainerRef }) passwordDialogHost!: ViewContainerRef;
     profileLoading = false;
     profileError = '';
     profile: MyProfile | null = null;
 
     constructor(public layoutService: LayoutService, private authService: AuthService, router: Router) {
-        // Başka sayfaya geçince profil menüsü açık kalmasın
+        // Başka sayfaya geçince profil menüsü ve şifre penceresi açık kalmasın
         router.events
             .pipe(filter(e => e instanceof NavigationStart), takeUntilDestroyed())
-            .subscribe(() => this.profilePanel?.hide());
+            .subscribe(() => {
+                this.profilePanel?.hide();
+                this.passwordDialogHost?.clear();
+            });
     }
 
     // Üst barda gösterilen ad soyad (oturum anahtarından okunur)
@@ -54,6 +59,16 @@ export class AppTopBarComponent {
                 this.profileLoading = false;
             }
         });
+    }
+
+    async changePassword() {
+        this.profilePanel.hide();
+        // Az kullanıldığı için pencerenin kodu uygulama açılırken değil, ilk istendiğinde yüklenir
+        const { ChangePasswordComponent } = await import('../features/auth/change-password/change-password.component');
+        this.passwordDialogHost.clear();
+        const dialog = this.passwordDialogHost.createComponent(ChangePasswordComponent);
+        dialog.setInput('email', this.profile?.email ?? '');
+        dialog.instance.closed.subscribe(() => dialog.destroy());
     }
 
     onLogout() {

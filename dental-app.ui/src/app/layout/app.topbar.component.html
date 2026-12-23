@@ -51,7 +51,9 @@
                     [icon]="layoutService.isDarkMode() ? 'pi pi-sun' : 'pi pi-moon'"
                     [label]="layoutService.isDarkMode() ? 'Açık temaya geç' : 'Koyu temaya geç'"
                     (click)="layoutService.toggleDarkMode()"></button>
+            <button pButton type="button" class="p-button-text p-button-secondary" icon="pi pi-key" label="Şifre değiştir" (click)="changePassword()"></button>
             <button pButton type="button" class="p-button-text p-button-danger" icon="pi pi-sign-out" label="Çıkış yap" (click)="onLogout()"></button>
         </div>
     </ng-template>
 </p-overlayPanel>
+<ng-container #passwordDialogHost></ng-container>
