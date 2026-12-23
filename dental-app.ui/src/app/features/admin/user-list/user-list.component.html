@@ -30,10 +30,16 @@
                         <span class="ol-muted">{{ user.email }}</span>
                         <span class="missing" *ngIf="!user.hasDoctor">Doktor kaydı yok, hasta ve randevu göremez</span>
                     </span>
-                    <span class="ol-muted">{{ user.isAdmin ? 'Admin' : 'Doktor' }}</span>
                     <ng-container *ngIf="!user.hasDoctor">
                         <ng-container *ngTemplateOutlet="registration; context: { $implicit: user, submitLabel: 'Kaydet' }"></ng-container>
                     </ng-container>
+                    <span class="side">
+                        <span class="ol-muted">{{ user.isAdmin ? 'Admin' : 'Doktor' }}</span>
+                        <!-- Admin kendi şifresini, eskisini yazarak profil menüsünden değiştirir -->
+                        <button pButton type="button" class="p-button-text p-button-secondary" label="Şifre sıfırla"
+                                [class.unavailable]="user.id === currentUserId || resetting === user.id" (click)="openPasswordReset(user)"></button>
+                    </span>
+                    <app-password-reset *ngIf="resetting === user.id" [user]="user" (completed)="onPasswordReset(user)" (closed)="resetting = null"></app-password-reset>
                 </li>
             </ul>
         </section>
@@ -45,6 +51,6 @@
     <app-registration-form *ngIf="editing === user.id; else button" [user]="user" [submitLabel]="submitLabel"
                            (completed)="onCompleted(user)" (closed)="editing = null"></app-registration-form>
     <ng-template #button>
-        <button pButton type="button" class="ol-btn-ink" label="Kaydı tamamla" (click)="editing = user.id"></button>
+        <button pButton type="button" class="ol-btn-ink" label="Kaydı tamamla" (click)="openRegistration(user)"></button>
     </ng-template>
 </ng-template>

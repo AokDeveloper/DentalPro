@@ -43,4 +43,27 @@ namespace DentalApp.WebApi.Endpoints.Admin
             await SendNoContentAsync(ct);
         }
     }
+
+    public class ResetPassword : Endpoint<ResetPasswordCommand>
+    {
+        private readonly IMediator _mediator;
+        public ResetPassword(IMediator mediator) => _mediator = mediator;
+
+        public override void Configure()
+        {
+            Put("users/{id}/password");
+            Group<AdminGroup>();
+            Summary(s =>
+            {
+                s.Summary = "Kullanıcının şifresini sıfırla";
+                s.Description = "Yeni şifreyi (en az 6 karakter) kaydeder, eskisi geçersiz olur. Admin kendi şifresini buradan değiştiremez.";
+            });
+        }
+
+        public override async Task HandleAsync(ResetPasswordCommand req, CancellationToken ct)
+        {
+            await _mediator.Send(req, ct);
+            await SendNoContentAsync(ct);
+        }
+    }
 }

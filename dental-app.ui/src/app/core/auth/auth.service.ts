@@ -61,6 +61,12 @@ export class AuthService {
     return this.decodeTokenPayload(token)?.FullName || '';
   }
 
+  /** Oturumu açık olan kullanıcının kimliği */
+  getUserId(): string | null {
+    const token = localStorage.getItem('token');
+    return token && this.decodeTokenPayload(token)?.sub;
+  }
+
   /** Yönetici Paneli'ni yalnızca admin görür. Asıl denetim sunucudadır (AdminGroup). */
   isAdmin(): boolean {
     const token = localStorage.getItem('token');
