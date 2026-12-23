@@ -10,13 +10,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DentalApp.Application.Features.Users.Commands
 {
-    /// <summary>Kullanıcının doktor kaydını açar, kullanıcıya bağlar, doktor rolünü verir ve girişine izin verir.</summary>
+    /// <summary>
+    /// Kullanıcının doktor kaydını açar, kullanıcıya bağlar, doktor rolünü verir ve girişine izin verir.
+    /// Doktor kaydı olan kullanıcının bilgilerini günceller.
+    /// </summary>
     public record CompleteRegistrationCommand : IRequest
     {
         public string Id { get; init; } = string.Empty;
-        public string TCKN { get; init; } = string.Empty;
         public string FirstName { get; init; } = string.Empty;
         public string LastName { get; init; } = string.Empty;
+        public string PhoneNumber { get; init; } = string.Empty;
     }
 
     public class CompleteRegistrationCommandHandler : IRequestHandler<CompleteRegistrationCommand>
@@ -35,17 +38,17 @@ namespace DentalApp.Application.Features.Users.Commands
             var user = await _userManager.FindByIdAsync(request.Id)
                 ?? throw new NotFoundException("Kullanıcı", request.Id);
 
-            var details = new Doctor(request.TCKN, request.FirstName, request.LastName);
+            var details = new Doctor(request.FirstName, request.LastName, request.PhoneNumber);
             var existing = await _context.Doctors
-                .Where(d => d.AppUserId == user.Id || d.TCKN == details.TCKN)
+                .Where(d => d.AppUserId == user.Id || d.PhoneNumber == details.PhoneNumber)
                 .ToListAsync(cancellationToken);
             if (existing.Any(d => d.AppUserId != null && d.AppUserId != user.Id))
-                throw new InvalidActionException("Bu TC kimlik no başka bir kullanıcının doktor kaydında var.");
+                throw new InvalidActionException("Bu telefon numarası başka bir kullanıcının doktor kaydında var.");
 
             // Kullanıcıya bağlanmamış bir doktor kaydı varsa hastaları ve randevularıyla birlikte o bağlanır, ikincisi açılmaz
             var doctor = existing.Find(d => d.AppUserId == user.Id) ?? existing.FirstOrDefault();
             if (doctor == null) _context.Doctors.Add(doctor = details);
-            else doctor.SetDetails(details.TCKN, details.FirstName, details.LastName);
+            else doctor.SetDetails(request.FirstName, request.LastName, request.PhoneNumber);
 
             doctor.AppUserId = user.Id;
             user.FullName = $"{doctor.FirstName} {doctor.LastName}";

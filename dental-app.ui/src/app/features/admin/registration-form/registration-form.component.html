@@ -15,10 +15,11 @@
         </div>
 
         <div class="ol-field">
-            <label for="tckn">TC kimlik no</label>
-            <input #tckn id="tckn" name="tckn" type="text" inputmode="numeric" pInputText pKeyFilter="int" [maxlength]="11"
-                   [(ngModel)]="doctor.tckn" autocomplete="off" [class.ng-invalid]="errorOf('tckn')" [class.ng-dirty]="errorOf('tckn')" />
-            <small class="ol-field-error" *ngIf="errorOf('tckn') as message">{{ message }}</small>
+            <label for="phone">Telefon</label>
+            <!-- Numara 2, 3, 4, 5 ya da 8 ile başlar; başına yazılan 0 ve +90 kendiliğinden atlanır -->
+            <p-inputMask inputId="phone" name="phone" type="tel" mask="(a99) 999 99 99" characterPattern="[2-58]" [(ngModel)]="doctor.phoneNumber" autocomplete="off"
+                         placeholder="(5XX) XXX XX XX" [class.ng-invalid]="errorOf('phoneNumber')" [class.ng-dirty]="errorOf('phoneNumber')"></p-inputMask>
+            <small class="ol-field-error" *ngIf="errorOf('phoneNumber') as message">{{ message }}</small>
         </div>
     </div>
 

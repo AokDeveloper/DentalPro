@@ -5,16 +5,21 @@ import { MessageService } from 'primeng/api';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { ManagedUser, ManagedUsers } from '../../../core/models/managed-user';
+import { RowAction, RowActionsComponent } from '../../../shared/row-actions/row-actions.component';
 import { PasswordResetComponent } from '../password-reset/password-reset.component';
 import { RegistrationFormComponent } from '../registration-form/registration-form.component';
 import { AdminSectionComponent } from '../section/section.component';
 import { ManagedUserService } from '../services/managed-user.service';
 
+interface ActiveUserRow extends ManagedUser {
+  actions: RowAction[];
+}
+
 /** Yönetici Paneli bölümü: kaydı tamamlanmayı bekleyen ve aktif kullanıcılar */
 @Component({
   selector: 'app-user-list',
   standalone: true,
-  imports: [CommonModule, ButtonModule, PasswordResetComponent, RegistrationFormComponent, AdminSectionComponent],
+  imports: [CommonModule, ButtonModule, PasswordResetComponent, RegistrationFormComponent, RowActionsComponent, AdminSectionComponent],
   templateUrl: './user-list.component.html',
   styleUrls: ['../section/section-list.scss', './user-list.component.scss']
 })
@@ -22,6 +27,7 @@ export class UserListComponent implements OnInit {
 
   /** İlk yükleme bitene kadar null */
   users: ManagedUsers | null = null;
+  activeRows: ActiveUserRow[] = [];
   loadError = false;
 
   /** Doktor bilgileri ya da yeni şifre formu açık olan kullanıcı, ikisinden aynı anda en fazla biri açıktır */
@@ -39,7 +45,13 @@ export class UserListComponent implements OnInit {
   load() {
     this.loadError = false;
     this.userService.getAll().subscribe({
-      next: users => this.users = users,
+      next: users => {
+        this.users = users;
+        this.activeRows = users.active.map(user => ({
+          ...user,
+          actions: [{ label: 'Bilgileri düzenle', icon: 'pi pi-pencil', command: () => this.openRegistration(user) }]
+        }));
+      },
       error: () => this.loadError = true
     });
   }
@@ -67,8 +79,10 @@ export class UserListComponent implements OnInit {
     const wasPending = this.users!.pending.includes(user);
     this.messageService.add(wasPending
       ? { severity: 'success', summary: 'Kullanıcı aktif edildi', detail: `${user.email} artık giriş yapabilir.` }
-      // Doktor bilgisi oturum açılırken okunur
-      : { severity: 'success', summary: 'Doktor kaydı eklendi', detail: `${user.email} çıkıp yeniden girince hasta ve randevularını görür.`, life: 6000 });
+      : user.doctor
+        ? { severity: 'success', summary: 'Bilgiler güncellendi', detail: user.email }
+        // Doktor bilgisi oturum açılırken okunur
+        : { severity: 'success', summary: 'Doktor kaydı eklendi', detail: `${user.email} çıkıp yeniden girince hasta ve randevularını görür.`, life: 6000 });
     this.editing = null;
     this.load();
   }

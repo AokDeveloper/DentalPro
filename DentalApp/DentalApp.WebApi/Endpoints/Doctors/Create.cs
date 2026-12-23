@@ -22,7 +22,7 @@ namespace DentalApp.WebApi.Endpoints.Doctors
             Summary(s =>
             {
                 s.Summary = "Yeni doktor kaydı oluşturur";
-                s.Description = "Ad, Soyad, TC doktor ekler.";
+                s.Description = "Ad, soyad ve telefon numarasıyla doktor ekler.";
                 s.Response<Guid>(200, "Oluşturulan doktorun ID'si");
             });
         }

@@ -6,7 +6,7 @@ export interface ManagedUser {
     /** Eskiden açılmış hesaplarda bilinmez */
     registeredOn: string | null;
     /** Doktor kaydı olmayan kullanıcı giriş yapsa da hasta ve randevu göremez */
-    hasDoctor: boolean;
+    doctor: DoctorDetails | null;
     /** Admin değilse doktordur */
     isAdmin: boolean;
 }
@@ -21,5 +21,6 @@ export interface ManagedUsers {
 export interface DoctorDetails {
     firstName: string;
     lastName: string;
-    tckn: string;
+    /** Telefon sorulmadan önce açılmış kayıtlarda girilene kadar boştur */
+    phoneNumber: string | null;
 }

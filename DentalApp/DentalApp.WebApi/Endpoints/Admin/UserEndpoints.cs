@@ -33,7 +33,7 @@ namespace DentalApp.WebApi.Endpoints.Admin
             Summary(s =>
             {
                 s.Summary = "Kaydı tamamla ve kullanıcıyı aktif et";
-                s.Description = "Doktor bilgilerini kaydeder, kullanıcıya bağlar ve giriş yapmasına izin verir.";
+                s.Description = "Doktor bilgilerini kaydeder, kullanıcıya bağlar ve giriş yapmasına izin verir. Aktif kullanıcının bilgilerini günceller.";
             });
         }
 

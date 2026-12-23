@@ -10,9 +10,9 @@ namespace DentalApp.Application.Features.Doctors.Commands.CreateDoctor
    
         public record CreateDoctorCommand : IRequest<Guid>
         {
-        public string TCKN { get; init; }
         public string FirstName { get; init; }
             public string LastName { get; init; }
+        public string PhoneNumber { get; init; }
                  
     }
 }
