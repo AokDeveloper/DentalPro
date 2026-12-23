@@ -12,6 +12,7 @@ namespace DentalApp.WebApi.Infrastructure
         public override IdentityError DuplicateUserName(string userName) => Error(nameof(DuplicateUserName), EmailTaken);
         public override IdentityError InvalidEmail(string? email) => Error(nameof(InvalidEmail), EmailInvalid);
         public override IdentityError InvalidUserName(string? userName) => Error(nameof(InvalidUserName), EmailInvalid);
+        public override IdentityError PasswordMismatch() => Error(nameof(PasswordMismatch), "Eski şifreniz yanlış.");
         public override IdentityError PasswordTooShort(int length) => Error(nameof(PasswordTooShort), $"Şifre en az {length} karakter olmalı.");
         public override IdentityError ConcurrencyFailure() => Error(nameof(ConcurrencyFailure), "Bu kullanıcı az önce değiştirildi. Sayfayı yenileyip tekrar deneyin.");
 

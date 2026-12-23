@@ -80,6 +80,11 @@ export class AuthService {
     }
   }
 
+  // Giriş yapan kullanıcı kendi şifresini değiştirir; eski şifre yanlışsa sunucu 400 döner
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/change-password`, { currentPassword, newPassword });
+  }
+
   // Giriş yapan kullanıcının profil bilgileri (ad, e-posta, doktor kaydı)
   getMyProfile(): Observable<MyProfile> {
     return this.http.get<MyProfile>(`${this.apiUrl}/me`);
