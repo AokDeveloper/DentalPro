@@ -29,7 +29,7 @@
         </ng-template>
 
         <ng-template pTemplate="body" let-patient>
-            <tr>
+            <tr (olRowTap)="patientCard.open(patient.id)">
                 <td>
                     <button type="button" class="ol-patient-cell" (click)="patientCard.open(patient.id)">
                         <span class="ol-avatar" aria-hidden="true">{{ initials(patient.fullName) }}</span>

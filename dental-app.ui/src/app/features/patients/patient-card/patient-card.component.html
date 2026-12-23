@@ -28,7 +28,7 @@
             </div>
         </div>
 
-        <nav class="ol-quick" *ngIf="isPhone()" aria-label="Kısayollar">
+        <nav class="ol-quick" *ngIf="isTouch()" aria-label="Kısayollar">
             <a [href]="callLink(p.phoneNumber)"><i class="pi pi-phone" aria-hidden="true"></i>Ara</a>
             <a *ngIf="whatsAppChat(p.phoneNumber) as chat" [href]="chat" target="_blank" rel="noopener noreferrer"><i class="pi pi-whatsapp" aria-hidden="true"></i>WhatsApp</a>
             <a routerLink="/appointments/create" [queryParams]="{ patientId: p.id }"><i class="pi pi-calendar-plus" aria-hidden="true"></i>Randevu</a>
@@ -78,7 +78,7 @@
         <div class="ol-dialog-actions" *ngIf="patient as p">
             <button pButton type="button" class="p-button-text p-button-secondary" icon="pi pi-images" label="Önce / sonra"
                     [routerLink]="['/patients/presentation', p.id]"></button>
-            <button *ngIf="!isPhone()" pButton type="button" class="ol-btn-ink p-button-outlined" icon="pi pi-camera" label="Fotoğraf yükle"
+            <button *ngIf="!isTouch()" pButton type="button" class="ol-btn-ink p-button-outlined" icon="pi pi-camera" label="Fotoğraf yükle"
                     (click)="openUpload(p.id, p.firstName + ' ' + p.lastName)"></button>
             <button pButton type="button" class="ol-btn-ink" icon="pi pi-pencil" label="Bilgileri düzenle"
                     [routerLink]="['/patients/edit', p.id]"></button>

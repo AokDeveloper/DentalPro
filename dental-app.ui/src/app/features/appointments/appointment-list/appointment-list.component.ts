@@ -15,7 +15,7 @@ import { dayBeforeMessage, reminderDay } from '../../../core/utils/appointment-m
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { atTime, endOfWeek, isSameDay, startOfWeek, toLocalDate, toLocalIso, toTimeLabel } from '../../../core/utils/date-time';
 import { DAY_END, WORKDAY_SLOTS, appointmentRange, blocksTime, coversMoment } from '../../../core/utils/appointment-slots';
-import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { mediaQuery, PHONE_QUERY, TOUCH_QUERY } from '../../../core/utils/media';
 import { onReturn } from '../../../core/utils/resume';
 import { callLink, whatsAppChat } from '../../../core/utils/phone';
 import { initialsOf, searchKey } from '../../../core/utils/text';
@@ -32,6 +32,7 @@ import { WhatsAppActionComponent } from '../whatsapp-action/whatsapp-action.comp
 import { PatientCardComponent } from '../../patients/patient-card/patient-card.component';
 import { SHEET_DIALOG } from '../../../shared/sheet/phone-sheet.directive';
 import { ReachedDirective } from '../../../shared/reached.directive';
+import { RowTapDirective } from '../../../shared/row-tap.directive';
 import { SwipeDirective } from '../../../shared/swipe.directive';
 
 type View = 'today' | 'week' | 'all';
@@ -47,7 +48,7 @@ const VIEW_KEY = 'appointmentsView';
   imports: [
     CommonModule, RouterModule, FormsModule, TableModule, ButtonModule, InputTextModule, SHEET_DIALOG, InputTextareaModule,
     CalendarModule, InputSwitchModule, PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, StatusBadgeComponent, RowActionsComponent, DayWireComponent,
-    WeekBoardComponent, WeekStripComponent, ReachedDirective, SwipeDirective, MessageDialogComponent, WhatsAppActionComponent, PatientCardComponent
+    WeekBoardComponent, WeekStripComponent, ReachedDirective, RowTapDirective, SwipeDirective, MessageDialogComponent, WhatsAppActionComponent, PatientCardComponent
   ],
   templateUrl: './appointment-list.component.html',
   styleUrl: './appointment-list.component.scss'
@@ -63,8 +64,9 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   /** Bugün, bu hafta veya tüm randevular; seçim tarayıcıda hatırlanır */
   view: View = (sessionStorage.getItem(VIEW_KEY) as View) || 'today';
   readonly isPhone = mediaQuery(PHONE_QUERY);
+  readonly isTouch = mediaQuery(TOUCH_QUERY);
   /** Geniş ekranda seçili randevunun kartı listenin yanında durur; daha darda pencere olarak açılır */
-  readonly isWide = mediaQuery('(min-width: 1100px)');
+  readonly isWide = mediaQuery('(min-width: 1024px)');
 
   /** Şu an çizgisi dakikada bir ilerler */
   now = new Date();
@@ -80,8 +82,8 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   weekStart = startOfWeek(new Date());
   weekEnd = endOfWeek(new Date());
   showFreeSlots = false;
-  /** Telefonda gezilen hafta: 0 bu hafta, 1 gelecek hafta */
-  private weekOffset = 0;
+  /** Telefonda ve tablette gezilen hafta: 0 bu hafta, 1 gelecek hafta */
+  weekOffset = 0;
   /** Telefonda hafta görünümünde açık olan gün */
   weekDay?: WeekDay;
 
@@ -129,7 +131,7 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    if (this.isPhone()) this.weekOffset = this.homeWeek;
+    if (this.isTouch()) this.weekOffset = this.homeWeek;
     this.getAppointments();
     this.clock = setInterval(() => {
       const previous = this.now;
@@ -162,8 +164,8 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   setView(view: View) {
     this.view = view;
     sessionStorage.setItem(VIEW_KEY, view);
-    // Telefonda "Hafta"ya yeniden dokunmak bugüne döndürür
-    if (view === 'week' && this.isPhone()) this.goToWeek(this.homeWeek);
+    // "Hafta"ya yeniden dokunmak gezilen haftadan bugüne döndürür
+    if (view === 'week') this.goToWeek(this.isTouch() ? this.homeWeek : 0);
   }
 
   processAppointments() {

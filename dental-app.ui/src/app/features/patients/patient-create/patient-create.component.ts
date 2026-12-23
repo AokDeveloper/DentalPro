@@ -21,7 +21,8 @@ import { PatientCategory, PatientCategoryGroup } from '../../../core/models/pati
 import { Supervisor } from '../../../core/models/supervisor';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { parseLocalDate, toLocalDate } from '../../../core/utils/date-time';
-import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { mediaQuery, PHONE_QUERY, TOUCH_QUERY } from '../../../core/utils/media';
+import { searchListOverlay } from '../../../core/utils/search-list';
 import { tcknError } from '../../../core/utils/text';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
@@ -71,6 +72,8 @@ export class PatientCreateComponent implements OnInit {
   /** Kaydet'e basıldıktan sonra eksik alanların altında uyarı görünür */
   submitted = false;
   readonly isPhone = mediaQuery(PHONE_QUERY);
+  readonly isTouch = mediaQuery(TOUCH_QUERY);
+  readonly searchList = searchListOverlay();
 
   // Düzenleme modu: /patients/edit/:id adresinden açılınca dolu gelir
   editPatientId: string | null = null;

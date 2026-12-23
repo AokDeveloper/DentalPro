@@ -20,7 +20,7 @@ import { ImageUploadComponent } from '../image-upload/image-upload.component';
 import { CompareSliderComponent } from '../compare-slider/compare-slider.component';
 import { PhotoViewerComponent } from '../photo-viewer/photo-viewer.component';
 import { SHEET_DIALOG } from '../../../shared/sheet/phone-sheet.directive';
-import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { mediaQuery, PHONE_QUERY, TOUCH_QUERY } from '../../../core/utils/media';
 
 type CompareMode = 'side' | 'slider';
 
@@ -45,6 +45,7 @@ const SHORT_LABELS: Record<number, string> = {
 export class PatientPresentationComponent implements OnInit {
 
   readonly isPhone = mediaQuery(PHONE_QUERY);
+  readonly isTouch = mediaQuery(TOUCH_QUERY);
 
   patientId = '';
   patientName = '';
@@ -164,7 +165,7 @@ export class PatientPresentationComponent implements OnInit {
     this.mode = mode;
   }
 
-  /** Telefonda dokunulan fotoğraf tam ekranda açılır, yana kaydırınca ötekine geçilir */
+  /** Telefonda ve tablette dokunulan fotoğraf tam ekranda açılır, yana kaydırınca ötekine geçilir */
   openViewer(viewer: PhotoViewerComponent, image: TreatmentImage) {
     const shots = [{ side: 'Önce', image: this.before }, { side: 'Sonra', image: this.after }].flatMap(s => s.image ? [{ side: s.side, image: s.image }] : []);
     viewer.open(shots.map(s => ({ side: s.side, date: this.dateLabel(s.image), url: s.image.imageUrl })), shots.findIndex(s => s.image === image));

@@ -11,7 +11,7 @@ app-message-lists { grid-area: messages; }
 app-open-tasks { grid-area: tasks; }
 
 @media (min-width: 768px) { .ol-dash { grid-template-areas: "stats" "today" "messages" "tasks"; } }
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .ol-dash { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "today today stats" "messages messages tasks"; }
   .ol-stat { justify-content: center; }
 }
@@ -28,12 +28,12 @@ app-open-tasks { grid-area: tasks; }
 .ol-stat-value { font-size: 2.25rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .ol-stat-hint { font-size: .86rem; color: var(--ol-text-secondary); }
 
-@media (max-width: 767.98px), (min-width: 1100px) {
+@media (max-width: 767.98px), (min-width: 1024px) {
   .ol-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ol-stat + .ol-stat:nth-child(odd) { border-left: 0; }
   .ol-stat:nth-child(n + 3) { border-top: 1px solid var(--ol-line-soft); }
 }
-@media (min-width: 1100px) and (max-width: 1279.98px) { .ol-stat { padding: 1rem; } .ol-stat-title { font-size: .95rem; } .ol-stat-hint { display: none; } }
+@media (min-width: 1024px) and (max-width: 1279.98px) { .ol-stat { padding: 1rem; } .ol-stat-title { font-size: .95rem; } .ol-stat-hint { display: none; } }
 @media (max-width: 767.98px) {
   .ol-stat { padding: .85rem .9rem; }
   .ol-stat-title { font-size: .92rem; }

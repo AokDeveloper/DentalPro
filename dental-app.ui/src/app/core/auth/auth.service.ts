@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
-import { onPhoneDevice } from '../utils/media';
+import { MOBILE_DEVICE } from '../utils/media';
 
 export interface MyProfile {
   fullName: string;
@@ -21,8 +21,8 @@ export class AuthService {
   constructor(private http: HttpClient, private router: Router) { }
 
   login(credentials: any): Observable<any> {
-    // Oturum telefonda 12 saat, diğer cihazlarda 30 dakika açık kalır (süreyi sunucu belirler)
-    return this.http.post<any>(`${this.apiUrl}/login`, { ...credentials, onPhone: onPhoneDevice() }).pipe(
+    // Oturum telefonda ve tablette 12 saat, bilgisayarda 30 dakika açık kalır (süreyi sunucu belirler)
+    return this.http.post<any>(`${this.apiUrl}/login`, { ...credentials, onPhone: MOBILE_DEVICE }).pipe(
       tap(response => {
         // 1. Backend'den token başarıyla geldiyse
         if (response && response.token) {

@@ -81,7 +81,7 @@
                 icon="pi pi-trash" [attr.aria-label]="side + ' fotoğrafını sil'" title="Fotoğrafı sil" (click)="deleteImage(img)"></button>
     </figcaption>
     <div class="ol-shot-frame" *ngIf="img">
-        <button *ngIf="isPhone(); else desktopImage" type="button" class="ol-shot-open" (click)="openViewer(viewer, img)">
+        <button *ngIf="isTouch(); else desktopImage" type="button" class="ol-shot-open" (click)="openViewer(viewer, img)">
             <img [src]="img.imageUrl" [alt]="side + ', ' + dateLabel(img) + ', büyütmek için dokunun'" />
         </button>
         <ng-template #desktopImage><p-image [src]="img.imageUrl" [alt]="side + ', ' + dateLabel(img)" [preview]="true"></p-image></ng-template>

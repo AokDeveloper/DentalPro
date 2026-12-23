@@ -113,6 +113,7 @@
         border-bottom-color: var(--ol-line);
         padding-top: 0.85rem;
         padding-bottom: 0.85rem;
+        white-space: nowrap;
     }
 
     .p-datatable .p-datatable-tbody > tr > td {
@@ -123,6 +124,17 @@
 
     .p-paginator {
         border-top: 1px solid var(--ol-line-soft);
+    }
+
+    // Dikey tablette tablo yana kaymadan sığsın
+    @media (max-width: 1023.98px) {
+        .p-datatable :is(th, td) {
+            padding-inline: 0.5rem;
+
+            &:first-child {
+                padding-left: 1rem;
+            }
+        }
     }
 }
 
@@ -197,7 +209,7 @@
     }
 }
 
-// ---------- Telefonda kart kısayolları (ara, WhatsApp, randevu ver) ----------
+// ---------- Dokunmatikte kart kısayolları (ara, WhatsApp, randevu ver) ----------
 .ol-quick {
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
@@ -449,6 +461,19 @@
         .p-button-text {
             flex: none;
         }
+    }
+}
+
+// Tablette form ekrana sığmayınca düğmeleri ekranın altında durur, sonuna gelince yerine oturur
+@media (min-width: 768px) and (pointer: coarse) {
+    .ol-form-page .ol-form-actions {
+        position: sticky;
+        z-index: 1;
+        bottom: 0;
+        margin: 1.25rem -1.75rem -1.75rem; // kartın kenarlarına kadar
+        padding: 0.75rem 1.75rem calc(0.75rem + env(safe-area-inset-bottom));
+        border-radius: 0 0 var(--ol-radius-lg) var(--ol-radius-lg);
+        background: var(--ol-surface);
     }
 }
 
@@ -721,6 +746,14 @@
     white-space: nowrap;
 }
 
+// Adın altında durum ve önemli işareti (hafta görünümü, telefonda "Tümü")
+.ol-week-appt-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
 // Şu an çizgisi: listede geçmiş ve gelecek randevuların arasında
 .ol-now-row {
     display: grid;
@@ -929,6 +962,56 @@
 
     .ol-hint {
         margin: 0;
+    }
+}
+
+// Geniş ekranda listenin yanındaki kart
+.ol-appt-aside {
+    position: sticky;
+    top: calc(var(--ol-topbar-height) + env(safe-area-inset-top) + 1rem);
+    padding: 1.25rem;
+}
+
+.ol-aside-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+
+    .p-button {
+        justify-content: center;
+        margin: 0;
+    }
+}
+
+// Dokunmatikte asıl işler kartın başında durur, yatay iPad'de kaydırmadan görünür
+@media (pointer: coarse) {
+    .ol-appt-aside {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+
+        > .ol-appt-card {
+            display: contents;
+        }
+
+        .ol-quick,
+        .ol-facts,
+        .ol-appt-card-note,
+        .ol-hint {
+            order: 1;
+        }
+
+        .ol-aside-actions {
+            flex-flow: row wrap;
+            margin: 0;
+
+            .p-button {
+                flex: 1 1 auto;
+                padding-inline: 0.5rem;
+                white-space: nowrap;
+            }
+        }
     }
 }
 

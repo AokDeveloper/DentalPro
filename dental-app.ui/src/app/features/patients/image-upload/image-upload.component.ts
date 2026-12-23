@@ -12,7 +12,7 @@ import { TreatmentImageService } from '../services/treatment-image.service';
 import { TreatmentImageType, UPLOAD_IMAGE_TYPES } from '../../../core/models/treatment-image';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { toLocalDate } from '../../../core/utils/date-time';
-import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { mediaQuery, TOUCH_QUERY } from '../../../core/utils/media';
 import { PhoneDateComponent } from '../../../shared/phone-date/phone-date.component';
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -37,7 +37,7 @@ export class ImageUploadComponent implements OnDestroy {
   previewUrl: string | null = null;
   uploading = false;
   readonly today = new Date();
-  readonly isPhone = mediaQuery(PHONE_QUERY);
+  readonly isTouch = mediaQuery(TOUCH_QUERY);
 
   angleTypes = UPLOAD_IMAGE_TYPES;
 

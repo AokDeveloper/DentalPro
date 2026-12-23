@@ -10,9 +10,16 @@ export class SwipeDirective {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const zone = inject(NgZone);
     let start: PointerEvent | null = null;
+    let moving = false;
 
     zone.runOutsideAngular(() => {
-      element.addEventListener('pointerdown', e => start = e.pointerType === 'mouse' ? null : e);
+      element.addEventListener('pointerdown', e => { start = e.pointerType === 'mouse' ? null : e; moving = false; });
+      // Basılı tutup sürüklemek (planlayıcıda kaydı taşımak) yana kaydırma sayılmaz
+      element.addEventListener('pointermove', e => {
+        if (!start || moving || Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 10) return;
+        moving = true;
+        if (e.timeStamp - start.timeStamp > 400) start = null;
+      });
       element.addEventListener('pointercancel', () => start = null);
       element.addEventListener('pointerup', e => {
         if (!start) return;
