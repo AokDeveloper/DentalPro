@@ -21,7 +21,7 @@ namespace DentalApp.Infrastructure.Services
             _configuration = configuration;
         }
 
-        public string GenerateToken(AppUser user, string doctorId = null)
+        public string GenerateToken(AppUser user, IEnumerable<string> roles, string doctorId = null)
         {
             var claims = new List<Claim>
             {
@@ -30,6 +30,9 @@ namespace DentalApp.Infrastructure.Services
                 new Claim("FullName", user.FullName ?? ""),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
+            // Uçlardaki Roles(...) denetimi ve arayüzdeki menü bu bilgiye bakar
+            claims.AddRange(roles.Select(role => new Claim("role", role)));
+
             if (!string.IsNullOrEmpty(doctorId))
             {
                 claims.Add(new Claim("DoctorId", doctorId));

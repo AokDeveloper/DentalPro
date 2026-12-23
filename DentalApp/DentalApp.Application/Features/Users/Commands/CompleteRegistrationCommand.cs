@@ -1,6 +1,7 @@
 using DentalApp.Application.Common.Exceptions;
 using DentalApp.Application.Common.Identity;
 using DentalApp.Application.Common.Interfaces;
+using DentalApp.Domain.Common;
 using DentalApp.Domain.DomainExceptionHandler;
 using DentalApp.Domain.Entities;
 using MediatR;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DentalApp.Application.Features.Users.Commands
 {
-    /// <summary>Kullanıcının doktor kaydını açar, kullanıcıya bağlar ve girişine izin verir.</summary>
+    /// <summary>Kullanıcının doktor kaydını açar, kullanıcıya bağlar, doktor rolünü verir ve girişine izin verir.</summary>
     public record CompleteRegistrationCommand : IRequest
     {
         public string Id { get; init; } = string.Empty;
@@ -50,8 +51,12 @@ namespace DentalApp.Application.Features.Users.Commands
             user.FullName = $"{doctor.FirstName} {doctor.LastName}";
             user.IsApproved = true;
 
-            // UserManager aynı DbContext'i kullanır: doktor kaydı ve onay birlikte kaydedilir ya da ikisi de kaydedilmez
-            var result = await _userManager.UpdateAsync(user);
+            // UserManager aynı DbContext'i kullanır: doktor kaydı, rol ve onay birlikte kaydedilir ya da hiçbiri kaydedilmez.
+            // Rolü olan (ör. doktor kaydı eksik admin) rolünü korur.
+            var hasRole = (await _userManager.GetRolesAsync(user)).Count > 0;
+            var result = hasRole
+                ? await _userManager.UpdateAsync(user)
+                : await _userManager.AddToRoleAsync(user, AppRoles.Doctor);
             result.EnsureSucceeded();
         }
     }

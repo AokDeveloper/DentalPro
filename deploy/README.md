@@ -59,7 +59,7 @@ curl -I http://127.0.0.1:8080           # 200 dönmeli
 API ilk açılışta veritabanını ve tabloları kendisi oluşturur (EF Core migration).
 
 **İlk kullanıcı ve doktor kaydı:** Hasta listesi için kullanıcının bir doktor kaydına bağlı olması gerekir.
-Bu betik ilk kullanıcıyı oluşturur, doktor kaydına bağlar ve onaylar:
+Bu betik ilk kullanıcıyı oluşturur, doktor kaydına bağlar, onaylar ve admin yapar:
 
 ```bash
 ./create-admin.sh
@@ -68,6 +68,14 @@ Bu betik ilk kullanıcıyı oluşturur, doktor kaydına bağlar ve onaylar:
 
 Sonraki kullanıcılar giriş ekranındaki **Kayıt olun** bağlantısıyla kendileri kaydolur. **Yönetici Paneli → Kullanıcılar**
 bölümünde **Kaydı tamamla** ile doktor bilgileri girilene kadar giriş yapamazlar.
+
+**Roller:** Yönetici Paneli'ni yalnızca `admin` rolündeki kullanıcılar açabilir. Kaydı panelden tamamlanan herkes `doctor`
+rolünü alır ve panel dışındaki bütün ekranları kullanır. Rolden bağımsız olarak herkes yalnızca kendi hastalarını ve
+randevularını görür. Kayıtlı bir kullanıcıyı admin yapmak için:
+
+```bash
+./make-admin.sh kullanici@ornek.com
+```
 
 ## 3. Sunucuyu ev ağından ayır
 

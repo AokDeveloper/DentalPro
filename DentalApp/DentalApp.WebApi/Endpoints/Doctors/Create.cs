@@ -1,4 +1,5 @@
 ﻿using DentalApp.Application.Features.Doctors.Commands.CreateDoctor;
+using DentalApp.Domain.Common;
 using FastEndpoints;
 using MediatR;
 
@@ -17,6 +18,7 @@ namespace DentalApp.WebApi.Endpoints.Doctors
         public override void Configure()
         {
             Post("/api/doctors");
+            Roles(AppRoles.Admin);
             Summary(s =>
             {
                 s.Summary = "Yeni doktor kaydı oluşturur";

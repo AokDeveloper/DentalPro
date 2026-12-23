@@ -30,6 +30,7 @@
                         <span class="ol-muted">{{ user.email }}</span>
                         <span class="missing" *ngIf="!user.hasDoctor">Doktor kaydı yok, hasta ve randevu göremez</span>
                     </span>
+                    <span class="ol-muted">{{ user.isAdmin ? 'Admin' : 'Doktor' }}</span>
                     <ng-container *ngIf="!user.hasDoctor">
                         <ng-container *ngTemplateOutlet="registration; context: { $implicit: user, submitLabel: 'Kaydet' }"></ng-container>
                     </ng-container>

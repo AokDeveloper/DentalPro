@@ -14,8 +14,5 @@ export const NAV_ITEMS: NavItem[] = [
     { label: 'Planlayıcı', route: '/planner', exact: false, icon: 'planner' }
 ];
 
-/** Üst bardaki menü. Telefonda alttaki menüde beşinciye yer olmadığı için Yönetici Paneli orada profil menüsünden açılır. */
-export const TOP_NAV_ITEMS: Omit<NavItem, 'icon'>[] = [
-    ...NAV_ITEMS,
-    { label: 'Yönetici Paneli', route: '/admin', exact: false }
-];
+/** Yalnızca admin görür. Üst barda ana menünün sonundadır, telefonda alttaki menüde beşinciye yer olmadığı için profil menüsünden açılır. */
+export const ADMIN_NAV_ITEM: Omit<NavItem, 'icon'> = { label: 'Yönetici Paneli', route: '/admin', exact: false };

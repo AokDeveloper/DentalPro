@@ -61,6 +61,13 @@ export class AuthService {
     return this.decodeTokenPayload(token)?.FullName || '';
   }
 
+  /** Yönetici Paneli'ni yalnızca admin görür. Asıl denetim sunucudadır (AdminGroup). */
+  isAdmin(): boolean {
+    const token = localStorage.getItem('token');
+    // Tek rol düz metin, birden çok rol liste olarak gelir
+    return !!token && [this.decodeTokenPayload(token)?.role].flat().includes('admin');
+  }
+
   // JWT base64url kodludur ve Türkçe karakterler için UTF-8 olarak çözülmelidir
   // (düz atob '-' ve '_' karakterlerinde hata verir)
   private decodeTokenPayload(token: string): any {

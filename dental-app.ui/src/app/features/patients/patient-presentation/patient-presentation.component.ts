@@ -46,6 +46,8 @@ export class PatientPresentationComponent implements OnInit {
   patientName = '';
   loading = true;
   loadError = false;
+  /** Hasta silinmiş ya da başka bir doktorun, tekrar denemek işe yaramaz */
+  patientMissing = false;
 
   allImages: TreatmentImage[] = [];
 
@@ -103,7 +105,7 @@ export class PatientPresentationComponent implements OnInit {
         this.loading = false;
         this.selectAngle(this.selectedAngle);
       },
-      error: () => { this.loadError = true; this.loading = false; }
+      error: err => { this.patientMissing = err.status === 404; this.loadError = !this.patientMissing; this.loading = false; }
     });
   }
 
