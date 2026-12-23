@@ -17,10 +17,9 @@ namespace DentalApp.Application.Features.Doctors.Commands.CreateDoctor
         public async Task<Guid> Handle(CreateDoctorCommand request, CancellationToken cancellationToken)
         {
          var entity = new Doctor(
-              request.TCKN,
          request.FirstName,
-         request.LastName
-        
+         request.LastName,
+         request.PhoneNumber
         
      );
             _context.Doctors.Add(entity);

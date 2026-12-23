@@ -2,19 +2,18 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Outp
 import { NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
+import { InputMask, InputMaskModule } from 'primeng/inputmask';
 import { InputTextModule } from 'primeng/inputtext';
-import { KeyFilterModule } from 'primeng/keyfilter';
 
 import { DoctorDetails, ManagedUser } from '../../../core/models/managed-user';
 import { getErrorMessage } from '../../../core/utils/http-error';
-import { tcknError } from '../../../core/utils/text';
 import { ManagedUserService } from '../services/managed-user.service';
 
-/** Kullanıcı listesinin içinde açılan form: doktor bilgilerini alır, kullanıcıyı bu kayda bağlayıp aktif eder */
+/** Kullanıcı listesinin içinde açılan form: doktor bilgilerini alır ya da düzeltir, kullanıcıyı bu kayda bağlayıp aktif eder */
 @Component({
   selector: 'app-registration-form',
   standalone: true,
-  imports: [NgIf, FormsModule, ButtonModule, InputTextModule, KeyFilterModule],
+  imports: [NgIf, FormsModule, ButtonModule, InputMaskModule, InputTextModule],
   templateUrl: './registration-form.component.html',
   styles: [`
     :host { display: block; }
@@ -29,9 +28,9 @@ export class RegistrationFormComponent implements OnInit, AfterViewInit {
   @Output() completed = new EventEmitter<void>();
   @Output() closed = new EventEmitter<void>();
 
-  @ViewChild('tckn') tcknInput!: ElementRef<HTMLInputElement>;
+  @ViewChild(InputMask) phoneInput!: InputMask;
 
-  doctor: DoctorDetails = { firstName: '', lastName: '', tckn: '' };
+  doctor: DoctorDetails = { firstName: '', lastName: '', phoneNumber: null };
   submitted = false;
   saving = false;
   error: string | null = null;
@@ -40,6 +39,10 @@ export class RegistrationFormComponent implements OnInit, AfterViewInit {
   private host: ElementRef<HTMLElement> = inject(ElementRef);
 
   ngOnInit() {
+    if (this.user.doctor) {
+      this.doctor = { ...this.user.doctor };
+      return;
+    }
     // Kayıt olurken tek alana yazılan adın son kelimesi soyad sayılır, yönetici düzeltebilir
     const words = this.user.fullName.trim().split(/\s+/);
     this.doctor.lastName = words.length > 1 ? words.pop()! : '';
@@ -47,7 +50,7 @@ export class RegistrationFormComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.tcknInput.nativeElement.focus();
+    this.phoneInput.focus();
   }
 
   /** Alanın altındaki uyarı; kaydet düğmesine basılana kadar gösterilmez */
@@ -56,7 +59,8 @@ export class RegistrationFormComponent implements OnInit, AfterViewInit {
     switch (field) {
       case 'firstName': return this.doctor.firstName.trim() ? null : 'Adı yazın.';
       case 'lastName': return this.doctor.lastName.trim() ? null : 'Soyadı yazın.';
-      case 'tckn': return tcknError(this.doctor.tckn);
+      // Eksik yazılan numarayı maske kendisi siler
+      case 'phoneNumber': return this.doctor.phoneNumber ? null : 'Telefon numarasını yazın.';
     }
   }
 
@@ -68,7 +72,7 @@ export class RegistrationFormComponent implements OnInit, AfterViewInit {
     if (this.saving) return;
     this.submitted = true;
     this.error = null;
-    if (this.errorOf('firstName') || this.errorOf('lastName') || this.errorOf('tckn')) {
+    if (this.errorOf('firstName') || this.errorOf('lastName') || this.errorOf('phoneNumber')) {
       setTimeout(() => this.host.nativeElement.querySelector('.ol-field-error')?.closest('.ol-field')?.querySelector('input')?.focus());
       return;
     }

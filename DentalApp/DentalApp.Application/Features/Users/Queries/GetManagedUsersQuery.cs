@@ -10,8 +10,10 @@ namespace DentalApp.Application.Features.Users.Queries
     /// <summary>Yönetici Paneli için bütün kullanıcılar.</summary>
     public record GetManagedUsersQuery : IRequest<GetManagedUsersResponse>;
 
-    /// <param name="HasDoctor">Doktor kaydı olmayan kullanıcı giriş yapsa da hasta ve randevu göremez</param>
-    public record ManagedUserDto(string Id, string FullName, string Email, DateTime? RegisteredOn, bool HasDoctor, bool IsAdmin);
+    /// <param name="Doctor">Doktor kaydı olmayan kullanıcı giriş yapsa da hasta ve randevu göremez</param>
+    public record ManagedUserDto(string Id, string FullName, string Email, DateTime? RegisteredOn, DoctorDetailsDto? Doctor, bool IsAdmin);
+
+    public record DoctorDetailsDto(string FirstName, string LastName, string? PhoneNumber);
 
     /// <param name="Pending">Onay bekleyenler, en yeni kayıt üstte</param>
     /// <param name="Active">Giriş yapabilenler, ada göre</param>
@@ -39,7 +41,8 @@ namespace DentalApp.Application.Features.Users.Queries
 
         private Task<List<ManagedUserDto>> ListAsync(IQueryable<AppUser> users, List<string> adminIds, CancellationToken cancellationToken) => users
             .Select(u => new ManagedUserDto(u.Id, u.FullName, u.Email ?? string.Empty, u.RegisteredOn,
-                _context.Doctors.Any(d => d.AppUserId == u.Id), adminIds.Contains(u.Id)))
+                _context.Doctors.Where(d => d.AppUserId == u.Id).Select(d => new DoctorDetailsDto(d.FirstName, d.LastName, d.PhoneNumber)).FirstOrDefault(),
+                adminIds.Contains(u.Id)))
             .ToListAsync(cancellationToken);
     }
 }
