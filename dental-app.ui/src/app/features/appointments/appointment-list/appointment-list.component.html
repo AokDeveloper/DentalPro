@@ -172,7 +172,7 @@
         </ul>
 
         <button *ngIf="allFiltered.length > phoneLimit" pButton type="button" class="p-button-text w-full mt-2"
-                [label]="'Daha fazla göster (' + (allFiltered.length - phoneLimit) + ' randevu daha)'" (olReached)="phoneLimit = phoneLimit + 30" (click)="phoneLimit = phoneLimit + 30"></button>
+                [label]="'Daha fazla göster (' + (allFiltered.length - phoneLimit) + ' randevu daha)'" (olReached)="phoneLimit = phoneLimit + 10" (click)="phoneLimit = phoneLimit + 30"></button>
 
         <div class="ol-panel" *ngIf="!loading && !allFiltered.length">
             <ng-container *ngTemplateOutlet="allEmpty"></ng-container>

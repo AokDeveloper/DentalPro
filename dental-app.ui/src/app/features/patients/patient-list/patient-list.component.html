@@ -93,7 +93,7 @@
     </ul>
 
     <button *ngIf="filtered.length > phoneLimit" pButton type="button" class="p-button-text w-full mt-2"
-            [label]="'Daha fazla göster (' + (filtered.length - phoneLimit) + ' hasta daha)'" (olReached)="phoneLimit = phoneLimit + 25" (click)="phoneLimit = phoneLimit + 25"></button>
+            [label]="'Daha fazla göster (' + (filtered.length - phoneLimit) + ' hasta daha)'" (olReached)="phoneLimit = phoneLimit + 10" (click)="phoneLimit = phoneLimit + 25"></button>
 
     <div class="ol-panel" *ngIf="!loading && !filtered.length">
         <ol-empty-state *ngIf="query; else noPatientsPhone" [compact]="true" title="Bu aramayla eşleşen hasta yok"

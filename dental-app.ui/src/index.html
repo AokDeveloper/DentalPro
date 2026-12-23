@@ -15,8 +15,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="OrthoLife">
-    <!-- Durum çubuğu şeffaf: üst bar onun arkasına kadar uzanır (src/styles/_shell.scss) -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- "black-translucent" olursa iOS ekranın üst kenarını bulanıklaştırır; durum çubuğunun rengi .ol-status-strip'ten gelir -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="format-detection" content="telephone=no">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     
@@ -49,6 +49,7 @@
             <div role="img" aria-label="OrthoLife" style="font-family:'Bricolage Grotesque Variable',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:30px;font-weight:750;font-variation-settings:'opsz' 96;letter-spacing:-0.035em;line-height:1;color:var(--splash-text,#1B1F3B);">OrthoL<span style="position:relative;">ı<span style="position:absolute;top:.195em;left:50%;width:.17em;height:.17em;margin-left:-.075em;border-radius:.045em;background:var(--splash-accent,#2450E0);"></span></span>fe</div>
         </div>
     </app-root>
+    <div class="ol-status-strip" aria-hidden="true"></div>
 </body>
 
 </html>

@@ -1,6 +1,25 @@
 // Uygulama iskeleti: mürekkep renkli üst bar, sayfa alanı, alt bilgi ve telefonda alt menü.
-// iPhone ve iPad'de ana ekrandan açıldığında üst bar durum çubuğunun arkasına, alt menü ana ekran çizgisinin üstüne oturur
-// (index.html: viewport-fit=cover ve black-translucent durum çubuğu).
+// Ekran çentiğin ve ana ekran çizgisinin arkasına kadar uzanır (index.html: viewport-fit=cover), barlar oralara boşluk bırakır.
+
+// iOS 26 ve sonrası ekranın üst kenarına bulanıklık koyar. Üst kenarın ortasında, ekran genişliğinde, 10px'ten yüksek ve düz renkli
+// sabit bir öğe bulursa bulanıklık yerine durum çubuğunu o renge boyar. Bu şerit onun için var: rengi okunur, kendisi görünmez.
+.ol-status-strip {
+    display: none;
+
+    @supports (-webkit-touch-callout: none) {
+        display: block;
+        position: fixed;
+        z-index: 2147483647; // pencere ve bildirimler önüne geçerse okunamaz
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 12px;
+        background-color: var(--ol-chrome-bg);
+        -webkit-background-clip: text;
+        background-clip: text;
+        pointer-events: none;
+    }
+}
 
 .ol-shell {
     min-height: 100vh;
