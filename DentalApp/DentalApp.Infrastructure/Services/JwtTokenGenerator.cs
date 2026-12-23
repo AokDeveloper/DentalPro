@@ -21,7 +21,7 @@ namespace DentalApp.Infrastructure.Services
             _configuration = configuration;
         }
 
-        public string GenerateToken(AppUser user, IEnumerable<string> roles, string doctorId = null)
+        public string GenerateToken(AppUser user, IEnumerable<string> roles, TimeSpan lifetime, string doctorId = null)
         {
             var claims = new List<Claim>
             {
@@ -45,7 +45,7 @@ namespace DentalApp.Infrastructure.Services
                 issuer: _configuration["JwtSettings:Issuer"],
                 audience: _configuration["JwtSettings:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(30), // 1 Saatlik Token
+                expires: DateTime.UtcNow.Add(lifetime),
                 signingCredentials: creds
             );
 

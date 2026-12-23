@@ -416,6 +416,10 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .ol-switch p-inputswitch {
+        display: flex; // yazısıyla aynı hizada
+    }
+
     .ol-form-actions .p-button {
         flex: 1;
     }

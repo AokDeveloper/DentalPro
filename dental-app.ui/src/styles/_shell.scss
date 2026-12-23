@@ -272,10 +272,14 @@
     color: var(--ol-text-secondary);
 }
 
-// Bildirimler üst barın altında çıkar
+// Bildirimler üst barın altında çıkar, telefonda üst barın üstüne gelir
 .p-toast.p-toast-top-right,
 .p-toast.p-toast-top-center {
     top: calc(var(--ol-topbar-height) + env(safe-area-inset-top) + 0.75rem);
+
+    @media (max-width: 767.98px) {
+        top: calc(env(safe-area-inset-top) + 0.4rem);
+    }
 }
 
 // ---------- Telefonda üst bar ve alt menü ----------

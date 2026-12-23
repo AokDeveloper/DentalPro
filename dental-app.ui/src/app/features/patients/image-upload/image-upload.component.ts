@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -29,8 +29,6 @@ export class ImageUploadComponent implements OnDestroy {
   @Input() patientId!: string;
   /** Bir fotoğraf yüklendi (açan ekran listesini yenilesin) */
   @Output() uploaded = new EventEmitter<TreatmentImageType>();
-  /** Yüklemeden sonra seçili dosyayı temizlemek için */
-  @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
 
   selectedAngle: TreatmentImageType = TreatmentImageType.Intraoral;
   recordDate: Date | null = new Date();
@@ -49,10 +47,12 @@ export class ImageUploadComponent implements OnDestroy {
   ) {}
 
   onFileChange(event: Event) {
-    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
-    if (file && file.size > MAX_FILE_BYTES) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // aynı fotoğraf yeniden seçilebilsin
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
       this.messageService.add({ severity: 'warn', summary: 'Fotoğraf çok büyük', detail: 'En fazla 20 MB olabilir. Daha küçük bir fotoğraf seçin.' });
-      (event.target as HTMLInputElement).value = '';
       return;
     }
     this.setFile(file);
@@ -107,6 +107,5 @@ export class ImageUploadComponent implements OnDestroy {
     this.setFile(null);
     this.notes = '';
     this.recordDate = new Date();
-    if (this.fileInput) this.fileInput.nativeElement.value = '';
   }
 }

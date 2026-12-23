@@ -74,12 +74,16 @@
             <div class="ol-form-grid">
                 <div class="ol-field ol-span-2">
                     <label for="categories">Etiketler</label>
-                    <p-multiSelect inputId="categories" name="categories" [options]="groupedCategories" [(ngModel)]="patientModel.selectedCategoryIds"
+                    <p-multiSelect #tags inputId="categories" name="categories" [options]="groupedCategories" [(ngModel)]="patientModel.selectedCategoryIds"
                                    [group]="true" optionGroupLabel="groupName" optionGroupChildren="items" optionLabel="name" optionValue="id"
-                                   placeholder="Tedavi türü, durum veya rahatsızlık seçin" scrollHeight="250px" display="chip"
-                                   [filter]="true" filterPlaceholder="Etiket ara" [autofocusFilter]="!isPhone()" [disabled]="listsLoading" appendTo="body">
+                                   [placeholder]="isPhone() ? 'Etiket seçin' : 'Tedavi türü, durum veya rahatsızlık seçin'" scrollHeight="250px" display="chip" [maxSelectedLabels]="99"
+                                   [filter]="true" filterPlaceHolder="Etiket ara" [autofocusFilter]="!isPhone()" [showToggleAll]="!isPhone()"
+                                   [disabled]="listsLoading" appendTo="body">
                         <ng-template let-group pTemplate="group">
                             <span class="font-semibold">{{ group.groupName }}</span>
+                        </ng-template>
+                        <ng-template pTemplate="footer">
+                            <div class="ol-list-done"><button pButton type="button" label="Tamam" (click)="tags.hide()"></button></div>
                         </ng-template>
                     </p-multiSelect>
                 </div>

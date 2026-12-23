@@ -16,6 +16,7 @@ import { PatientCardComponent } from '../patient-card/patient-card.component';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { dangerConfirmation } from '../../../shared/confirm';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { onReturn } from '../../../core/utils/resume';
 import { initialsOf, searchKey } from '../../../core/utils/text';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
@@ -70,13 +71,17 @@ export class PatientListComponent implements OnInit {
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
     private router: Router
-  ) {}
+  ) {
+    onReturn(() => this.getPatients(true));
+  }
 
   ngOnInit() {
     this.getPatients();
   }
 
-  getPatients() {
+  /** quiet: liste yerinde dururken arkada yenilenir, yenilenemezse eskisi kalır */
+  getPatients(quiet = false) {
+    quiet &&= !this.loadError && !this.loading;
     this.loading ||= this.loadError;
     this.loadError = false;
     this.patientService.getAll().subscribe({
@@ -87,16 +92,20 @@ export class PatientListComponent implements OnInit {
         this.applyFilter();
         this.loading = false;
       },
-      error: () => { this.loadError = true; this.loading = false; }
+      error: () => { this.loadError = !quiet; this.loading = false; }
     });
   }
 
-  applyFilter() {
+  onSearch() {
+    this.phoneLimit = 25;
+    this.applyFilter();
+  }
+
+  private applyFilter() {
     const words = searchKey(this.query).split(/\s+/).filter(Boolean);
     this.filtered = words.length
       ? this.patients.filter(p => words.every(w => this.searchIndex.get(p.id)!.includes(w)))
       : this.patients;
-    this.phoneLimit = 25;
   }
 
   initials(fullName: string): string {

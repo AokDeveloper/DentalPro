@@ -48,7 +48,7 @@
     <ng-template #noToday>
         <div class="ol-panel">
             <ol-empty-state title="Bugün randevu yok" message="Bugüne randevu verdiğinizde günün akışı burada saat sırasıyla görünür.">
-                <button pButton type="button" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
+                <button *ngIf="!isPhone()" pButton type="button" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
             </ol-empty-state>
         </div>
     </ng-template>
@@ -100,7 +100,7 @@
     <div class="ol-toolbar" *ngIf="appointments.length || query">
         <span class="ol-search">
             <i class="pi pi-search" aria-hidden="true"></i>
-            <input pInputText type="search" [(ngModel)]="query" (ngModelChange)="applyFilter()" placeholder="Hasta adı veya işlem"
+            <input pInputText type="search" [(ngModel)]="query" (ngModelChange)="onSearch()" placeholder="Hasta adı veya işlem"
                    aria-label="Randevu ara" autocomplete="off" enterkeyhint="search" />
         </span>
         <span class="ol-muted" *ngIf="query" aria-live="polite">{{ allFiltered.length }} randevu bulundu</span>
@@ -184,7 +184,7 @@
                         message="Hastanın adını veya yapılacak işlemi farklı yazmayı deneyin."></ol-empty-state>
         <ng-template #noAppointments>
             <ol-empty-state title="Henüz randevu yok" message="İlk randevuyu verdiğinizde burada en yenisi üstte listelenir.">
-                <button pButton type="button" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
+                <button *ngIf="!isPhone()" pButton type="button" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
             </ol-empty-state>
         </ng-template>
     </ng-template>

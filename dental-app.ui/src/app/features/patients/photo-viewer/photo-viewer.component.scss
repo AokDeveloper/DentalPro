@@ -1,0 +1,15 @@
+// Ekranı kaplayan koyu fotoğraf alanı; temadan bağımsız hep koyu, röntgen de öyle okunur
+:host ::ng-deep .p-dialog-mask > .ol-photo-dialog.p-dialog.p-component {
+  height: 100%; max-height: 100%; border: 0; border-radius: 0; background: #0E1020;
+  .p-dialog-header { padding-top: calc(env(safe-area-inset-top) + .75rem); background: transparent; color: #fff; &::before { display: none; } }
+  .p-dialog-title { font-size: 1.07rem; }
+  .p-dialog-header-icon { color: #fff; }
+  .p-dialog-content { display: flex; flex-direction: column; flex: 1; gap: .75rem; padding: 0 0 calc(env(safe-area-inset-bottom) + .75rem); background: transparent; overflow: hidden; }
+}
+.stage { display: flex; flex: 1; min-height: 0; align-items: center; justify-content: center; overflow: hidden; }
+img { max-width: 100%; max-height: 100%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+// Koyu zeminde seçili olan açık renk
+.ol-segmented {
+  width: auto; margin: 0 1rem; border-color: rgb(255 255 255 / .45);
+  > button { background: transparent; color: #fff; + button { border-color: rgb(255 255 255 / .45); } &[aria-pressed='true'] { background: #fff; color: #1B1F3B; } }
+}

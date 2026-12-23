@@ -101,6 +101,24 @@
         }
     }
 
+    // Seçilen etiketler alt alta sığar; etiketin üstüne dokunmak da listeyi açar, çarpısına değip yanlışlıkla silinmez
+    .p-multiselect.p-multiselect-chip .p-multiselect-label {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        min-height: calc(var(--ol-touch) - 2px);
+        align-items: center;
+        white-space: normal;
+
+        .p-multiselect-token {
+            margin: 0;
+        }
+
+        .p-multiselect-token-icon {
+            display: none;
+        }
+    }
+
     // Telefonun kendi tarih seçicisi (shared/phone-date): iPhone tarihi ortalar ve boş alanı daraltır
     input[type='date'],
     input[type='datetime-local'] {
@@ -154,6 +172,46 @@
     }
 }
 
+// Telefonda bildirim üst barın üstüne gelir, sayfanın ilk alanını örtmez; yazısı düz zeminde okunur
+@media (max-width: 767.98px) {
+    .p-toast {
+        .p-toast-message {
+            background: var(--ol-surface);
+            color: var(--ol-text);
+            box-shadow: 0 6px 24px rgb(14 16 32 / 0.28);
+        }
+
+        .p-toast-message-content {
+            padding: 0.5rem 0 0.5rem 0.75rem;
+            align-items: center;
+        }
+
+        .p-toast-message .p-toast-message-content .p-icon:not(.p-toast-icon-close-icon) {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+
+        .p-toast-message-text {
+            margin-left: 0.75rem;
+        }
+
+        .p-toast-detail {
+            margin-top: 0.1rem;
+        }
+
+        .p-toast-message .p-toast-icon-close {
+            width: var(--ol-touch);
+            height: var(--ol-touch);
+            color: var(--ol-text-secondary);
+        }
+    }
+}
+
+// Çoktan seçmeli listenin altındaki "Tamam" yalnızca telefonda
+.ol-list-done {
+    display: none;
+}
+
 // ---------- Menüler ----------
 // Satır işlemleri menüsünde silme gibi işler kırmızı (ol-row-actions)
 .p-menu .p-menuitem.ol-menu-danger > .p-menuitem-content {
@@ -171,6 +229,7 @@
     .p-overlay-modal {
         top: var(--ol-view-top, 0);
         height: var(--ol-view-height, 100%);
+        transition-property: background-color; // tema her şeyi yavaşlatıyor; boyut hemen değişsin ki yazılan alan bulunabilsin
     }
 
     // PrimeNG genişliği satır içi stille ve !important ile verdiği için uzun seçici ve !important gerekiyor
@@ -208,6 +267,16 @@
             padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
         }
 
+        // Penceredeki formun kaydet düğmesi içerik uzasa da ekranda kalır
+        .p-dialog-content .ol-form-actions {
+            position: sticky;
+            z-index: 1;
+            bottom: calc(-1.25rem - env(safe-area-inset-bottom));
+            margin: 1rem -1rem calc(-1.25rem - env(safe-area-inset-bottom));
+            padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+            background: var(--ol-surface);
+        }
+
         .p-dialog-footer {
             padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
             border-top: 1px solid var(--ol-line-soft);
@@ -243,6 +312,15 @@
         .p-button {
             margin: 0;
         }
+
+        .p-button > :not(.p-button-label, .p-ink) {
+            display: none; // simgesiz iki düğmenin yazısı da tek satıra sığar
+        }
+    }
+
+    // Aramalı liste baştan tam boy: yazdıkça sonuçlar azalınca arama kutusu yerinden oynamaz
+    .p-overlay-modal > .p-overlay-content:has(.p-dropdown-header, .p-multiselect-header) {
+        height: 100%;
     }
 
     // Seçim listeleri: arama üstte sabit, satırlar parmağa göre
@@ -267,6 +345,16 @@
             padding: 0.75rem 1rem;
         }
 
+        .ol-list-done {
+            display: flex;
+            padding: 0.6rem 1rem;
+            border-top: 1px solid var(--ol-line);
+
+            .p-button {
+                flex: 1;
+            }
+        }
+
         .p-dropdown-items-wrapper,
         .p-multiselect-items-wrapper {
             flex: 1 1 auto;
@@ -288,5 +376,13 @@
             width: var(--ol-touch);
             height: var(--ol-touch);
         }
+    }
+}
+
+// En dar telefonlarda pencere düğmelerinin yazısı tek satıra sığsın diye simgeleri kalkar
+@media (max-width: 359.98px) {
+    .p-dialog .p-dialog-footer .p-button-icon-left,
+    .ol-form-page .ol-form-actions .p-button-icon-left {
+        display: none;
     }
 }

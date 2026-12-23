@@ -3,6 +3,13 @@ export function searchKey(value: string | null | undefined): string {
   return (value ?? '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
 }
 
+/** Seçim listelerindeki arama: "cinar" Çınar'ı, "530354" (530) 354 60 93'ü bulur */
+export function listItemMatches(value: string | null | undefined, query: string): boolean {
+  const number = /^[\d\s()]+$/.test(query) && query.replace(/\D/g, '');
+  const text = searchKey(value);
+  return searchKey(query).split(/\s+/).every(word => text.includes(word)) || !!number && (value ?? '').replace(/\D/g, '').includes(number);
+}
+
 /** "Mehmet Ali Demir" -> "MD": ilk ve son adın baş harfleri */
 export function initialsOf(fullName: string | null | undefined): string {
   const parts = (fullName ?? '').trim().split(/\s+/).filter(Boolean);

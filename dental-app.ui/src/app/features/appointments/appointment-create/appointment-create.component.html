@@ -11,7 +11,7 @@
             <div class="ol-field">
                 <label for="patient">Hasta<span class="ol-req" aria-hidden="true">*</span></label>
                 <p-dropdown inputId="patient" name="patient" [options]="patients" [(ngModel)]="patientId" optionLabel="fullName" optionValue="id"
-                            [filter]="true" filterBy="fullName,phoneNumber" [resetFilterOnHide]="true" placeholder="Hasta seçin"
+                            [filter]="true" [filterFields]="searchedFields" [resetFilterOnHide]="true" placeholder="Hasta seçin"
                             filterPlaceholder="Ad veya telefon" emptyFilterMessage="Bu adla kayıtlı hasta yok" emptyMessage="Kayıtlı hasta yok"
                             appendTo="body" styleClass="w-full" [class.ng-invalid]="missingPatient()" [class.ng-dirty]="missingPatient()">
                     <ng-template let-patient pTemplate="item">

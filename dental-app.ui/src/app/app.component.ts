@@ -1,12 +1,13 @@
 import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
-import { ConfirmEventType, ConfirmationService, PrimeNGConfig } from 'primeng/api';
+import { ConfirmEventType, ConfirmationService, FilterService, PrimeNGConfig } from 'primeng/api';
 import { ConfirmDialog } from 'primeng/confirmdialog';
 import { filter, take } from 'rxjs';
 import { BackButtonService } from './core/utils/back-button';
 import { followKeyboard } from './core/utils/keyboard';
 import { mediaQuery, PHONE_QUERY } from './core/utils/media';
+import { listItemMatches } from './core/utils/text';
 
 @Component({
     selector: 'app-root',
@@ -23,6 +24,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     constructor(
         private primengConfig: PrimeNGConfig,
         private confirmationService: ConfirmationService,
+        private filterService: FilterService,
         private backButton: BackButtonService,
         private swUpdate: SwUpdate,
         private router: Router
@@ -67,6 +69,8 @@ export class AppComponent implements OnInit, AfterViewInit {
             onBeforeShow: event => listClosed = this.backButton.opened(() => event?.overlay?.click()), // listenin dışına dokunmuş gibi
             onBeforeHide: () => listClosed?.()
         };
+
+        this.filterService.register('contains', listItemMatches);
 
         followKeyboard();
         this.watchForUpdates();

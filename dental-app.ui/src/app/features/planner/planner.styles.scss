@@ -368,6 +368,10 @@
         min-height: 40px;
     }
 
+    .ol-planner-main > ol-load-error {
+        margin-inline: 0.75rem;
+    }
+
     .ol-cal-body {
         border-top: 1px solid var(--ol-line-soft);
     }
@@ -411,17 +415,17 @@
             font-weight: 600;
         }
 
-        // Gün
+        // Gün: saat solda yazdığı için kutuda yalnızca ad durur, mesai saatleri bir ekrana sığar
         .fc-timegrid-slot {
-            height: 3rem;
+            height: 2.25rem;
         }
 
         .fc-timegrid-event {
             font-size: 0.95rem;
-        }
 
-        .fc-v-event .fc-event-time {
-            font-size: 0.86rem;
+            .fc-event-time {
+                display: none;
+            }
         }
 
         // Ay: her kayıt ince bir çizgi, güne dokununca açılır

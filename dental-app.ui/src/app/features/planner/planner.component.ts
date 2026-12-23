@@ -28,6 +28,7 @@ import { toLocalIso } from '../../core/utils/date-time';
 import { appointmentRange } from '../../core/utils/appointment-slots';
 import { PlannerEvent, PlannerEventPayload, PlannerEventType, PlannerService } from './services/planner.service';
 import { mediaQuery, PHONE_QUERY } from '../../core/utils/media';
+import { onReturn } from '../../core/utils/resume';
 import { PageHeaderComponent } from '../../shared/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../shared/status-badge/status-badge.component';
 import { LoadErrorComponent } from '../../shared/load-error/load-error.component';
@@ -178,7 +179,13 @@ export class PlannerComponent {
     private appointmentService: AppointmentService,
     private messageService: MessageService,
     private confirmationService: ConfirmationService
-  ) {}
+  ) {
+    // Yeni randevular gelene kadar takvim olduğu gibi durur; yenilenemezse eskisi kalır
+    onReturn(() => this.appointmentService.getAll().subscribe({
+      next: appointments => { this.appointmentsCache = appointments; this.refetchAll(); },
+      error: () => { /* bağlantı yok */ }
+    }));
+  }
 
   // ---------- Üst satır: tarih aralığı ve görünüm ----------
 

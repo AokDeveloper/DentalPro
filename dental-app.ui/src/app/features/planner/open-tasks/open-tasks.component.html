@@ -15,7 +15,7 @@
                 [attr.aria-label]="task.title + ' görevini tamamlandı işaretle'" [title]="'Tamamlandı işaretle'">
             <i class="pi pi-check" aria-hidden="true"></i>
         </button>
-        <button *ngIf="inPlanner; else plainText" type="button" class="ol-task-text ol-task-open" (click)="edit.emit(task)">
+        <button *ngIf="inPlanner; else plainText" type="button" class="ol-task-text ol-task-open ol-tap" (click)="edit.emit(task)">
             <strong>{{ task.title }}</strong>
             <span [class.ol-overdue]="isOverdue(task)">{{ dueLabel(task) }}</span>
         </button>
@@ -27,7 +27,7 @@
         </ng-template>
     </li>
 </ul>
-<a *ngIf="!error && tasks.length > limit" class="ol-more" routerLink="/planner">{{ tasks.length - limit }} görev daha planlayıcıda</a>
+<a *ngIf="!error && tasks.length > limit" class="ol-more ol-tap" routerLink="/planner">{{ tasks.length - limit }} görev daha planlayıcıda</a>
 
 <ng-container *ngIf="!tasksLoading && !error && !tasks.length">
     <p *ngIf="!inPlanner && !isPhone(); else drawing" class="ol-tasks-none">Açık görev yok. {{ emptyText }}</p>

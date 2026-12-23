@@ -16,6 +16,7 @@ import { getErrorMessage } from '../../../core/utils/http-error';
 import { atTime, endOfWeek, isSameDay, startOfWeek, toLocalDate, toLocalIso, toTimeLabel } from '../../../core/utils/date-time';
 import { DAY_END, WORKDAY_SLOTS, appointmentRange, blocksTime, coversMoment } from '../../../core/utils/appointment-slots';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { onReturn } from '../../../core/utils/resume';
 import { callLink, whatsAppChat } from '../../../core/utils/phone';
 import { initialsOf, searchKey } from '../../../core/utils/text';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
@@ -123,7 +124,9 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
   messageDialogVisible = false;
   movedAppointment: Appointment | null = null;
 
-  constructor(private appointmentService: AppointmentService, private messageService: MessageService) {}
+  constructor(private appointmentService: AppointmentService, private messageService: MessageService) {
+    onReturn(() => this.getAppointments(true));
+  }
 
   ngOnInit() {
     if (this.isPhone()) this.weekOffset = this.homeWeek;
@@ -141,8 +144,10 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
     if (this.clock) clearInterval(this.clock);
   }
 
-  getAppointments() {
-    this.loading = true;
+  /** quiet: liste yerinde dururken arkada yenilenir, yenilenemezse eskisi kalır */
+  getAppointments(quiet = false) {
+    quiet &&= !this.loadError && !this.loading;
+    this.loading = !quiet;
     this.loadError = false;
     this.appointmentService.getAll().subscribe({
       next: appointments => {
@@ -150,7 +155,7 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
         this.processAppointments();
         this.loading = false;
       },
-      error: () => { this.loadError = true; this.loading = false; }
+      error: () => { this.loadError = !quiet; this.loading = false; }
     });
   }
 
@@ -209,7 +214,7 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
       if (this.isPhone()) return `${this.weekName}, ${this.countLabel(this.weeklyAppointments.length)}`;
       return `${this.weekRange}, ${this.countLabel(this.weeklyAppointments.length)}`;
     }
-    return this.countLabel(this.appointments.length);
+    return this.appointments.length ? this.countLabel(this.appointments.length) : null;
   }
 
   /** "21–25 Aralık" ya da "28 Aralık – 1 Ocak" */
@@ -329,14 +334,18 @@ export class AppointmentListComponent implements OnInit, OnDestroy {
     this.applyFilter();
   }
 
-  applyFilter() {
+  onSearch() {
+    this.phoneLimit = 30;
+    this.applyFilter();
+  }
+
+  private applyFilter() {
     const words = searchKey(this.query).split(/\s+/).filter(Boolean);
     const list = words.length
       ? this.appointments.filter(a => words.every(w => this.searchIndex.get(a.id)!.includes(w)))
       : this.appointments;
     // En yeni tarih üstte
     this.allFiltered = [...list].sort((a, b) => b.date.localeCompare(a.date));
-    this.phoneLimit = 30;
   }
 
   private buildActions(app: Appointment): RowAction[] {

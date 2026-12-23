@@ -42,9 +42,7 @@
     </ng-container>
 
     <ng-template #noToday>
-        <ol-empty-state *ngIf="isPhone(); else emptyWire" [compact]="true" title="Bugün randevu yok" message="Bugüne randevu verdiğinizde günün akışı burada görünür.">
-            <button pButton type="button" class="p-button-outlined" icon="pi pi-plus" label="Yeni randevu" routerLink="/appointments/create"></button>
-        </ol-empty-state>
+        <ol-empty-state *ngIf="isPhone(); else emptyWire" [compact]="true" title="Bugün randevu yok" message="Bugüne randevu verdiğinizde günün akışı burada görünür."></ol-empty-state>
         <ng-template #emptyWire>
             <app-day-wire [appointments]="today" [now]="now"></app-day-wire>
             <p class="ol-day-done">Bugün randevu yok. Bugüne randevu verdiğinizde günün akışı burada görünür.</p>

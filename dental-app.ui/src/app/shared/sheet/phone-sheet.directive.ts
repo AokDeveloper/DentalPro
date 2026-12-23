@@ -50,8 +50,12 @@ export class PhoneSheetDirective implements OnChanges, OnDestroy {
     const header = sheet?.querySelector<HTMLElement>('.p-dialog-header');
     if (!sheet || !header || !this.isPhone()) return;
 
+    const onButton = (e: Event) => !!(e.target as Element).closest('button');
+    // Tarayıcı çekmeyi kendi kaydırması saymasın; yoksa hızlı kapatmanın ardından gelen ilk dokunmayı yutuyor
+    header.addEventListener('touchstart', e => { if (!onButton(e)) e.preventDefault(); }, { passive: false });
+
     this.zone.runOutsideAngular(() => header.addEventListener('pointerdown', start => {
-      if ((start.target as Element).closest('button')) return;
+      if (onButton(start)) return;
       let offset = 0;
       let speed = 0;
       let last = start;

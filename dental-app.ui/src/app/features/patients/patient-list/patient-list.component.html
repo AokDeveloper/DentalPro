@@ -5,7 +5,7 @@
 <div class="ol-toolbar" *ngIf="patients.length || query">
     <span class="ol-search">
         <i class="pi pi-search" aria-hidden="true"></i>
-        <input pInputText type="search" [(ngModel)]="query" (ngModelChange)="applyFilter()" placeholder="Ad, telefon veya TC kimlik no"
+        <input pInputText type="search" [(ngModel)]="query" (ngModelChange)="onSearch()" placeholder="Ad, telefon veya TC kimlik no"
                aria-label="Hasta ara" autocomplete="off" enterkeyhint="search" />
     </span>
     <span class="ol-muted" *ngIf="query" aria-live="polite">{{ filtered.length }} hasta bulundu</span>
@@ -95,13 +95,13 @@
     <button *ngIf="filtered.length > phoneLimit" pButton type="button" class="p-button-text w-full mt-2"
             [label]="'Daha fazla göster (' + (filtered.length - phoneLimit) + ' hasta daha)'" (olReached)="phoneLimit = phoneLimit + 25" (click)="phoneLimit = phoneLimit + 25"></button>
 
-    <ng-container *ngIf="!loading && !filtered.length">
-        <ol-empty-state *ngIf="query; else noPatientsPhone" title="Bu aramayla eşleşen hasta yok"
+    <div class="ol-panel" *ngIf="!loading && !filtered.length">
+        <ol-empty-state *ngIf="query; else noPatientsPhone" [compact]="true" title="Bu aramayla eşleşen hasta yok"
                         message="Adı, telefonu veya TC kimlik numarasını farklı yazmayı deneyin."></ol-empty-state>
         <ng-template #noPatientsPhone>
             <ol-empty-state title="Henüz kayıtlı hasta yok" message="İlk hastayı kaydettiğinizde burada listelenir."></ol-empty-state>
         </ng-template>
-    </ng-container>
+    </div>
 </ng-container>
 
 <app-patient-card #patientCard></app-patient-card>

@@ -14,6 +14,8 @@ html {
 @media (max-width: 767.98px) {
     html {
         font-size: clamp(14.5px, 4vw, 16px);
+        // Odaklanan alan, etiketiyle birlikte, üst barın ve alt menünün arkasında kalmasın
+        scroll-padding: calc(var(--ol-topbar-height) + env(safe-area-inset-top) + 2.5rem) 0 calc(var(--ol-bottom-nav-height) + env(safe-area-inset-bottom) + 1rem);
     }
 }
 

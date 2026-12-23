@@ -6,6 +6,7 @@ import { MessageService } from 'primeng/api';
 
 import { parseLocalDate } from '../../../core/utils/date-time';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { onReturn } from '../../../core/utils/resume';
 import { PlannerEvent, PlannerService } from '../services/planner.service';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
@@ -41,7 +42,9 @@ export class OpenTasksComponent implements OnInit {
   error = false;
   completing = new Set<string>();
 
-  constructor(private plannerService: PlannerService, private messageService: MessageService) {}
+  constructor(private plannerService: PlannerService, private messageService: MessageService) {
+    onReturn(() => this.reload(true));
+  }
 
   get limit(): number {
     return this.inPlanner ? this.tasks.length : 6;
@@ -51,12 +54,14 @@ export class OpenTasksComponent implements OnInit {
     this.reload();
   }
 
-  reload() {
+  /** quiet: liste yerinde dururken arkada yenilenir, yenilenemezse eskisi kalır */
+  reload(quiet = false) {
+    quiet &&= !this.error && !this.tasksLoading;
     this.tasksLoading ||= this.error;
     this.error = false;
     this.plannerService.getOpenTasks().subscribe({
       next: tasks => { this.tasks = [...tasks].sort((a, b) => a.end.localeCompare(b.end)); this.tasksLoading = false; },
-      error: () => { this.error = true; this.tasksLoading = false; }
+      error: () => { this.error = !quiet; this.tasksLoading = false; }
     });
   }
 

@@ -18,7 +18,9 @@ import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.com
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { ImageUploadComponent } from '../image-upload/image-upload.component';
 import { CompareSliderComponent } from '../compare-slider/compare-slider.component';
+import { PhotoViewerComponent } from '../photo-viewer/photo-viewer.component';
 import { SHEET_DIALOG } from '../../../shared/sheet/phone-sheet.directive';
+import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
 
 type CompareMode = 'side' | 'slider';
 
@@ -35,12 +37,14 @@ const SHORT_LABELS: Record<number, string> = {
   standalone: true,
   imports: [
     CommonModule, FormsModule, RouterModule, DropdownModule, ImageModule, ButtonModule, SHEET_DIALOG,
-    PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, ImageUploadComponent, CompareSliderComponent
+    PageHeaderComponent, EmptyStateComponent, LoadErrorComponent, ImageUploadComponent, CompareSliderComponent, PhotoViewerComponent
   ],
   templateUrl: './patient-presentation.component.html',
   styleUrl: './patient-presentation.component.scss'
 })
 export class PatientPresentationComponent implements OnInit {
+
+  readonly isPhone = mediaQuery(PHONE_QUERY);
 
   patientId = '';
   patientName = '';
@@ -123,14 +127,19 @@ export class PatientPresentationComponent implements OnInit {
     this.angleImages = this.allImages
       .filter(img => img.type === type)
       .sort((a, b) => a.recordDate.localeCompare(b.recordDate) || a.createdOn.localeCompare(b.createdOn));
-    this.dateOptions = this.angleImages.map(img => ({ label: this.dateLabel(img), value: img }));
+    this.dateOptions = this.angleImages.map(img => ({ label: this.dateLabel(img, this.monthStyle), value: img }));
     this.before = this.angleImages[0] ?? null;
     this.after = this.angleImages.length > 1 ? this.angleImages[this.angleImages.length - 1] : null;
     if (!this.after) this.mode = 'side';
   }
 
-  dateLabel(img: TreatmentImage): string {
-    return new Date(img.recordDate + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  /** Telefonda iki tarih yan yana sığsın diye ay kısa yazılır */
+  get monthStyle(): 'long' | 'short' {
+    return this.isPhone() ? 'short' : 'long';
+  }
+
+  dateLabel(img: TreatmentImage, month: 'long' | 'short' = 'long'): string {
+    return new Date(img.recordDate + 'T00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month, year: 'numeric' });
   }
 
   /** İki tarih arasındaki süre: "1 yıl 3 ay", "5 ay", "12 gün" */
@@ -153,6 +162,12 @@ export class PatientPresentationComponent implements OnInit {
   setMode(mode: CompareMode) {
     if (mode === 'slider' && !this.canCompare) return;
     this.mode = mode;
+  }
+
+  /** Telefonda dokunulan fotoğraf tam ekranda açılır, yana kaydırınca ötekine geçilir */
+  openViewer(viewer: PhotoViewerComponent, image: TreatmentImage) {
+    const shots = [{ side: 'Önce', image: this.before }, { side: 'Sonra', image: this.after }].flatMap(s => s.image ? [{ side: s.side, image: s.image }] : []);
+    viewer.open(shots.map(s => ({ side: s.side, date: this.dateLabel(s.image), url: s.image.imageUrl })), shots.findIndex(s => s.image === image));
   }
 
   deleteImage(image: TreatmentImage | null) {

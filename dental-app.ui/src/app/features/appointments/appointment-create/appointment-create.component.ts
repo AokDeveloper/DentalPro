@@ -52,6 +52,8 @@ export class AppointmentCreateComponent implements OnInit {
 
   readonly today = new Date();
   readonly isPhone = mediaQuery(PHONE_QUERY);
+  /** Hasta listesindeki arama hem ada hem telefona bakar */
+  readonly searchedFields = ['fullName', 'phoneNumber'];
 
   selectedDate: Date | null = null;
   timeSlots: Slot[] = [];
@@ -179,7 +181,8 @@ export class AppointmentCreateComponent implements OnInit {
   }
 
   get saveLabel(): string {
-    return this.duration > SLOT_MINUTES ? `${this.duration} dakikalık randevuyu kaydet` : 'Randevuyu kaydet';
+    if (this.duration <= SLOT_MINUTES) return 'Randevuyu kaydet';
+    return this.isPhone() ? `Randevuyu kaydet, ${this.duration} dk` : `${this.duration} dakikalık randevuyu kaydet`;
   }
 
   missingPatient(): boolean {
