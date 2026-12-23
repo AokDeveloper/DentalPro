@@ -97,6 +97,9 @@ namespace DentalApp.Persistence.Contexts
                     }
 
                     string propertyName = property.Metadata.Name;
+                    // Şifre özeti ve güvenlik damgası geçmiş kayıtlarına kopyalanmasın
+                    if (propertyName is nameof(AppUser.PasswordHash) or nameof(AppUser.SecurityStamp)) continue;
+
                     if (property.Metadata.IsPrimaryKey())
                     {
                         auditEntry.KeyValues[propertyName] = property.CurrentValue;

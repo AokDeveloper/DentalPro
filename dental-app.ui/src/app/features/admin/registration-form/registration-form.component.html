@@ -1,0 +1,33 @@
+<form (ngSubmit)="submit()" (keydown.escape)="close()" novalidate [attr.aria-label]="user.email + ' için doktor bilgileri'">
+    <div class="fields">
+        <div class="ol-field">
+            <label for="firstName">Ad</label>
+            <input id="firstName" name="firstName" type="text" pInputText [(ngModel)]="doctor.firstName" autocomplete="off"
+                   [class.ng-invalid]="errorOf('firstName')" [class.ng-dirty]="errorOf('firstName')" />
+            <small class="ol-field-error" *ngIf="errorOf('firstName') as message">{{ message }}</small>
+        </div>
+
+        <div class="ol-field">
+            <label for="lastName">Soyad</label>
+            <input id="lastName" name="lastName" type="text" pInputText [(ngModel)]="doctor.lastName" autocomplete="off"
+                   [class.ng-invalid]="errorOf('lastName')" [class.ng-dirty]="errorOf('lastName')" />
+            <small class="ol-field-error" *ngIf="errorOf('lastName') as message">{{ message }}</small>
+        </div>
+
+        <div class="ol-field">
+            <label for="tckn">TC kimlik no</label>
+            <input #tckn id="tckn" name="tckn" type="text" inputmode="numeric" pInputText pKeyFilter="int" [maxlength]="11"
+                   [(ngModel)]="doctor.tckn" autocomplete="off" [class.ng-invalid]="errorOf('tckn')" [class.ng-dirty]="errorOf('tckn')" />
+            <small class="ol-field-error" *ngIf="errorOf('tckn') as message">{{ message }}</small>
+        </div>
+    </div>
+
+    <div class="ol-inline-error" *ngIf="error" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span>
+    </div>
+
+    <div class="ol-dialog-actions">
+        <button pButton type="button" class="p-button-text p-button-secondary" label="Vazgeç" [disabled]="saving" (click)="close()"></button>
+        <button pButton type="submit" [label]="submitLabel" [loading]="saving"></button>
+    </div>
+</form>

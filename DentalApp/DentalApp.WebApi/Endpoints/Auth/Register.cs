@@ -1,54 +1,35 @@
 ﻿using DentalApp.Application.Features.Auth.Commands.Register;
 using FastEndpoints;
 using MediatR;
-using DentalApp.Domain.Entities;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 
 namespace DentalApp.WebApi.Endpoints.Auth
 {
-    public class Register : Endpoint<RegisterCommand, object>
+    public class Register : Endpoint<RegisterCommand, RegisterResponse>
     {
         private readonly ISender _sender;
-        private readonly UserManager<AppUser> _userManager;
-        private readonly IConfiguration _configuration;
 
-        public Register(ISender sender, UserManager<AppUser> userManager, IConfiguration configuration)
+        public Register(ISender sender)
         {
             _sender = sender;
-            _userManager = userManager;
-            _configuration = configuration;
         }
 
         public override void Configure()
         {
             Post("/api/auth/register");
-            AllowAnonymous(); // Kontrol HandleAsync icinde: bkz. Auth:AllowOpenRegistration
+            AllowAnonymous(); // Herkes kayıt olabilir, giriş için Yönetici Paneli'nden onay gerekir
+            // Herkese açık olduğu için bir adresten 10 dakikada en fazla 20 deneme. Cloudflare arkasında istemcinin adresi bu başlıktadır.
+            Throttle(hitLimit: 20, durationSeconds: 600, headerName: "CF-Connecting-IP");
             Summary(s =>
             {
                 s.Summary = "Yeni kullanıcı kaydı";
-                s.Description = "Ad Soyad, Email ve Şifre (En az 6 karakter) ile kayıt olun.";
+                s.Description = "Ad Soyad, Email ve Şifre (En az 6 karakter) ile kayıt olun. Yönetici onaylayana kadar giriş yapılamaz.";
             });
         }
 
         public override async Task HandleAsync(RegisterCommand req, CancellationToken ct)
         {
-            // Internete acik ortamda herkes hesap acamasin:
-            // - Sisteme giris yapmis bir kullanici yeni kullanici ekleyebilir,
-            // - Hic kullanici yoksa ilk (yonetici) hesap acilabilir,
-            // - Auth:AllowOpenRegistration=true ise (gelistirme) herkes kayit olabilir.
-            var isAuthenticated = User.Identity?.IsAuthenticated == true;
-            var openRegistration = _configuration.GetValue<bool>("Auth:AllowOpenRegistration");
-            if (!isAuthenticated && !openRegistration && await _userManager.Users.AnyAsync(ct))
-            {
-                await SendForbiddenAsync(ct);
-                return;
-            }
-
             // Application katmanındaki Command'i çağır
-            var userId = await _sender.Send(req, ct);
-
-            await SendOkAsync(new { message = "Kayıt başarılı", userId = userId }, ct);
+            await SendOkAsync(await _sender.Send(req, ct), ct);
         }
     }
 }

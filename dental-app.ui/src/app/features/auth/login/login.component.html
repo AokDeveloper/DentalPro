@@ -1,42 +1,35 @@
-<main class="ol-login">
-    <section class="ol-login-brand">
-        <ol-logo class="ol-login-logo"></ol-logo>
-        <ol-arch-wire class="ol-login-arch"></ol-arch-wire>
-        <p class="ol-login-lead">Bu uygulama Dt. Burcu KILIÇ için özel olarak tasarlanmıştır.</p>
-        <p class="ol-login-org">Ankara Üniversitesi Diş Hekimliği Fakültesi<br />Ortodonti Anabilim Dalı</p>
-    </section>
+<form class="form" (ngSubmit)="onLogin()" novalidate>
+    <h1>Giriş yapın</h1>
+    <p class="ol-muted">E-posta adresiniz ve şifrenizle girin.</p>
 
-    <section class="ol-login-side">
-        <form class="ol-login-form" (ngSubmit)="onLogin()" novalidate>
-            <h1>Giriş yapın</h1>
-            <p class="ol-muted">E-posta adresiniz ve şifrenizle girin.</p>
+    <div class="note" *ngIf="expired" role="status">
+        <i class="pi pi-clock" aria-hidden="true"></i><span>Oturumunuzun süresi doldu. Tekrar giriş yapın.</span>
+    </div>
 
-            <div class="ol-login-note" *ngIf="expired" role="status">
-                <i class="pi pi-clock" aria-hidden="true"></i><span>Oturumunuzun süresi doldu. Tekrar giriş yapın.</span>
-            </div>
+    <div class="ol-field">
+        <label for="email">E-posta</label>
+        <input id="email" name="email" type="email" pInputText [(ngModel)]="loginModel.email"
+               autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
+               [class.ng-invalid]="missing('email')" [class.ng-dirty]="missing('email')"
+               [attr.aria-invalid]="missing('email')" [attr.aria-describedby]="missing('email') ? 'email-error' : null" />
+        <small id="email-error" class="ol-field-error" *ngIf="missing('email')">E-posta adresinizi yazın.</small>
+    </div>
 
-            <div class="ol-field">
-                <label for="email">E-posta</label>
-                <input id="email" name="email" type="email" pInputText [(ngModel)]="loginModel.email"
-                       autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
-                       [class.ng-invalid]="missing('email')" [class.ng-dirty]="missing('email')"
-                       [attr.aria-invalid]="missing('email')" [attr.aria-describedby]="missing('email') ? 'email-error' : null" />
-                <small id="email-error" class="ol-field-error" *ngIf="missing('email')">E-posta adresinizi yazın.</small>
-            </div>
+    <div class="ol-field">
+        <label for="password">Şifre</label>
+        <p-password inputId="password" name="password" [(ngModel)]="loginModel.password" [toggleMask]="true" [feedback]="false"
+                    autocomplete="current-password" styleClass="w-full" inputStyleClass="w-full"
+                    [class.ng-invalid]="missing('password')" [class.ng-dirty]="missing('password')"></p-password>
+        <small class="ol-field-error" *ngIf="missing('password')">Şifrenizi yazın.</small>
+    </div>
 
-            <div class="ol-field">
-                <label for="password">Şifre</label>
-                <p-password inputId="password" name="password" [(ngModel)]="loginModel.password" [toggleMask]="true" [feedback]="false"
-                            autocomplete="current-password" styleClass="w-full" inputStyleClass="w-full"
-                            [class.ng-invalid]="missing('password')" [class.ng-dirty]="missing('password')"></p-password>
-                <small class="ol-field-error" *ngIf="missing('password')">Şifrenizi yazın.</small>
-            </div>
+    <div class="ol-inline-error" *ngIf="error" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span>
+    </div>
+    <div class="note" *ngIf="pending" role="alert">
+        <i class="pi pi-hourglass" aria-hidden="true"></i><span>{{ pending }}</span>
+    </div>
 
-            <div class="ol-inline-error" *ngIf="error" role="alert">
-                <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span>
-            </div>
-
-            <button pButton type="submit" class="ol-login-submit" label="Giriş yap" [loading]="loading"></button>
-        </form>
-    </section>
-</main>
+    <button pButton type="submit" class="submit" label="Giriş yap" [loading]="loading"></button>
+    <p class="other">Hesabınız yok mu? <a routerLink="/register">Kayıt olun</a></p>
+</form>

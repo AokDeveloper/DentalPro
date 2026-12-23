@@ -1,0 +1,49 @@
+<app-admin-section heading="Kullanıcılar" hint="Yeni kullanıcılar giriş ekranındaki “Kayıt olun” bağlantısıyla kaydolur, kaydı tamamlanana kadar giriş yapamaz."
+                   [loaded]="!!users" [loadError]="loadError" (retry)="load()">
+    <div class="ol-stack" *ngIf="users">
+        <section class="ol-panel" aria-labelledby="pending-users">
+            <header class="row">
+                <h3 id="pending-users">Onay bekleyenler</h3>
+                <span class="ol-muted ol-tabular" *ngIf="users.pending.length">{{ users.pending.length }} kullanıcı</span>
+            </header>
+            <ul *ngIf="users.pending.length; else noPending">
+                <li class="row" *ngFor="let user of users.pending; trackBy: trackById">
+                    <span class="name">
+                        <strong>{{ user.email }}</strong>
+                        <span class="ol-muted ol-tabular">{{ user.fullName }}, {{ user.registeredOn | date:'d MMMM HH:mm':undefined:'tr' }}</span>
+                    </span>
+                    <ng-container *ngTemplateOutlet="registration; context: { $implicit: user, submitLabel: 'Aktif et' }"></ng-container>
+                </li>
+            </ul>
+            <ng-template #noPending><p class="empty ol-muted">Onay bekleyen kullanıcı yok.</p></ng-template>
+        </section>
+
+        <section class="ol-panel" aria-labelledby="active-users">
+            <header class="row">
+                <h3 id="active-users">Aktif kullanıcılar</h3>
+                <span class="ol-muted ol-tabular">{{ users.active.length }} kullanıcı</span>
+            </header>
+            <ul>
+                <li class="row" *ngFor="let user of users.active; trackBy: trackById">
+                    <span class="name">
+                        <strong>{{ user.fullName }}</strong>
+                        <span class="ol-muted">{{ user.email }}</span>
+                        <span class="missing" *ngIf="!user.hasDoctor">Doktor kaydı yok, hasta ve randevu göremez</span>
+                    </span>
+                    <ng-container *ngIf="!user.hasDoctor">
+                        <ng-container *ngTemplateOutlet="registration; context: { $implicit: user, submitLabel: 'Kaydet' }"></ng-container>
+                    </ng-container>
+                </li>
+            </ul>
+        </section>
+    </div>
+</app-admin-section>
+
+<!-- "Kaydı tamamla" düğmesi, basılınca yerine doktor bilgileri formu gelir -->
+<ng-template #registration let-user let-submitLabel="submitLabel">
+    <app-registration-form *ngIf="editing === user.id; else button" [user]="user" [submitLabel]="submitLabel"
+                           (completed)="onCompleted(user)" (closed)="editing = null"></app-registration-form>
+    <ng-template #button>
+        <button pButton type="button" class="ol-btn-ink" label="Kaydı tamamla" (click)="editing = user.id"></button>
+    </ng-template>
+</ng-template>

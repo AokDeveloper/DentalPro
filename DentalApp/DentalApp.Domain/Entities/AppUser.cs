@@ -11,6 +11,11 @@ namespace DentalApp.Domain.Entities
     public class AppUser : IdentityUser
     {
         public string FullName { get; set; }
-        // İleride buraya "DoctorId" vb. ekleyebiliriz.
+
+        /// <summary>Yönetici, doktor bilgilerini girip kaydı tamamlayana kadar false kalır ve kullanıcı giriş yapamaz.</summary>
+        public bool IsApproved { get; set; }
+
+        /// <summary>Türkiye saatiyle. Bu alan eklenmeden önce açılmış hesaplarda boştur.</summary>
+        public DateTime? RegisteredOn { get; set; }
     }
 }

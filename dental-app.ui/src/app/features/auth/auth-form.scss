@@ -1,0 +1,22 @@
+// Giriş ve kayıt formları
+:host { display: block; width: 100%; max-width: 380px; }
+
+.form {
+  display: flex; flex-direction: column; gap: 1.25rem;
+  h1 { margin: 0; font-size: 2rem; font-weight: 700; outline: none; }
+  > .ol-muted { margin: -.75rem 0 .25rem; }
+  ::ng-deep .p-inputtext { min-height: 48px; }
+}
+
+// Bilgi notu, ör. "Kaydınız onay bekliyor"
+.note {
+  display: flex; align-items: flex-start; gap: .5rem; padding: .75rem .9rem; border-radius: var(--ol-radius);
+  background: var(--ol-primary-soft); color: var(--ol-text); font-weight: 600;
+  .pi { margin-top: .2rem; color: var(--ol-primary); }
+}
+
+.submit { width: 100%; min-height: 48px; font-size: 1.05rem; }
+
+// Giriş ve kayıt ekranları arasındaki bağlantı
+.other { margin: 0; color: var(--ol-text-secondary); text-align: center; }
+.other a { display: inline-block; padding: .6rem .25rem; color: var(--ol-primary); font-weight: 600; }

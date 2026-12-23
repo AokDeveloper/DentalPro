@@ -45,7 +45,7 @@ export class AdminSectionComponent {
   /** Bölümün adı, ör. "Danışman hocalar" */
   @Input({ required: true }) heading!: string;
   @Input({ required: true }) hint!: string;
-  @Input({ required: true }) addLabel!: string;
+  @Input() addLabel = '';
   /** Liste boşken ekleme düğmesi boş liste alanında durur */
   @Input() canAdd = false;
   @Input() loaded = false;

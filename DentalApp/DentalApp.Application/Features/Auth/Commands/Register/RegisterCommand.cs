@@ -1,6 +1,10 @@
-﻿using DentalApp.Domain.Entities;
+﻿using DentalApp.Application.Common.Identity;
+using DentalApp.Application.Common.Time;
+using DentalApp.Domain.DomainExceptionHandler;
+using DentalApp.Domain.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,9 +13,13 @@ using System.Threading.Tasks;
 
 namespace DentalApp.Application.Features.Auth.Commands.Register
 {
-    public record RegisterCommand(string FullName, string Email, string Password) : IRequest<string>;
+    /// <summary>Herkes kayıt olabilir. Yönetici kaydı tamamlayana kadar (CompleteRegistrationCommand) hesapla giriş yapılamaz.</summary>
+    public record RegisterCommand(string FullName, string Email, string Password) : IRequest<RegisterResponse>;
 
-    public class RegisterCommandHandler : IRequestHandler<RegisterCommand, string>
+    /// <param name="Message">Kullanıcıya gösterilecek, bundan sonra ne olacağını söyleyen metin</param>
+    public record RegisterResponse(string UserId, string Message);
+
+    public class RegisterCommandHandler : IRequestHandler<RegisterCommand, RegisterResponse>
     {
         private readonly UserManager<AppUser> _userManager;
 
@@ -20,27 +28,32 @@ namespace DentalApp.Application.Features.Auth.Commands.Register
             _userManager = userManager;
         }
 
-        public async Task<string> Handle(RegisterCommand request, CancellationToken cancellationToken)
+        public async Task<RegisterResponse> Handle(RegisterCommand request, CancellationToken cancellationToken)
         {
-            // Kullanıcı var mı kontrolü
-            var existingUser = await _userManager.FindByEmailAsync(request.Email);
-            if (existingUser != null) throw new Exception("Bu email zaten kayıtlı.");
+            var fullName = request.FullName?.Trim() ?? string.Empty;
+            if (fullName.Length == 0) throw new InvalidActionException("Adınızı ve soyadınızı yazın.");
+            if (fullName.Length > 100) throw new InvalidActionException("Ad soyad en fazla 100 karakter olabilir.");
 
+            // Onaylayacak kimse olmadığı için sistemdeki ilk hesap onaylı açılır
+            var isFirstUser = !await _userManager.Users.AnyAsync(cancellationToken);
+
+            var email = request.Email?.Trim() ?? string.Empty;
             var user = new AppUser
             {
-                UserName = request.Email, // Username email ile aynı olsun
-                Email = request.Email,
-                FullName = request.FullName
+                UserName = email, // Username email ile aynı olsun
+                Email = email,
+                FullName = fullName,
+                IsApproved = isFirstUser,
+                RegisteredOn = TurkeyTime.Now
             };
 
-            var result = await _userManager.CreateAsync(user, request.Password);
+            // E-posta daha önce kayıtlı mı ve şifre kurallara uyuyor mu burada denetlenir
+            var result = await _userManager.CreateAsync(user, request.Password ?? string.Empty);
+            result.EnsureSucceeded();
 
-            if (!result.Succeeded)
-            {
-                throw new Exception("Kayıt başarısız: " + string.Join(", ", result.Errors.Select(e => e.Description)));
-            }
-
-            return user.Id;
+            return new RegisterResponse(user.Id, isFirstUser
+                ? "Hesabınız hazır, giriş yapabilirsiniz."
+                : "Sistem yöneticisi onay verdikten sonra oturum açabilirsiniz.");
         }
     }
 }

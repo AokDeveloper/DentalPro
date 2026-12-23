@@ -34,5 +34,6 @@ a {
 }
 
 @media (max-width: 575.98px) {
-  a { flex: 1 0 auto; justify-content: center; padding: 0 0.5rem; }
+  a { flex: 1 0 auto; justify-content: center; padding: 0 0.4rem; font-size: 0.95rem; }
+  a .pi { display: none; }
 }

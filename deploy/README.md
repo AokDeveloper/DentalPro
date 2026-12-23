@@ -59,14 +59,15 @@ curl -I http://127.0.0.1:8080           # 200 dönmeli
 API ilk açılışta veritabanını ve tabloları kendisi oluşturur (EF Core migration).
 
 **İlk kullanıcı ve doktor kaydı:** Hasta listesi için kullanıcının bir doktor kaydına bağlı olması gerekir.
-Bu betik ilk kullanıcıyı oluşturur ve doktor kaydına bağlar (sistemde hiç kullanıcı yokken çalışır):
+Bu betik ilk kullanıcıyı oluşturur, doktor kaydına bağlar ve onaylar:
 
 ```bash
 ./create-admin.sh
 ./add-supervisor.sh "Ad Soyad"     # hasta kaydında seçilecek sorumlu kişiler
 ```
 
-İlk hesap açıldıktan sonra `register` dışarıya kapanır; yeni kullanıcıyı sadece giriş yapmış bir kullanıcı ekleyebilir.
+Sonraki kullanıcılar giriş ekranındaki **Kayıt olun** bağlantısıyla kendileri kaydolur. **Yönetici Paneli → Kullanıcılar**
+bölümünde **Kaydı tamamla** ile doktor bilgileri girilene kadar giriş yapamazlar.
 
 ## 3. Sunucuyu ev ağından ayır
 

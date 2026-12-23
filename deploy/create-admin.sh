@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Ilk kullaniciyi olusturur ve onu bir doktor kaydina baglar (hasta listesi icin gerekli).
+# Kullanici olusturur, onu bir doktor kaydina baglar (hasta listesi icin gerekli) ve onaylar.
+# Ilk kullanici icindir; sonrakiler giris ekranindan kaydolur ve Yonetici Paneli'nden onaylanir.
 # Kullanim:  ./create-admin.sh
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -21,15 +22,15 @@ RESP=$(curl -s -w '\n%{http_code}' -X POST http://127.0.0.1:8080/api/auth/regist
 CODE=$(tail -n1 <<<"$RESP")
 if [[ "$CODE" != "200" ]]; then
   echo "Kayit basarisiz (HTTP $CODE): $(head -n -1 <<<"$RESP")" >&2
-  echo "Not: Sistemde zaten kullanici varsa yeni kullaniciyi uygulama icinden ekleyin." >&2
   exit 1
 fi
 
 echo "Doktor kaydi baglaniyor..."
-docker exec dental-db /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P "$DB_PASSWORD" -d DentalAppDb -Q "
+docker exec dental-db /opt/mssql-tools18/bin/sqlcmd -C -b -I -S localhost -U sa -P "$DB_PASSWORD" -d DentalAppDb -Q "
 SET NOCOUNT ON;
 DECLARE @uid nvarchar(450) = (SELECT Id FROM AspNetUsers WHERE Email = N'$(sql_escape "$EMAIL")');
 INSERT INTO Doctors (Id, FirstName, LastName, TCKN, AppUserId, CreatedOn, IsDeleted)
-VALUES (NEWID(), N'$(sql_escape "$FIRST")', N'$(sql_escape "$LAST")', N'$(sql_escape "$TCKN")', @uid, GETUTCDATE(), 0);"
+VALUES (NEWID(), N'$(sql_escape "$FIRST")', N'$(sql_escape "$LAST")', N'$(sql_escape "$TCKN")', @uid, GETUTCDATE(), 0);
+UPDATE AspNetUsers SET IsApproved = 1 WHERE Id = @uid;"
 
 echo "Tamam. $EMAIL ile giris yapabilirsiniz."

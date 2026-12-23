@@ -11,8 +11,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // yönlendirme yerine 401 döner; yönlendirmeyi tarayıcı engeller ve hata "bağlantı yok" gibi görünür
   req = req.clone({ setHeaders: { 'X-Requested-With': 'XMLHttpRequest' } });
 
-  // 1. İstisna: Login aşamasında token gerekmediği için direkt pas geçiyoruz
-  if (req.url.includes('/api/auth/login')) {
+  // 1. İstisna: Giriş ve kayıt aşamasında token gerekmediği için direkt pas geçiyoruz
+  if (/\/api\/auth\/(login|register)$/.test(req.url)) {
       return next(req).pipe(
         catchError((error: HttpErrorResponse) =>
           // API yanlış şifrede 401 dönmez; buradaki 401 Cloudflare Access'ten gelir

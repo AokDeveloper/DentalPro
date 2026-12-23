@@ -52,6 +52,7 @@ try
         options.User.RequireUniqueEmail = true;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<TurkishIdentityErrors>()
     .AddDefaultTokenProviders();
 
     // --- JWT DOÐRULAMA AYARLARI ---

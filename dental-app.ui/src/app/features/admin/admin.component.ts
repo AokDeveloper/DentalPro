@@ -13,10 +13,11 @@ import { PageHeaderComponent } from '../../shared/page-header/page-header.compon
   standalone: true,
   imports: [NgFor, RouterModule, PageHeaderComponent],
   template: `
-    <ol-page-header title="Yönetici Paneli" subtitle="Buradaki değişiklikler bütün kullanıcılarda görünür."></ol-page-header>
+    <ol-page-header title="Yönetici Paneli" subtitle="Buradaki değişiklikler bütün kullanıcıları etkiler."></ol-page-header>
     <div class="layout">
       <nav aria-label="Panel bölümleri">
-        <a *ngFor="let section of sections" [routerLink]="section.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <a *ngFor="let section of sections" #link [routerLink]="section.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+           (isActiveChange)="$event && link.scrollIntoView({ block: 'nearest', inline: 'center' })">
           <i class="pi {{ section.icon }}" aria-hidden="true"></i>{{ section.label }}
         </a>
       </nav>
@@ -26,8 +27,8 @@ import { PageHeaderComponent } from '../../shared/page-header/page-header.compon
   styleUrl: './admin.component.scss'
 })
 export class AdminComponent {
-  /** Hasta formundaki sırayla */
   readonly sections = [
+    { path: 'users', label: 'Kullanıcılar', icon: 'pi-id-card' },
     { path: 'supervisors', label: 'Danışman hocalar', icon: 'pi-users' },
     { path: 'categories', label: 'Etiket kategorileri', icon: 'pi-tags' }
   ];
