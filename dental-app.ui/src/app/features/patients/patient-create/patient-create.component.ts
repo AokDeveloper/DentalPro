@@ -22,6 +22,7 @@ import { Supervisor } from '../../../core/models/supervisor';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { parseLocalDate, toLocalDate } from '../../../core/utils/date-time';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
+import { tcknError } from '../../../core/utils/text';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 
@@ -160,10 +161,7 @@ export class PatientCreateComponent implements OnInit {
   }
 
   tcknError(): string | null {
-    if (!this.submitted) return null;
-    const tckn: string = this.patientModel.tckn || '';
-    if (!tckn) return 'TC kimlik numarasını yazın.';
-    return tckn.length === 11 ? null : `11 hane olmalı, şu an ${tckn.length} hane.`;
+    return this.submitted ? tcknError(this.patientModel.tckn) : null;
   }
 
   save() {

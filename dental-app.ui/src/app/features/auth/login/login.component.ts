@@ -3,23 +3,21 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { InputTextModule } from 'primeng/inputtext';
 import { PasswordModule } from 'primeng/password';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '../../../core/auth/auth.service';
-import { isUnreachable } from '../../../core/utils/http-error';
-import { ArchWireComponent } from './arch-wire.component';
-import { LogoComponent } from '../../../shared/logo/logo.component';
+import { getErrorMessage, isUnreachable } from '../../../core/utils/http-error';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, InputTextModule, PasswordModule, ButtonModule, ArchWireComponent, LogoComponent],
+  imports: [CommonModule, FormsModule, RouterLink, InputTextModule, PasswordModule, ButtonModule],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss'
+  styleUrl: '../auth-form.scss'
 })
 export class LoginComponent implements OnInit {
   loginModel = { email: '', password: '' };
@@ -28,6 +26,8 @@ export class LoginComponent implements OnInit {
   submitted = false;
   /** Sunucudan dönen hata (yanlış bilgi, bağlantı yok) */
   error = '';
+  /** Şifre doğru ama yönetici kaydı henüz onaylamadıysa sunucunun söylediği */
+  pending = '';
   /** Oturum süresi dolduğu için giriş ekranına dönüldüyse */
   expired = false;
 
@@ -61,6 +61,7 @@ export class LoginComponent implements OnInit {
   onLogin() {
     this.submitted = true;
     this.error = '';
+    this.pending = '';
     if (this.missing('email') || this.missing('password')) {
       setTimeout(() => document.querySelector<HTMLElement>(this.missing('email') ? '#email' : '#password')?.focus());
       return;
@@ -72,9 +73,13 @@ export class LoginComponent implements OnInit {
       error: (err: HttpErrorResponse) => {
         this.loading = false;
         this.expired = false;
+        if (err.status === 403 && err.error?.detail) {
+          this.pending = err.error.detail;
+          return;
+        }
         this.error = isUnreachable(err)
           ? 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.'
-          : 'E-posta veya şifre hatalı.';
+          : getErrorMessage(err, 'Giriş yapılamadı, biraz sonra tekrar deneyin.');
       }
     });
   }

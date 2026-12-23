@@ -11,3 +11,9 @@ export function initialsOf(fullName: string | null | undefined): string {
   const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
   return (first + last).toLocaleUpperCase('tr-TR');
 }
+
+/** TC kimlik no alanının altındaki uyarı, sorun yoksa null */
+export function tcknError(tckn: string | null | undefined): string | null {
+  if (!tckn) return 'TC kimlik numarasını yazın.';
+  return tckn.length === 11 ? null : `11 hane olmalı, şu an ${tckn.length} hane.`;
+}

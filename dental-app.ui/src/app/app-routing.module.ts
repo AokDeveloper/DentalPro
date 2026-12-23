@@ -5,11 +5,6 @@ import { authGuard } from './core/auth/auth.guard';
 
 const routes: Routes = [
     {
-        // Giriş ekranı uygulama iskeleti (menü, üst bar) olmadan açılır
-        path: 'login',
-        loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
-    },
-    {
         path: '', component: AppLayoutComponent,
         canActivate: [authGuard],
         children: [
@@ -52,7 +47,11 @@ const routes: Routes = [
                 path: 'admin',
                 loadComponent: () => import('./features/admin/admin.component').then(m => m.AdminComponent),
                 children: [
-                    { path: '', pathMatch: 'full', redirectTo: 'supervisors' },
+                    { path: '', pathMatch: 'full', redirectTo: 'users' },
+                    {
+                        path: 'users',
+                        loadComponent: () => import('./features/admin/user-list/user-list.component').then(m => m.UserListComponent)
+                    },
                     {
                         path: 'supervisors',
                         loadComponent: () => import('./features/admin/supervisor-list/supervisor-list.component').then(m => m.SupervisorListComponent)
@@ -62,6 +61,22 @@ const routes: Routes = [
                         loadComponent: () => import('./features/admin/category-list/category-list.component').then(m => m.CategoryListComponent)
                     }
                 ]
+            }
+        ]
+    },
+    {
+        // Oturum açmadan görülen ekranlar uygulama iskeleti (menü, üst bar) olmadan açılır.
+        // Boş adres ana sayfayı açsın diye uygulamanın rotasından sonra gelir.
+        path: '',
+        loadComponent: () => import('./features/auth/auth-layout/auth-layout.component').then(m => m.AuthLayoutComponent),
+        children: [
+            {
+                path: 'login',
+                loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
+            },
+            {
+                path: 'register',
+                loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)
             }
         ]
     },

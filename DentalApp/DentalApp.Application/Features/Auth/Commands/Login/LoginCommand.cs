@@ -1,4 +1,5 @@
 ﻿using DentalApp.Application.Common.Interfaces;
+using DentalApp.Domain.DomainExceptionHandler;
 using DentalApp.Domain.Entities;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
@@ -35,10 +36,12 @@ namespace DentalApp.Application.Features.Auth.Commands.Login
         public async Task<LoginResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
             var user = await _userManager.FindByEmailAsync(request.Email);
-            if (user == null) throw new Exception("Giriş başarısız.");
+            if (user == null || !await _userManager.CheckPasswordAsync(user, request.Password))
+                throw new InvalidActionException("E-posta veya şifre hatalı.");
 
-            var checkPassword = await _userManager.CheckPasswordAsync(user, request.Password);
-            if (!checkPassword) throw new Exception("Giriş başarısız.");
+            // Yalnızca şifreyi bilene söylenir. Giriş ekranı bu durumu 403 kodundan tanır.
+            if (!user.IsApproved)
+                throw new UnauthorizedAccessException("Kaydınız onay bekliyor. Sistem yöneticisi onay verdikten sonra oturum açabilirsiniz.");
 
             // 2. DOKTORU BULUYORUZ
             // Kullanıcı (AppUser) ID'si ile Doctors tablosundaki eşleşen kaydı arıyoruz.

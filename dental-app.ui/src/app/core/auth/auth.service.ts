@@ -15,12 +15,12 @@ export interface MyProfile {
 })
 export class AuthService {
   // Adres ortam dosyasından gelir (geliştirme: https://localhost:7025/api/, yayın: /api/)
-  private apiUrl = environment.apiUrl + 'auth/login';
+  private apiUrl = environment.apiUrl + 'auth';
 
   constructor(private http: HttpClient, private router: Router) { }
 
   login(credentials: any): Observable<any> {
-    return this.http.post<any>(this.apiUrl, credentials).pipe(
+    return this.http.post<any>(`${this.apiUrl}/login`, credentials).pipe(
       tap(response => {
         // 1. Backend'den token başarıyla geldiyse
         if (response && response.token) {
@@ -38,6 +38,11 @@ export class AuthService {
         }
       })
     );
+  }
+
+  // Yeni kullanıcı kaydı. Yönetici onay verene kadar bu hesapla giriş yapılamaz.
+  register(account: { fullName: string; email: string; password: string }): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/register`, account);
   }
 
  logout() {
@@ -70,7 +75,7 @@ export class AuthService {
 
   // Giriş yapan kullanıcının profil bilgileri (ad, e-posta, doktor kaydı)
   getMyProfile(): Observable<MyProfile> {
-    return this.http.get<MyProfile>(environment.apiUrl + 'auth/me');
+    return this.http.get<MyProfile>(`${this.apiUrl}/me`);
   }
 
   getCurrentDoctorId(): string | null {

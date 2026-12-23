@@ -11,6 +11,10 @@
 
 ul { margin: 0; padding: 0; list-style: none; }
 
+// Liste kendi içinde gruplara ayrılıyorsa grubun başlığı
+h3 { min-width: 0; margin: 0; font-size: 1.15rem; font-weight: 650; overflow-wrap: anywhere; }
+header + ul { border-top: 1px solid var(--ol-line-soft); }
+
 // Ad ve yanında kaç hastada olduğu; uzun ad alt satıra geçer
 .name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.75rem; min-width: 0; overflow-wrap: anywhere; }
 

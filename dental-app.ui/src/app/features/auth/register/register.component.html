@@ -1,0 +1,54 @@
+<div class="form" *ngIf="doneMessage; else form">
+    <h1 tabindex="-1">Kaydınız alındı</h1>
+    <div class="note">
+        <i class="pi pi-hourglass" aria-hidden="true"></i><span>{{ doneMessage }}</span>
+    </div>
+    <button pButton type="button" class="submit" routerLink="/login" label="Giriş ekranına dön"></button>
+</div>
+
+<ng-template #form>
+    <form class="form" (ngSubmit)="onRegister()" novalidate>
+        <h1>Kayıt olun</h1>
+        <p class="ol-muted">Hesabınız yönetici onayından sonra açılır.</p>
+
+        <div class="ol-field">
+            <label for="fullName">Ad soyad</label>
+            <input id="fullName" name="fullName" type="text" pInputText [(ngModel)]="model.fullName"
+                   maxlength="100" autocomplete="name" autocapitalize="words" spellcheck="false"
+                   [class.ng-invalid]="errorOf('fullName')" [class.ng-dirty]="errorOf('fullName')" [attr.aria-invalid]="!!errorOf('fullName')" />
+            <small class="ol-field-error" *ngIf="errorOf('fullName') as message">{{ message }}</small>
+        </div>
+
+        <div class="ol-field">
+            <label for="email">E-posta</label>
+            <input id="email" name="email" type="email" pInputText [(ngModel)]="model.email"
+                   maxlength="256" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"
+                   [class.ng-invalid]="errorOf('email')" [class.ng-dirty]="errorOf('email')" [attr.aria-invalid]="!!errorOf('email')" />
+            <small class="ol-field-error" *ngIf="errorOf('email') as message">{{ message }}</small>
+        </div>
+
+        <div class="ol-field">
+            <label for="password">Şifre</label>
+            <p-password inputId="password" name="password" [(ngModel)]="model.password" [toggleMask]="true" [feedback]="false"
+                        autocomplete="new-password" styleClass="w-full" inputStyleClass="w-full"
+                        [class.ng-invalid]="errorOf('password')" [class.ng-dirty]="errorOf('password')"></p-password>
+            <small class="ol-field-error" *ngIf="errorOf('password') as message; else passwordHint">{{ message }}</small>
+            <ng-template #passwordHint><small class="ol-hint">En az 6 karakter.</small></ng-template>
+        </div>
+
+        <div class="ol-field">
+            <label for="passwordRepeat">Şifre (tekrar)</label>
+            <p-password inputId="passwordRepeat" name="passwordRepeat" [(ngModel)]="model.passwordRepeat" [toggleMask]="true" [feedback]="false"
+                        autocomplete="new-password" styleClass="w-full" inputStyleClass="w-full"
+                        [class.ng-invalid]="errorOf('passwordRepeat')" [class.ng-dirty]="errorOf('passwordRepeat')"></p-password>
+            <small class="ol-field-error" *ngIf="errorOf('passwordRepeat') as message">{{ message }}</small>
+        </div>
+
+        <div class="ol-inline-error" *ngIf="error" role="alert">
+            <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span>
+        </div>
+
+        <button pButton type="submit" class="submit" label="Kayıt ol" [loading]="loading"></button>
+        <p class="other">Zaten hesabınız var mı? <a routerLink="/login">Giriş yapın</a></p>
+    </form>
+</ng-template>
