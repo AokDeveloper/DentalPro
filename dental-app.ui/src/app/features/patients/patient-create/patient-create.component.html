@@ -11,6 +11,11 @@
     <form *ngIf="!patientError" class="card" (ngSubmit)="save()" novalidate>
         <section class="ol-form-section" aria-labelledby="pf-identity">
             <h2 id="pf-identity">Kimlik</h2>
+            <div class="ol-id-scan" *ngIf="canScanId && !isEditMode">
+                <button pButton type="button" icon="pi pi-camera" label="Kimlikten doldur" class="p-button-outlined" (click)="scanner.open()"></button>
+                <p class="ol-hint" role="status">{{ scannedNote || 'Yeni kimlik kartının arkası kamerayla okunur.' }}</p>
+                <app-id-scanner #scanner (scanned)="fillFromId($event)"></app-id-scanner>
+            </div>
             <div class="ol-form-grid">
                 <div class="ol-field">
                     <label for="firstName">Ad<span class="ol-req" aria-hidden="true">*</span></label>
