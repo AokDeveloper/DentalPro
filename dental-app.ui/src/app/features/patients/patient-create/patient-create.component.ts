@@ -20,6 +20,7 @@ import { PatientCreate } from '../../../core/models/patients/patientCreate';
 import { PatientCategory, PatientCategoryGroup } from '../../../core/models/patients/patientList';
 import { Supervisor } from '../../../core/models/supervisor';
 import { getErrorMessage } from '../../../core/utils/http-error';
+import { IdCard } from '../../../core/utils/id-card-code';
 import { parseLocalDate, toLocalDate } from '../../../core/utils/date-time';
 import { mediaQuery, PHONE_QUERY, TOUCH_QUERY } from '../../../core/utils/media';
 import { searchListOverlay } from '../../../core/utils/search-list';
@@ -28,6 +29,7 @@ import { PageHeaderComponent } from '../../../shared/page-header/page-header.com
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 import { LoadErrorComponent } from '../../../shared/load-error/load-error.component';
 import { PhoneDateComponent } from '../../../shared/phone-date/phone-date.component';
+import { CAN_SCAN_ID, IdScannerComponent } from '../id-scanner/id-scanner.component';
 import { AgeFormatPipe } from '../../../pipes/age-format.pipe';
 
 type RequiredField = 'firstName' | 'lastName' | 'tckn' | 'birthDate' | 'phoneNumber';
@@ -51,9 +53,11 @@ type RequiredField = 'firstName' | 'lastName' | 'tckn' | 'birthDate' | 'phoneNum
     EmptyStateComponent,
     LoadErrorComponent,
     PhoneDateComponent,
+    IdScannerComponent,
     AgeFormatPipe
   ],
-  templateUrl: './patient-create.component.html'
+  templateUrl: './patient-create.component.html',
+  styles: ['.ol-id-scan { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: 1.1rem; } .ol-hint { flex: 1 1 14rem; margin: 0; }']
 })
 export class PatientCreateComponent implements OnInit {
 
@@ -73,6 +77,9 @@ export class PatientCreateComponent implements OnInit {
   submitted = false;
   readonly isPhone = mediaQuery(PHONE_QUERY);
   readonly isTouch = mediaQuery(TOUCH_QUERY);
+  readonly canScanId = CAN_SCAN_ID;
+  /** Kimlik okutulduktan sonra neyin kontrol edileceği */
+  scannedNote: string | null = null;
   readonly searchList = searchListOverlay();
 
   // Düzenleme modu: /patients/edit/:id adresinden açılınca dolu gelir
@@ -175,6 +182,15 @@ export class PatientCreateComponent implements OnInit {
   /** Kaydedilecek numara. Hatalı kayıtlı numaranın yerine yenisi yazılmadıysa diğer bilgiler kaydedilirken eskisi kalır. */
   private get phoneNumber(): string {
     return this.patientModel.phoneNumber || (!this.phoneTyped && this.invalidPhone) || '';
+  }
+
+  /** Kimlikten okunanları alanlara yazar; kaydetmeden önce kullanıcı kontrol eder */
+  fillFromId(card: IdCard) {
+    const { firstName, lastName, tckn, birthDate } = card;
+    Object.assign(this.patientModel, { firstName, lastName, tckn, birthDate });
+    this.scannedNote = card.nameCut
+      ? 'Bilgiler dolduruldu. Ad kimlikteki koda sığmamış, eksik kalan kısmı ve ç, ğ, ı, ö, ş, ü harflerini düzeltin.'
+      : 'Bilgiler dolduruldu. Koddaki adda Türkçe harf yoktur; ad ve soyadda ç, ğ, ı, ö, ş, ü harflerini düzeltin.';
   }
 
   missing(field: RequiredField): boolean {

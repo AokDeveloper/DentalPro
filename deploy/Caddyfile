@@ -15,7 +15,8 @@
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
-		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# Kamera, hasta kaydinda kimlik okutmak icin
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
 	}
 
 	# API istekleri (hasta fotograflari da /api/files altindan imzali adreslerle gelir)

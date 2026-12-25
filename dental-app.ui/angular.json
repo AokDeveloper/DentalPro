@@ -28,12 +28,28 @@
                         "assets": [
                             "src/favicon.ico",
                             "src/manifest.webmanifest",
-                            "src/assets"
+                            "src/assets",
+                            {
+                                "glob": "worker.min.js",
+                                "input": "node_modules/tesseract.js/dist",
+                                "output": "assets/ocr"
+                            },
+                            {
+                                "glob": "tesseract-core*-lstm.wasm.js",
+                                "input": "node_modules/tesseract.js-core",
+                                "output": "assets/ocr"
+                            },
+                            {
+                                "glob": "eng.traineddata.gz",
+                                "input": "node_modules/@tesseract.js-data/eng/4.0.0_best_int",
+                                "output": "assets/ocr"
+                            }
                         ],
                         "styles": [
                             "src/styles.scss"
                         ],
-                        "scripts": []
+                        "scripts": [],
+                        "allowedCommonJsDependencies": ["tesseract.js", "regenerator-runtime"]
                     },
                     "configurations": {
                         "production": {
