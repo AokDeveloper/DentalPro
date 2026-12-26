@@ -14,7 +14,7 @@ import { getErrorMessage } from '../../../core/utils/http-error';
 /**
  * Bir randevunun tek bir mesajı için düğme. Dokununca WhatsApp hazır metinle açılır ve mesaj "açıldı" diye işaretlenir.
  * Uygulama Gönder'e basılıp basılmadığını göremez; vazgeçilirse işaret buradan geri alınır.
- * Kayıtlı numara cep numarası değilse düğme yerine uyarı ve hastayı düzenleme bağlantısı çıkar.
+ * Telefon yazılmamışsa ya da cep numarası değilse düğme yerine uyarı ve hastayı düzenleme bağlantısı çıkar.
  */
 @Component({
   selector: 'app-whatsapp-action',
@@ -33,10 +33,10 @@ import { getErrorMessage } from '../../../core/utils/http-error';
          [href]="link" [attr.target]="target" rel="noopener noreferrer" [attr.aria-label]="appointment.patientName + ': ' + label" (click)="onOpen()"></a>
     </ng-template>
     <ng-template #notMobile>
-      <a *ngIf="primary; else fixLink" pButton class="ol-btn-ink" icon="pi pi-pencil" label="Numarayı düzelt" [routerLink]="['/patients/edit', appointment.patientId]"></a>
+      <a *ngIf="primary; else fixLink" pButton class="ol-btn-ink" icon="pi pi-pencil" [label]="fixLabel" [routerLink]="['/patients/edit', appointment.patientId]"></a>
       <ng-template #fixLink>
-        <span class="warn">Cep numarası değil</span>
-        <a class="link" [routerLink]="['/patients/edit', appointment.patientId]">Numarayı düzelt</a>
+        <span class="warn">{{ appointment.phoneNumber ? 'Cep numarası değil' : 'Telefon yok' }}</span>
+        <a class="link" [routerLink]="['/patients/edit', appointment.patientId]">{{ fixLabel }}</a>
       </ng-template>
     </ng-template>
   `,
@@ -65,6 +65,10 @@ export class WhatsAppActionComponent {
 
   get link(): string | null {
     return whatsAppLink(this.appointment, this.type);
+  }
+
+  get fixLabel(): string {
+    return this.appointment.phoneNumber ? 'Numarayı düzelt' : 'Numara ekle';
   }
 
   /** Bağlantıyı tarayıcı açar. İşaret bir sonraki turda konur: düğme, tarayıcı bağlantıyı açmadan ekrandan kalkmasın. */

@@ -19,9 +19,6 @@ namespace DentalApp.Application.Features.Patients.Commands.CreatePatient
                 .NotEmpty().WithMessage("TCKN gereklidir.")
                 .Length(11).WithMessage("TCKN 11 haneli olmalıdır.")
                 .Matches("^[0-9]*$").WithMessage("TCKN sadece rakamlardan oluşmalıdır.");
-
-            RuleFor(v => v.PhoneNumber)
-                .NotEmpty().WithMessage("Telefon numarası gereklidir.");
         }
     }
 }

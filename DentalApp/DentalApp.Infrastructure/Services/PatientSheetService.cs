@@ -12,7 +12,7 @@ namespace DentalApp.Infrastructure.Services
         private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
 
         private static readonly string[] Headers = { "Ad", "Soyad", "TC kimlik no", "Doğum tarihi", "Telefon", "Danışman hoca" };
-        private const int RequiredHeaders = 5;
+        private const int RequiredHeaders = 4;
 
         public byte[] CreateTemplate(IReadOnlyList<string> supervisorNames)
         {
@@ -56,7 +56,7 @@ namespace DentalApp.Infrastructure.Services
                 ("Soyad", "Hastanın soyadı. Örnek: Yılmaz"),
                 ("TC kimlik no", "11 hane. Listenizde zaten olan hastalar tekrar eklenmez."),
                 ("Doğum tarihi", "Gün, ay, yıl. Örnek: 25.03.2010"),
-                ("Telefon", "10 hane. Örnek: 5321234567. Başında 0 ya da +90 olabilir."),
+                ("Telefon", "İsteğe bağlı. 10 hane. Örnek: 5321234567. Başında 0 ya da +90 olabilir."),
                 ("Danışman hoca", "İsteğe bağlı. Listeden seçin ya da adını yazın. Örnek: Prof. Dr. Ad Soyad")
             };
             for (var i = 0; i < lines.Length; i++)

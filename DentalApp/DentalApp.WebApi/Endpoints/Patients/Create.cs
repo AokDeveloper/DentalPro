@@ -20,7 +20,7 @@ namespace DentalApp.WebApi.Endpoints.Patients
             Summary(s =>
             {
                 s.Summary = "Yeni hasta kaydı oluşturur";
-                s.Description = "Ad, Soyad, TC ve Telefon ile hasta ekler.";
+                s.Description = "Ad, soyad, TC ve doğum tarihi ile hasta ekler. Telefon isteğe bağlı.";
                 s.Response<Guid>(200, "Oluşturulan hastanın ID'si");
             });
         }

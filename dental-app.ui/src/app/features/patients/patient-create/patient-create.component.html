@@ -58,11 +58,11 @@
             <h2 id="pf-contact">İletişim ve danışman</h2>
             <div class="ol-form-grid">
                 <div class="ol-field">
-                    <label for="phone">Telefon<span class="ol-req" aria-hidden="true">*</span></label>
+                    <label for="phone">Telefon</label>
                     <!-- Numara 2, 3, 4, 5 ya da 8 ile başlar; başına yazılan 0 ve +90 kendiliğinden atlanır -->
-                    <p-inputMask inputId="phone" name="phone" type="tel" mask="(a99) 999 99 99" characterPattern="[2-58]" [(ngModel)]="patientModel.phoneNumber" (onInput)="phoneTyped = true"
-                                 placeholder="(5XX) XXX XX XX" [class.ng-invalid]="missing('phoneNumber')" [class.ng-dirty]="missing('phoneNumber')"></p-inputMask>
-                    <small class="ol-field-error" *ngIf="missing('phoneNumber')">Telefon numarasını yazın.</small>
+                    <p-inputMask inputId="phone" name="phone" type="tel" mask="(a99) 999 99 99" characterPattern="[2-58]" [(ngModel)]="patientModel.phoneNumber" (onInput)="onPhoneInput($event)" (onBlur)="onPhoneBlur()"
+                                 placeholder="(5XX) XXX XX XX" [class.ng-invalid]="phoneCut" [class.ng-dirty]="phoneCut"></p-inputMask>
+                    <small class="ol-field-error" *ngIf="phoneCut">Numara eksik yazıldığı için silindi. Yeniden yazın ya da boş bırakıp kaydedin.</small>
                     <small class="ol-hint" *ngIf="invalidPhone">Kayıtlı numara hatalı: {{ invalidPhone }}</small>
                 </div>
 

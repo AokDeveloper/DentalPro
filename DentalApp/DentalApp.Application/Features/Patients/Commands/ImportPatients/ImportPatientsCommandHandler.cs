@@ -49,7 +49,7 @@ namespace DentalApp.Application.Features.Patients.Commands.ImportPatients
             var today = DateOnly.FromDateTime(TurkeyTime.Today);
             var firstRows = new Dictionary<string, int>();
             var errors = new List<ImportRowError>();
-            var ready = new List<(PatientSheetRow Row, DateOnly BirthDate, string PhoneNumber)>();
+            var ready = new List<(PatientSheetRow Row, DateOnly BirthDate, string? PhoneNumber)>();
             var alreadyRegistered = 0;
 
             foreach (var row in rows)
@@ -75,7 +75,7 @@ namespace DentalApp.Application.Features.Patients.Commands.ImportPatients
                 if (problems.Count > 0)
                     errors.Add(new ImportRowError(row.RowNumber, $"{row.FirstName} {row.LastName}".Trim(), string.Join(" ", problems)));
                 else
-                    ready.Add((row, birthDate!.Value, phoneNumber!));
+                    ready.Add((row, birthDate!.Value, phoneNumber));
             }
 
             var supervisors = await MatchSupervisorsAsync(ready.Select(r => r.Row.Supervisor), request.SupervisorChoices, cancellationToken);
@@ -108,8 +108,7 @@ namespace DentalApp.Application.Features.Patients.Commands.ImportPatients
             else if (birthDate > today || birthDate.Value.Year < MinBirthYear) yield return $"Doğum tarihi hatalı: {birthDate:dd.MM.yyyy}.";
 
             // Alan kodları 2, 3 ve 4, cep numaraları 5, özel numaralar 8 ile başlar; hasta formu da yalnızca bunları kabul eder
-            if (row.PhoneNumber.Length == 0) yield return "Telefon boş.";
-            else if (phoneNumber == null || !"23458".Contains(phoneNumber[1])) yield return $"Telefon numarası hatalı: \"{row.PhoneNumber}\". 10 haneli yazın.";
+            if (row.PhoneNumber.Length > 0 && (phoneNumber == null || !"23458".Contains(phoneNumber[1]))) yield return $"Telefon numarası hatalı: \"{row.PhoneNumber}\". 10 haneli yazın ya da boş bırakın.";
         }
 
         private async Task<List<ImportSupervisor>> MatchSupervisorsAsync(IEnumerable<string> names, Dictionary<string, Guid?> choices, CancellationToken cancellationToken)
