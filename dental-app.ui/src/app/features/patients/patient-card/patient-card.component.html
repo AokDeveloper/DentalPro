@@ -29,7 +29,7 @@
         </div>
 
         <nav class="ol-quick" *ngIf="isTouch()" aria-label="Kısayollar">
-            <a [href]="callLink(p.phoneNumber)"><i class="pi pi-phone" aria-hidden="true"></i>Ara</a>
+            <a *ngIf="p.phoneNumber" [href]="callLink(p.phoneNumber)"><i class="pi pi-phone" aria-hidden="true"></i>Ara</a>
             <a *ngIf="whatsAppChat(p.phoneNumber) as chat" [href]="chat" target="_blank" rel="noopener noreferrer"><i class="pi pi-whatsapp" aria-hidden="true"></i>WhatsApp</a>
             <a routerLink="/appointments/create" [queryParams]="{ patientId: p.id }"><i class="pi pi-calendar-plus" aria-hidden="true"></i>Randevu</a>
             <button type="button" (click)="openUpload(p.id, p.firstName + ' ' + p.lastName)"><i class="pi pi-camera" aria-hidden="true"></i>Fotoğraf</button>
@@ -39,7 +39,7 @@
             <section aria-labelledby="pd-info">
                 <h3 id="pd-info">Bilgiler</h3>
                 <dl class="ol-facts">
-                    <div><dt>Telefon</dt><dd><a [href]="callLink(p.phoneNumber)" class="ol-tabular">{{ p.phoneNumber }}</a></dd></div>
+                    <div><dt>Telefon</dt><dd><a *ngIf="p.phoneNumber; else noPhone" [href]="callLink(p.phoneNumber)" class="ol-tabular">{{ p.phoneNumber }}</a><ng-template #noPhone>—</ng-template></dd></div>
                     <div><dt>Doğum tarihi</dt><dd class="ol-tabular">{{ p.birthDate | date:'d MMMM y':undefined:'tr' }}</dd></div>
                     <div><dt>Danışman</dt><dd>{{ p.supervisorFullName || 'Atanmamış' }}</dd></div>
                     <div><dt>Tamamlanan işlem</dt><dd class="ol-tabular">{{ historyLoading ? '…' : historyError ? '—' : history.length }}</dd></div>

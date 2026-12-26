@@ -234,7 +234,7 @@
         </div>
 
         <nav class="ol-quick" *ngIf="isTouch()" aria-label="Kısayollar">
-            <a [href]="callLink(a.phoneNumber)"><i class="pi pi-phone" aria-hidden="true"></i>Ara</a>
+            <a *ngIf="a.phoneNumber" [href]="callLink(a.phoneNumber)"><i class="pi pi-phone" aria-hidden="true"></i>Ara</a>
             <a *ngIf="whatsAppChat(a.phoneNumber) as chat" [href]="chat" target="_blank" rel="noopener noreferrer"><i class="pi pi-whatsapp" aria-hidden="true"></i>WhatsApp</a>
             <button type="button" (click)="cardDialogVisible = false; patientCard.open(a.patientId)"><i class="pi pi-id-card" aria-hidden="true"></i>Hasta kartı</button>
         </nav>

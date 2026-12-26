@@ -12,7 +12,7 @@ namespace DentalApp.Application.Features.Patients.Commands.UpdatePatient
         public string FirstName { get; init; } = string.Empty;
         public string LastName { get; init; } = string.Empty;
         public string TCKN { get; init; } = string.Empty;
-        public string PhoneNumber { get; init; } = string.Empty;
+        public string? PhoneNumber { get; init; }
         public DateOnly BirthDate { get; init; }
         public string? PatientNotes { get; init; }
         public Guid? SupervisorId { get; init; }
@@ -36,9 +36,6 @@ namespace DentalApp.Application.Features.Patients.Commands.UpdatePatient
                 .NotEmpty().WithMessage("TCKN gereklidir.")
                 .Length(11).WithMessage("TCKN 11 haneli olmalıdır.")
                 .Matches("^[0-9]*$").WithMessage("TCKN sadece rakamlardan oluşmalıdır.");
-
-            RuleFor(v => v.PhoneNumber)
-                .NotEmpty().WithMessage("Telefon numarası gereklidir.");
         }
     }
 

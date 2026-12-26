@@ -32,7 +32,7 @@ import { PhoneDateComponent } from '../../../shared/phone-date/phone-date.compon
 import { CAN_SCAN_ID, IdScannerComponent } from '../id-scanner/id-scanner.component';
 import { AgeFormatPipe } from '../../../pipes/age-format.pipe';
 
-type RequiredField = 'firstName' | 'lastName' | 'tckn' | 'birthDate' | 'phoneNumber';
+type RequiredField = 'firstName' | 'lastName' | 'tckn' | 'birthDate';
 
 @Component({
   selector: 'app-patient-create',
@@ -92,6 +92,10 @@ export class PatientCreateComponent implements OnInit {
   /** Alanın gösteremediği hatalı kayıtlı numara, altında yazılır. Eskiden başa yazılan 0, numaranın son rakamını düşürüyordu. */
   invalidPhone: string | null = null;
   phoneTyped = false;
+  /** 10 haneye tamamlanmadan çıkılan numarayı maske siler, altında uyarı çıkar */
+  phoneCut = false;
+  private phoneDigits = 0;
+  private phoneCutAt = 0;
   today: Date = new Date();
   supervisors: Supervisor[] = [];
   private activeSupervisors: Supervisor[] = [];
@@ -193,8 +197,22 @@ export class PatientCreateComponent implements OnInit {
       : 'Bilgiler dolduruldu. Koddaki adda Türkçe harf yoktur; ad ve soyadda ç, ğ, ı, ö, ş, ü harflerini düzeltin.';
   }
 
+  onPhoneInput(event: Event) {
+    this.phoneTyped = true;
+    this.phoneCut = false;
+    this.phoneDigits = (event.target as HTMLInputElement).value.replace(/\D/g, '').length;
+  }
+
+  onPhoneBlur() {
+    if (this.phoneDigits > 0 && this.phoneDigits < 10) {
+      this.phoneCut = true;
+      this.phoneCutAt = Date.now();
+    }
+    this.phoneDigits = 0;
+  }
+
   missing(field: RequiredField): boolean {
-    return this.submitted && !(field === 'phoneNumber' ? this.phoneNumber : this.patientModel[field]);
+    return this.submitted && !this.patientModel[field];
   }
 
   tcknError(): string | null {
@@ -203,11 +221,16 @@ export class PatientCreateComponent implements OnInit {
 
   save() {
     this.submitted = true;
-    const fields: RequiredField[] = ['firstName', 'lastName', 'tckn', 'birthDate', 'phoneNumber'];
+    const fields: RequiredField[] = ['firstName', 'lastName', 'tckn', 'birthDate'];
     if (fields.some(f => this.missing(f)) || this.tcknError()) {
       this.messageService.add({ severity: 'warn', summary: 'Eksik bilgi var', detail: 'İşaretli alanları doldurup tekrar kaydedin.' });
       // Telefonda uyarının görünmesi için ilk eksik alana git
       setTimeout(() => document.querySelector('.ol-field-error')?.closest('.ol-field')?.querySelector<HTMLElement>('input, textarea')?.focus());
+      return;
+    }
+    // Numara yazılırken doğrudan Kaydet'e basıldıysa uyarı görülmeden boş kaydedilmesin
+    if (this.phoneCut && Date.now() - this.phoneCutAt < 500) {
+      this.messageService.add({ severity: 'warn', summary: 'Telefon numarası eksik', detail: 'Numarayı yeniden yazın ya da boş bırakmak için tekrar kaydedin.' });
       return;
     }
     if (this.loading) return;

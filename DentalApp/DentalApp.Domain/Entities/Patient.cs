@@ -14,6 +14,7 @@ namespace DentalApp.Domain.Entities
         public string FirstName { get; private set; }
         public string LastName { get; private set; }
         public string TCKN { get; private set; }
+        /// <summary>İsteğe bağlı, yazılmadıysa boş metin</summary>
         public string PhoneNumber { get; private set; }
         public DateOnly BirthDate { get; private set; }
         public Guid? DoctorId { get; set; }
@@ -31,14 +32,14 @@ namespace DentalApp.Domain.Entities
         {
         }
 
-        public Patient(string firstName, string lastName, string tckn, string phoneNumber, DateOnly birthDate, Guid doctorId, Guid? supervisorId, string? patientNotes)
+        public Patient(string firstName, string lastName, string tckn, string? phoneNumber, DateOnly birthDate, Guid doctorId, Guid? supervisorId, string? patientNotes)
         {
             if (string.IsNullOrWhiteSpace(firstName)) throw new InvalidActionException("İsim boş olamaz.");
 
             FirstName = firstName;
             LastName = lastName;
             TCKN = tckn;
-            PhoneNumber = phoneNumber;
+            PhoneNumber = phoneNumber?.Trim() ?? string.Empty;
             BirthDate = birthDate;
             DoctorId = doctorId;
             SupervisorId = supervisorId;
@@ -56,15 +57,14 @@ namespace DentalApp.Domain.Entities
             UpdatedOn = DateTime.UtcNow;
         }
         // Yanlis girilen bilgilerin duzeltilmesi
-        public void UpdateDetails(string firstName, string lastName, string tckn, string phoneNumber, DateOnly birthDate, Guid? supervisorId, string? patientNotes)
+        public void UpdateDetails(string firstName, string lastName, string tckn, string? phoneNumber, DateOnly birthDate, Guid? supervisorId, string? patientNotes)
         {
             if (string.IsNullOrWhiteSpace(firstName)) throw new InvalidActionException("İsim boş olamaz.");
-            if (string.IsNullOrWhiteSpace(phoneNumber)) throw new InvalidActionException("Telefon boş olamaz.");
 
             FirstName = firstName.Trim();
             LastName = lastName?.Trim() ?? string.Empty;
             TCKN = tckn;
-            PhoneNumber = phoneNumber;
+            PhoneNumber = phoneNumber?.Trim() ?? string.Empty;
             BirthDate = birthDate;
             SupervisorId = supervisorId;
             PatientNotes = patientNotes;
