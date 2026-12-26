@@ -9,7 +9,7 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
 import { ButtonModule } from 'primeng/button';
 
 import { TreatmentImageService } from '../services/treatment-image.service';
-import { TreatmentImageType, UPLOAD_IMAGE_TYPES } from '../../../core/models/treatment-image';
+import { TreatmentImageType, UPLOAD_IMAGE_GROUPS } from '../../../core/models/treatment-image';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { toLocalDate } from '../../../core/utils/date-time';
 import { mediaQuery, TOUCH_QUERY } from '../../../core/utils/media';
@@ -30,7 +30,7 @@ export class ImageUploadComponent implements OnDestroy {
   /** Bir fotoğraf yüklendi (açan ekran listesini yenilesin) */
   @Output() uploaded = new EventEmitter<TreatmentImageType>();
 
-  selectedAngle: TreatmentImageType = TreatmentImageType.Intraoral;
+  selectedAngle: TreatmentImageType = TreatmentImageType.ExtraoralFrontalRest;
   recordDate: Date | null = new Date();
   notes: string = '';
   selectedFile: File | null = null;
@@ -39,7 +39,7 @@ export class ImageUploadComponent implements OnDestroy {
   readonly today = new Date();
   readonly isTouch = mediaQuery(TOUCH_QUERY);
 
-  angleTypes = UPLOAD_IMAGE_TYPES;
+  angleGroups = UPLOAD_IMAGE_GROUPS;
 
   constructor(
     private imageService: TreatmentImageService,

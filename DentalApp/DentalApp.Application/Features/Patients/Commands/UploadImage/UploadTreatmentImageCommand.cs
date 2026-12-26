@@ -52,6 +52,10 @@ namespace DentalApp.Application.Features.Patients.Commands.UploadImage
             if (!patientExists)
                 throw new NotFoundException("Hasta", request.PatientId);
 
+            // Eski genel kategoriler yalnizca onceden yuklenmis fotograflarda durur
+            if (!Enum.IsDefined(request.ImageType) || request.ImageType is TreatmentImageType.LegacyIntraoral or TreatmentImageType.LegacyExtraoral)
+                throw new InvalidActionException("Bu fotoğraf kategorisi artık kullanılmıyor. Sayfayı yenileyip yeni kategorilerden birini seçin.");
+
             // Her hastanin en fazla bir profil fotografi olabilir; yanlissa once silinip yenisi yuklenir.
             if (request.ImageType == TreatmentImageType.Profile)
             {

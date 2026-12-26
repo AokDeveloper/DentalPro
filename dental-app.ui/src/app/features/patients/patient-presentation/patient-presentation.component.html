@@ -13,7 +13,7 @@
 <ng-container *ngIf="!loading && !loadError && !patientMissing">
     <div class="ol-panel" *ngIf="!presentationCount; else stage">
         <ol-empty-state title="Karşılaştırılacak fotoğraf yok"
-                        message="Ağız içi, ağız dışı, röntgen veya sefalometrik fotoğraf yüklediğinizde tarihlerine göre burada yan yana görünür.">
+                        message="Extraoral, intraoral, röntgen veya sefalometrik fotoğraf yüklediğinizde tarihlerine göre burada yan yana görünür.">
             <button pButton type="button" icon="pi pi-camera" label="Fotoğraf yükle" (click)="uploadDialogVisible = true"></button>
         </ol-empty-state>
     </div>
@@ -21,11 +21,28 @@
     <ng-template #stage>
         <section class="ol-panel ol-present" aria-label="Karşılaştırma">
             <div class="ol-present-bar">
-                <div class="ol-segmented ol-seg-grid ol-angles" role="group" aria-label="Fotoğraf açısı">
-                    <button *ngFor="let a of angles" type="button" [attr.aria-pressed]="selectedAngle === a.value" (click)="selectAngle(a.value)">
-                        {{ a.label }} <span class="ol-count">{{ a.count }}</span>
-                    </button>
+                <!-- Telefonda düğmeler ekranı kaplamasın diye aynı gruplar açılır listede -->
+                <div class="ol-field ol-angle-select" *ngIf="isPhone(); else angleButtons">
+                    <label for="angle">Fotoğraf kategorisi</label>
+                    <p-dropdown inputId="angle" [options]="angleGroups" [group]="true" [ngModel]="selectedAngle" (ngModelChange)="selectAngle($event)"
+                                scrollHeight="22rem" styleClass="w-full" appendTo="body">
+                        <ng-template pTemplate="selectedItem" let-a>{{ a?.label }}<span class="ol-count ol-angle-count">{{ a?.count }}</span></ng-template>
+                        <ng-template pTemplate="item" let-a>{{ a?.label }}<span class="ol-count ol-angle-count">{{ a?.count }}</span></ng-template>
+                    </p-dropdown>
                 </div>
+                <ng-template #angleButtons>
+                    <div class="ol-angle-groups">
+                        <div *ngFor="let g of angleGroups; let i = index" class="ol-angle-group" role="group" [attr.aria-labelledby]="'angle-group-' + i">
+                            <span class="ol-angle-heading" [id]="'angle-group-' + i">{{ g.label }}</span>
+                            <div class="ol-angle-options">
+                                <button *ngFor="let a of g.items" type="button" class="ol-angle" [class.ol-angle-empty]="!a.count"
+                                        [attr.aria-pressed]="selectedAngle === a.value" (click)="selectAngle(a.value)">
+                                    {{ a.shortLabel }} <span class="ol-count">{{ a.count }}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </ng-template>
                 <div class="ol-segmented" role="group" aria-label="Karşılaştırma biçimi">
                     <button type="button" [attr.aria-pressed]="mode === 'side'" (click)="setMode('side')">Yan yana</button>
                     <button type="button" [attr.aria-pressed]="mode === 'slider'" [disabled]="!canCompare" (click)="setMode('slider')">Kaydırarak</button>
