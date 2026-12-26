@@ -46,8 +46,8 @@ export const PRESENTATION_IMAGE_GROUPS: ImageTypeGroup[] = [
         items: [
             { label: 'Extraoral Cephe İstirahat', shortLabel: 'Cephe İstirahat', value: TreatmentImageType.ExtraoralFrontalRest },
             { label: 'Extraoral Gülümseme', shortLabel: 'Gülümseme', value: TreatmentImageType.ExtraoralFrontalSmile },
-            { label: 'Extraoral 45 Derece İstirahat', shortLabel: '45 Derece İstirahat', value: TreatmentImageType.ExtraoralObliqueRest },
-            { label: 'Extraoral 45 Derece Gülümseme', shortLabel: '45 Derece Gülümseme', value: TreatmentImageType.ExtraoralObliqueSmile },
+            { label: 'Extraoral 45° İstirahat', shortLabel: '45° İstirahat', value: TreatmentImageType.ExtraoralObliqueRest },
+            { label: 'Extraoral 45° Gülümseme', shortLabel: '45° Gülümseme', value: TreatmentImageType.ExtraoralObliqueSmile },
             { label: 'Extraoral Profil İstirahat', shortLabel: 'Profil İstirahat', value: TreatmentImageType.ExtraoralProfileRest },
             { label: 'Extraoral Profil Gülümseme', shortLabel: 'Profil Gülümseme', value: TreatmentImageType.ExtraoralProfileSmile },
             { label: 'Extraoral (eski kayıtlar)', shortLabel: 'Eski kayıtlar', value: TreatmentImageType.LegacyExtraoral, legacy: true }

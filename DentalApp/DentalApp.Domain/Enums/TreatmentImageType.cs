@@ -19,8 +19,8 @@ namespace DentalApp.Domain.Enums
         // Ağız dışı (yüz)
         ExtraoralFrontalRest = 6,         // Cephe İstirahat
         ExtraoralFrontalSmile = 7,        // Gülümseme
-        ExtraoralObliqueRest = 8,         // 45 Derece İstirahat
-        ExtraoralObliqueSmile = 9,        // 45 Derece Gülümseme
+        ExtraoralObliqueRest = 8,         // 45° İstirahat
+        ExtraoralObliqueSmile = 9,        // 45° Gülümseme
         ExtraoralProfileRest = 10,        // Profil İstirahat
         ExtraoralProfileSmile = 11,       // Profil Gülümseme
 
