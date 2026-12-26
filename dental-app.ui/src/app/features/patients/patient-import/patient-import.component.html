@@ -1,0 +1,73 @@
+<p-dialog header="Excel ile içeri aktar" [(visible)]="visible" [modal]="true" [style]="{ width: '44rem' }" [breakpoints]="{ '960px': '92vw' }"
+          [draggable]="false" [resizable]="false" [closable]="!saving" [closeOnEscape]="!saving">
+    <ol class="steps" *ngIf="!result">
+        <li>
+            <div>
+                <strong>Boş şablonu indirin</strong>
+                <span class="ol-muted">Her satıra bir hasta yazın. Danışman hoca isteğe bağlı, diğer sütunlar zorunlu.</span>
+            </div>
+            <button pButton type="button" class="p-button-outlined" icon="pi pi-download" label="Şablonu indir" [loading]="downloading" (click)="downloadTemplate()"></button>
+        </li>
+        <li>
+            <div>
+                <strong>Doldurduğunuz dosyayı seçin</strong>
+                <span class="ol-muted">Önce kontrol edilir, siz onaylamadan hiçbir hasta eklenmez.</span>
+            </div>
+            <ng-container *ngTemplateOutlet="picker; context: { label: checking ? 'Kontrol ediliyor' : 'Dosya seç', primary: true }"></ng-container>
+        </li>
+    </ol>
+
+    <ng-container *ngIf="result as r">
+        <p class="file ol-muted"><i class="pi pi-file-excel" aria-hidden="true"></i>{{ file?.name }}</p>
+
+        <p class="summary" aria-live="polite">
+            <strong *ngIf="saved">{{ r.readyCount }} hasta listenize eklendi.</strong>
+            <strong *ngIf="!saved">{{ r.readyCount ? r.readyCount + ' hasta eklenmeye hazır.' : 'Eklenecek yeni hasta yok.' }}</strong>
+            <span class="ol-muted" *ngIf="r.alreadyRegisteredCount">{{ r.alreadyRegisteredCount }} hasta zaten listenizde olduğu için atlan{{ saved ? 'dı' : 'acak' }}.</span>
+        </p>
+
+        <section *ngIf="toConfirm.length && !saved" aria-labelledby="im-supervisors">
+            <h3 id="im-supervisors">Danışman hocaları kontrol edin</h3>
+            <p class="ol-muted">Dosyada farklı yazılmış adlar. Boş bırakılanların hastaları danışmansız eklenir.</p>
+            <ul class="matches">
+                <li *ngFor="let s of toConfirm; index as i">
+                    <label [for]="'im-supervisor-' + i"><strong>{{ s.name }}</strong><span class="ol-muted">{{ s.patientCount }} hasta</span></label>
+                    <p-dropdown [inputId]="'im-supervisor-' + i" [options]="supervisors" [(ngModel)]="s.supervisorId" optionLabel="fullName" optionValue="id"
+                                placeholder="Danışmansız" [showClear]="true" [disabled]="saving" appendTo="body"></p-dropdown>
+                </li>
+            </ul>
+        </section>
+
+        <section *ngIf="r.errors.length" aria-labelledby="im-errors">
+            <h3 id="im-errors">{{ r.errors.length }} satır {{ saved ? 'eklenmedi' : 'eklenmeyecek' }}</h3>
+            <p class="ol-muted">Bu satırları Excel'de düzeltip aynı dosyayı yeniden seçin. Eklenmiş hastalar tekrar eklenmez.</p>
+            <ul class="errors" tabindex="0" aria-labelledby="im-errors">
+                <li *ngFor="let e of r.errors">
+                    <span class="ol-muted ol-tabular">{{ e.rowNumber }}. satır</span>
+                    <span><strong>{{ e.patientName || 'Adı yazılmamış' }}</strong>{{ e.message }}</span>
+                </li>
+            </ul>
+        </section>
+    </ng-container>
+
+    <div class="ol-inline-error" *ngIf="error" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span>
+    </div>
+
+    <div class="ol-dialog-actions" *ngIf="result as r">
+        <ng-container *ngTemplateOutlet="picker; context: { label: checking ? 'Kontrol ediliyor' : 'Dosyayı yeniden seç', primary: false }"></ng-container>
+        <button *ngIf="saved || !r.readyCount; else saveButton" pButton type="button" label="Kapat" (click)="visible = false"></button>
+        <ng-template #saveButton>
+            <button pButton type="button" icon="pi pi-check" [label]="r.readyCount + ' hastayı ekle'" [loading]="saving" (click)="save()"></button>
+        </ng-template>
+    </div>
+</p-dialog>
+
+<ng-template #picker let-label="label" let-primary="primary">
+    <label class="p-button p-component pick" [class.p-button-outlined]="!primary" [class.p-disabled]="checking || saving">
+        <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="p-hidden-accessible"
+               [disabled]="checking || saving" (change)="onFileChange($event)" />
+        <i class="p-button-icon p-button-icon-left pi" [ngClass]="checking ? 'pi-spin pi-spinner' : 'pi-upload'" aria-hidden="true"></i>
+        <span class="p-button-label">{{ label }}</span>
+    </label>
+</ng-template>
