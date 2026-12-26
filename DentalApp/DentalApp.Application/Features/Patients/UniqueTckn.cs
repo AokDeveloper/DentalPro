@@ -19,13 +19,13 @@ namespace DentalApp.Application.Features.Patients
                 .FirstOrDefaultAsync(cancellationToken);
             if (existing == null) return;
 
-            if (existing.IsDeleted)
-                throw new InvalidActionException("Bu T.C. Kimlik Numarası daha önce silinmiş bir hasta kaydına ait, yeniden kullanılamaz.");
-
-            // Hastanın kimde kayıtlı olduğu söylenmez, yalnızca kendi listesinde aramasın diye başka doktorda olduğu belirtilir
-            throw new InvalidActionException(existing.DoctorId == doctorId
-                ? "Bu T.C. Kimlik Numarası ile kayıtlı bir hastanız zaten var."
-                : "Bu T.C. Kimlik Numarası başka bir doktorun hastasına ait. Bir hasta yalnızca tek doktorda kayıtlı olabilir.");
+            throw new InvalidActionException(TakenReason(existing.IsDeleted, existing.DoctorId == doctorId));
         }
+
+        /// <summary>Numaranın neden kullanılamadığı. Hastanın kimde kayıtlı olduğu söylenmez, yalnızca kendi listesinde aramasın diye başka doktorda olduğu belirtilir.</summary>
+        public static string TakenReason(bool isDeleted, bool isOwnPatient) =>
+            isDeleted ? "Bu T.C. Kimlik Numarası daha önce silinmiş bir hasta kaydına ait, yeniden kullanılamaz."
+            : isOwnPatient ? "Bu T.C. Kimlik Numarası ile kayıtlı bir hastanız zaten var."
+            : "Bu T.C. Kimlik Numarası başka bir doktorun hastasına ait. Bir hasta yalnızca tek doktorda kayıtlı olabilir.";
     }
 }

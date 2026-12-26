@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { CompletedAppointment, PatientCategoryGroup, PatientDetail, PatientList } from '../../../core/models/patients/patientList';
 import { PatientCreate } from '../../../core/models/patients/patientCreate';
+import { ImportSupervisor, PatientImportResult } from '../../../core/models/patients/patientImport';
 
 @Injectable({ providedIn: 'root' })
 export class PatientService {
@@ -40,5 +41,29 @@ export class PatientService {
 
   delete(patientId: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${patientId}`);
+  }
+
+  /** Toplu ekleme için doldurulacak boş Excel dosyası */
+  getImportTemplate(): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/import-template`, { responseType: 'blob' });
+  }
+
+  /** Doldurulmuş Excel dosyasını kaydetmeden kontrol eder */
+  checkImport(file: File): Observable<PatientImportResult> {
+    return this.sendImport(file, false, []);
+  }
+
+  /** Dosyadaki hatasız hastaları, hoca adları için seçilen danışmanlarla ekler */
+  saveImport(file: File, supervisors: ImportSupervisor[]): Observable<PatientImportResult> {
+    return this.sendImport(file, true, supervisors);
+  }
+
+  private sendImport(file: File, save: boolean, supervisors: ImportSupervisor[]): Observable<PatientImportResult> {
+    // Alan adları sunucudaki istekle birebir aynı olmalı
+    const form = new FormData();
+    form.append('File', file);
+    form.append('Save', String(save));
+    form.append('SupervisorChoices', JSON.stringify(Object.fromEntries(supervisors.map(s => [s.name, s.supervisorId]))));
+    return this.http.post<PatientImportResult>(`${this.apiUrl}/import`, form);
   }
 }

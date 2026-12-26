@@ -23,6 +23,7 @@ namespace DentalApp.Infrastructure
                     ? sp.GetRequiredService<LocalFileStorageService>()
                     : ActivatorUtilities.CreateInstance<MinioStorageService>(sp));
             services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+            services.AddSingleton<IPatientSheetService, PatientSheetService>();
         }
     }
 }

@@ -13,6 +13,7 @@ import { AgeFormatPipe } from '../../../pipes/age-format.pipe';
 import { PatientService } from '../services/patient.service';
 import { PatientCategory, PatientList } from '../../../core/models/patients/patientList';
 import { PatientCardComponent } from '../patient-card/patient-card.component';
+import { PatientImportComponent } from '../patient-import/patient-import.component';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { dangerConfirmation } from '../../../shared/confirm';
 import { mediaQuery, PHONE_QUERY } from '../../../core/utils/media';
@@ -37,6 +38,7 @@ import { RowTapDirective } from '../../../shared/row-tap.directive';
     InputTextModule,
     TooltipModule,
     PatientCardComponent,
+    PatientImportComponent,
     AgeFormatPipe,
     PageHeaderComponent,
     EmptyStateComponent,

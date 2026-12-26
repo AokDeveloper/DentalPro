@@ -1,4 +1,5 @@
 <ol-page-header title="Hastalar" [subtitle]="loading || loadError ? null : patients.length + ' kayıtlı hasta'">
+    <button actions *ngIf="!isPhone()" pButton type="button" class="p-button-outlined" icon="pi pi-file-excel" label="Excel ile içeri aktar" (click)="patientImport.open()"></button>
     <button actions pButton type="button" class="ol-fab" icon="pi pi-plus" label="Yeni hasta" routerLink="/patients/create"></button>
 </ol-page-header>
 
@@ -105,3 +106,4 @@
 </ng-container>
 
 <app-patient-card #patientCard></app-patient-card>
+<app-patient-import #patientImport (imported)="getPatients(true)"></app-patient-import>
