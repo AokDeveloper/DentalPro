@@ -1,7 +1,7 @@
 <div class="ol-form-grid">
     <div class="ol-field">
-        <label for="up-type">Fotoğraf türü</label>
-        <p-dropdown inputId="up-type" [options]="angleTypes" [(ngModel)]="selectedAngle" appendTo="body"></p-dropdown>
+        <label for="up-type">Fotoğraf kategorisi</label>
+        <p-dropdown inputId="up-type" [options]="angleGroups" [group]="true" scrollHeight="20rem" [(ngModel)]="selectedAngle" appendTo="body"></p-dropdown>
     </div>
 
     <div class="ol-field">

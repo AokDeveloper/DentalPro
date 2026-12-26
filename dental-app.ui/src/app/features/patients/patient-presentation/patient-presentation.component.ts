@@ -10,7 +10,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { TreatmentImageService } from '../services/treatment-image.service';
 import { PatientService } from '../services/patient.service';
-import { PRESENTATION_IMAGE_TYPES, TreatmentImage, TreatmentImageType } from '../../../core/models/treatment-image';
+import { ImageTypeOption, PRESENTATION_IMAGE_GROUPS, TreatmentImage, TreatmentImageType } from '../../../core/models/treatment-image';
 import { getErrorMessage } from '../../../core/utils/http-error';
 import { dangerConfirmation } from '../../../shared/confirm';
 import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
@@ -24,13 +24,7 @@ import { mediaQuery, PHONE_QUERY, TOUCH_QUERY } from '../../../core/utils/media'
 
 type CompareMode = 'side' | 'slider';
 
-/** Açı seçiminde kısa adlar */
-const SHORT_LABELS: Record<number, string> = {
-  [TreatmentImageType.Intraoral]: 'Ağız içi',
-  [TreatmentImageType.Extraoral]: 'Ağız dışı',
-  [TreatmentImageType.XRay]: 'Röntgen',
-  [TreatmentImageType.Cephalometric]: 'Sefalometrik'
-};
+type AngleOption = ImageTypeOption & { count: number };
 
 @Component({
   selector: 'app-patient-presentation',
@@ -56,9 +50,10 @@ export class PatientPresentationComponent implements OnInit {
 
   allImages: TreatmentImage[] = [];
 
-  /** Açılar ve her açıdaki fotoğraf sayısı */
-  angles: { value: TreatmentImageType; label: string; count: number }[] = [];
-  selectedAngle: TreatmentImageType = TreatmentImageType.Intraoral;
+  /** Extraoral / Intraoral / Diğer altında açılar ve her açıdaki fotoğraf sayısı */
+  angleGroups: { label: string; items: AngleOption[] }[] = [];
+  angles: AngleOption[] = [];
+  selectedAngle: TreatmentImageType = TreatmentImageType.ExtraoralFrontalRest;
 
   /** Seçili açının fotoğrafları, en eski üstte */
   angleImages: TreatmentImage[] = [];
@@ -99,14 +94,16 @@ export class PatientPresentationComponent implements OnInit {
     this.imageService.getPatientImages(this.patientId).subscribe({
       next: images => {
         this.allImages = images;
-        this.angles = PRESENTATION_IMAGE_TYPES.map(t => ({
-          value: t.value,
-          label: SHORT_LABELS[t.value] ?? t.label,
-          count: images.filter(i => i.type === t.value).length
+        this.angleGroups = PRESENTATION_IMAGE_GROUPS.map(g => ({
+          label: g.label,
+          items: g.items
+            .map(t => ({ ...t, count: images.filter(i => i.type === t.value).length }))
+            .filter(t => !t.legacy || t.count)
         }));
+        this.angles = this.angleGroups.flatMap(g => g.items);
         // İlk açılışta fotoğrafı olan ilk açı; yüklemeden sonra yüklenen açı
         if (focusAngle && this.angles.some(a => a.value === focusAngle)) this.selectedAngle = focusAngle;
-        else if (this.loading && !this.countOf(this.selectedAngle)) this.selectedAngle = this.angles.find(a => a.count)?.value ?? this.selectedAngle;
+        else if ((this.loading || focusAngle) && !this.countOf(this.selectedAngle)) this.selectedAngle = this.angles.find(a => a.count)?.value ?? this.selectedAngle;
         this.loading = false;
         this.selectAngle(this.selectedAngle);
       },

@@ -1,5 +1,23 @@
 .ol-present { padding: 1rem 1.25rem 1.25rem; }
-.ol-present-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem; }
+.ol-present-bar { display: flex; align-items: flex-start; flex-wrap: wrap; justify-content: space-between; gap: .75rem; }
+
+// Açılar: her grup bir satır, başlığı solda
+.ol-angle-groups { display: grid; flex: 1 1 36rem; gap: .75rem; min-width: 0; }
+.ol-angle-group { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .5rem; }
+.ol-angle-heading { padding-top: .6rem; color: var(--ol-text); font-weight: 650; }
+.ol-angle-options { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ol-angle {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 42px; margin: 0; padding: 0 .85rem;
+  border: 1.5px solid var(--ol-ink); border-radius: var(--ol-radius); background: var(--ol-surface); color: var(--ol-ink);
+  font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer;
+  &:hover { background: color-mix(in srgb, var(--ol-ink) 6%, var(--ol-surface)); }
+  &.ol-angle-empty { border-color: var(--ol-bracket-border); color: var(--ol-text-secondary); }
+  &[aria-pressed='true'] { border-color: var(--ol-ink); background: var(--ol-ink); color: var(--ol-on-ink); font-weight: 650; }
+  &:focus-visible { outline: 2px solid var(--ol-primary); outline-offset: 2px; }
+}
+.ol-angle-select { width: 100%; }
+.ol-angle-count { margin-left: .5rem; }
+
 .ol-dates { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 1rem; margin: 1.25rem 0 1rem; }
 .ol-interval { padding-bottom: .7rem; color: var(--ol-text-secondary); font-weight: 600; white-space: nowrap; }
 
